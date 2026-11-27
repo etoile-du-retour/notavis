@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Connexion</title>
+    <link th:href="@{/feedback-dev/resources/images/favicon.ico}" rel="icon" />
+    <link rel="stylesheet" type="text/css" media="all" th:href="@{/feedback-dev/resources/css/login.css}">
+    <!-- Optionnel : garder bootstrap pour le style des alertes -->
+    <link th:href="@{/feedback-dev/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<!-- Message de succès après le changement de mot de passe -->
+<div th:if="${param.passwordChangedSuccess}" class="alert alert-success">
+    <span th:text="${param.passwordChangedSuccess}"></span>
+</div>
+<!-- Alternative pour le message de succès si vous utilisez Flash Attributes -->
+<div th:if="${passwordChangedSuccess}" th:text="${passwordChangedSuccess}" class="alert alert-success"></div>
+
+<form th:action="@{/feedback-dev/login}" method="post" class="login">
+    <div class="mb-3">
+        <h5 th:if="${param.logout}">Vous avez bien été déconnecté</h5>
+    </div>
+    <div class="field">
+        <label for="username"> Nom d'utilisateur :
+            <input type="text" id="username" name="username" autocomplete="username" />
+        </label>
+    </div>
+    <div class="field">
+        <label for="password"> Mot de passe : </label>
+        <input type="password" id="password" name="password" autocomplete="current-password" />
+    </div>
+    <div><input type="submit" value="Connexion" /></div>
+    <br>
+    <div>
+        <h5 th:if="${param.error}" class="mb-3" style="color: #960010">Nom d'utilisateur et/ou mot de passe invalide</h5>
+    </div>
+</form>
+</body>
+</html>

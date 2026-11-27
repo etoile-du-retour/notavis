@@ -1,8 +1,10 @@
-# Outil Feedback
+# Notavis
 
 Application Spring Boot de **collecte et de suivi des retours utilisateurs** (feedbacks) sur des librairies et leur documentation.
 
 Les applications consommatrices envoient un avis via une API REST publique (note de la librairie, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
+
+> Anciennement **Outil Feedback**. Le préfixe d'URL `/feedback` est devenu `/notavis` : les applications consommatrices doivent appeler `POST /notavis/addFeedback` au lieu de `POST /feedback/addFeedback`.
 
 ---
 
@@ -52,14 +54,14 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 ## Structure du projet
 
 ```
-outil-feedback/
+notavis/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
-└── rest/                           # Module applicatif (artifactId outil-feedback-rest)
+└── rest/                           # Module applicatif (artifactId notavis-rest)
     ├── pom.xml
     └── src/
         ├── main/
-        │   ├── java/fr/digital/outilfeedback/      # package Java : fr.digital.outilfeedback
+        │   ├── java/fr/digital/notavis/      # package Java : fr.digital.notavis
         │   │   ├── FeedbackApplication.java        # point d'entrée Spring Boot
         │   │   ├── api/          # interfaces REST annotées OpenAPI (FeedbackApi, UtilisateurApi, ExportApi)
         │   │   ├── controller/   # contrôleurs REST et vues Thymeleaf (ViewController)
@@ -78,7 +80,7 @@ outil-feedback/
         │       ├── templates/    # pages Thymeleaf (login, dashboard, avis, utilisateurs, changement de code…)
         │       └── static/       # CSS, JS (Bootstrap), images
         └── test/
-            ├── java/fr/digital/outilfeedback/
+            ├── java/fr/digital/notavis/
             │   ├── unit/         # tests unitaires (model, dto, dao, service, controller, config, exception, logger)
             │   ├── integration/  # ApiTestRunner : lance les scénarios Karate sur l'application démarrée
             │   └── utils/        # JwtTestForge (génération de JWT de test)
@@ -124,7 +126,7 @@ Variables d'environnement reconnues :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/outil_feedback?createDatabaseIfNotExist=true` | URL JDBC du profil `dev` |
+| `DB_URL` | `jdbc:mysql://localhost:3306/notavis?createDatabaseIfNotExist=true` | URL JDBC du profil `dev` |
 | `DB_USERNAME` | `feedback` | Utilisateur de la base du profil `dev` |
 | `DB_PASSWORD` | *(vide)* | Mot de passe de la base du profil `dev` |
 | `LOGGING_PATH` | `/tmp/logs` | Dossier des fichiers de logs de `logback-container.xml` |
@@ -155,7 +157,7 @@ cd rest
 mvn clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
 
 # Profil dev : MySQL, port 8081
-DB_URL='jdbc:mysql://localhost:3306/outil_feedback' DB_USERNAME=feedback DB_PASSWORD=secret \
+DB_URL='jdbc:mysql://localhost:3306/notavis' DB_USERNAME=feedback DB_PASSWORD=secret \
   mvn clean spring-boot:run -P dev -Dspring-boot.run.profiles=dev
 ```
 
@@ -165,20 +167,20 @@ Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec`. Cons
 
 ```bash
 mvn clean package -P dev -DskipTests
-java -jar rest/target/outil-feedback-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
+java -jar rest/target/notavis-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
 ```
 
 L'application étend `SpringBootServletInitializer` et peut aussi être déployée dans un conteneur de servlets externe (Tomcat).
 
 Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `dev`) :
 
-- Connexion : `http://localhost:8081/feedback/login`
+- Connexion : `http://localhost:8081/notavis/login`
 - Swagger UI : `http://localhost:8081/swagger-ui.html` (authentification requise)
 - Console H2 (profil `test`) : `http://localhost:8080/h2-console`
 
 ## Formulaire d'avis (front Angular)
 
-Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /feedback/addFeedback`. Il ne fait pas partie du build Maven.
+Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /notavis/addFeedback`. Il ne fait pas partie du build Maven.
 
 ```bash
 # API en profil test (port 8080), depuis rest/
@@ -190,7 +192,7 @@ npm start      # http://localhost:4200
 npm test       # tests unitaires (Vitest)
 ```
 
-En développement, le serveur Angular relaie les appels `/feedback/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
+En développement, le serveur Angular relaie les appels `/notavis/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
 
 Intégration du composant, entrées et sorties, comportement : voir [`front/README.md`](front/README.md).
 
@@ -207,19 +209,19 @@ Intégration du composant, entrées et sorties, comportement : voir [`front/READ
 
 ## Endpoints
 
-Les endpoints applicatifs sont préfixés par `/feedback`.
+Les endpoints applicatifs sont préfixés par `/notavis`.
 
 ### Feedbacks
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
-| `POST` | `/feedback/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
-| `GET` | `/feedback/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
+| `POST` | `/notavis/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
+| `GET` | `/notavis/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
 
 Exemple de dépôt d'un avis :
 
 ```bash
-curl -X POST http://localhost:8081/feedback/addFeedback \
+curl -X POST http://localhost:8081/notavis/addFeedback \
   -H "Content-Type: application/json" \
   -d '{
         "librairie": "ma-librairie",
@@ -233,7 +235,7 @@ curl -X POST http://localhost:8081/feedback/addFeedback \
 
 Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire` ≤ 1000 caractères, notes entre 0 et 5, `applicationUtilisatrice` optionnelle mais non composée uniquement d'espaces. Une violation renvoie `400 Bad Request`.
 
-### Utilisateurs (`/feedback/utilisateurs`)
+### Utilisateurs (`/notavis/utilisateurs`)
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
@@ -251,30 +253,30 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 
 | Méthode | Chemin | Description |
 |---|---|---|
-| `GET` | `/feedback/export/csv` | Feedbacks au format CSV |
-| `GET` | `/feedback/export/json` | Feedbacks au format JSON |
-| `GET` | `/feedback/export/dashboard/csv` | Tableau de bord complet (feedbacks, moyennes, comptages) en CSV |
-| `GET` | `/feedback/export/dashboard/json` | Tableau de bord complet en JSON (`DashboardDTO`) |
+| `GET` | `/notavis/export/csv` | Feedbacks au format CSV |
+| `GET` | `/notavis/export/json` | Feedbacks au format JSON |
+| `GET` | `/notavis/export/dashboard/csv` | Tableau de bord complet (feedbacks, moyennes, comptages) en CSV |
+| `GET` | `/notavis/export/dashboard/json` | Tableau de bord complet en JSON (`DashboardDTO`) |
 
 ### Pages web (Thymeleaf)
 
 | Chemin | Page |
 |---|---|
-| `/feedback/login` | Connexion |
-| `/feedback/dashboard` | Tableau de bord (page d'accueil après connexion) |
-| `/feedback/feedback/all` | Liste des avis et exports |
-| `/feedback/utilisateurs/all` | Gestion des utilisateurs (un `ADMIN` voit tous les comptes, un `USER` uniquement le sien) |
-| `/feedback/utilisateurs/change-code?id=…` | Changement de mot de passe |
-| `/feedback/logout` | Déconnexion |
+| `/notavis/login` | Connexion |
+| `/notavis/dashboard` | Tableau de bord (page d'accueil après connexion) |
+| `/notavis/feedback/all` | Liste des avis et exports |
+| `/notavis/utilisateurs/all` | Gestion des utilisateurs (un `ADMIN` voit tous les comptes, un `USER` uniquement le sien) |
+| `/notavis/utilisateurs/change-code?id=…` | Changement de mot de passe |
+| `/notavis/logout` | Déconnexion |
 
 ## Sécurité
 
 - **Authentification** par formulaire (Spring Security), mots de passe hachés en **BCrypt**. Dans `UtilisateurService`, les mots de passe sont manipulés en `char[]` et effacés de la mémoire après usage.
-- **Rôles** `ADMIN` / `USER` (`ROLE_ADMIN`, `ROLE_USER`) ; les routes `/feedback/admin/**` et le changement forcé de mot de passe sont réservés à `ADMIN`.
+- **Rôles** `ADMIN` / `USER` (`ROLE_ADMIN`, `ROLE_USER`) ; les routes `/notavis/admin/**` et le changement forcé de mot de passe sont réservés à `ADMIN`.
 - **Mot de passe obligatoire** : `CustomAuthenticationSuccessHandler` redirige vers la page de changement si `must_change_password` est vrai, et `MustChangePasswordFilter` bloque toute autre navigation (redirection pour les `GET`, `403` JSON pour les autres méthodes).
-- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/feedback/addFeedback` et `/feedback/stepup/**`. Désactivé en profil `test`.
+- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/notavis/addFeedback` et `/notavis/stepup/**`. Désactivé en profil `test`.
 - **En-têtes** : HSTS (1 an, sous-domaines inclus), `X-Frame-Options: DENY` ; `SecurityPolicyFilter` ajoute une Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, etc.
-- **CORS** restreint à `/feedback/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`), appliqué dans tous les profils. Seule l'origine `http://localhost:4200` (serveur de développement du front Angular) est autorisée, via `ALLOWED_ORIGINS` dans `AppConfig`. Une autre origine reçoit `403` au pré-vol. Pour déployer le front ailleurs, ajoutez son origine exacte à cette liste.
+- **CORS** restreint à `/notavis/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`), appliqué dans tous les profils. Seule l'origine `http://localhost:4200` (serveur de développement du front Angular) est autorisée, via `ALLOWED_ORIGINS` dans `AppConfig`. Une autre origine reçoit `403` au pré-vol. Pour déployer le front ailleurs, ajoutez son origine exacte à cette liste.
 - **Prévention** du mass assignment (copie des champs sur liste blanche dans `FeedbackService`) et du log forging (nettoyage des données avant journalisation).
 - **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2, et applique la même politique CORS que les autres profils ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
 

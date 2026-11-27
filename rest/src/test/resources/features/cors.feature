@@ -9,7 +9,7 @@ Background:
     * configure followRedirects = false
 
 Scenario: Pré-vol CORS accepté depuis le front Angular
-    Given path '/feedback/addFeedback'
+    Given path '/notavis/addFeedback'
     And header Origin = 'http://localhost:4200'
     And header Access-Control-Request-Method = 'POST'
     And header Access-Control-Request-Headers = 'content-type'
@@ -19,7 +19,7 @@ Scenario: Pré-vol CORS accepté depuis le front Angular
     And match karate.response.header('Access-Control-Allow-Methods') contains 'POST'
 
 Scenario: Pré-vol CORS refusé depuis une origine non autorisée
-    Given path '/feedback/addFeedback'
+    Given path '/notavis/addFeedback'
     And header Origin = 'http://origine-inconnue.example'
     And header Access-Control-Request-Method = 'POST'
     And header Access-Control-Request-Headers = 'content-type'

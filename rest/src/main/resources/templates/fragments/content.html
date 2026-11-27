@@ -3,12 +3,12 @@
         <div class="col-12">
             <h5 class="mb-3">Exporter les données</h5>
             <div class="d-flex gap-3 dashboard">
-                <form th:action="@{/feedback/export/dashboard/csv}" method="get" class="export">
+                <form th:action="@{/notavis/export/dashboard/csv}" method="get" class="export">
                     <button type="submit" class="btn btn-outline-primary">
                         📄 Exporter en CSV
                     </button>
                 </form>
-                <form th:action="@{/feedback/export/dashboard/json}" method="get" class="export">
+                <form th:action="@{/notavis/export/dashboard/json}" method="get" class="export">
                     <button type="submit" class="btn btn-outline-success">
                         🔧 Exporter en JSON
                     </button>

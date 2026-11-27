@@ -11,7 +11,7 @@ Scenario: Rejet d'une requête sans session sur un endpoint protégé
     # Désactiver les redirections pour obtenir le statut réel de la réponse
     * configure followRedirects = false
 
-    Given path '/feedback-dev/feedback/all'
+    Given path '/feedback/feedback/all'
     # Pas de credentials : requête non authentifiée
     When method GET
     # En profil test, HTTP Basic est activé : Spring Security retourne 401 (WWW-Authenticate: Basic)
@@ -25,7 +25,7 @@ Scenario: Rejet d'une requête sans session sur un endpoint protégé
 Scenario: Rejet d'une requête avec un cookie de session invalide
     * configure followRedirects = false
 
-    Given path '/feedback-dev/feedback/all'
+    Given path '/feedback/feedback/all'
     # Cookie de session avec une valeur aléatoire invalide (sans header Authorization)
     And cookie JSESSIONID = 'INVALID_SESSION_ID_XXXXXXXXXXXX'
     When method GET

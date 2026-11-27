@@ -110,7 +110,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UtilisateurControllerTest {
 
-    private static final String CHANGE_CODE_FIRST_LOGIN_PATH = "/feedback-dev/utilisateurs/change-code-first-login";
+    private static final String CHANGE_CODE_FIRST_LOGIN_PATH = "/feedback/utilisateurs/change-code-first-login";
 
     /**
      * Mock de {@link UtilisateurService}, injecté dans {@link #controller} par Mockito.
@@ -673,7 +673,7 @@ class UtilisateurControllerTest {
         assertTrue((Boolean) response.getBody().get("success"));
         assertTrue((Boolean) response.getBody().get("mustChangeCode"));
         assertEquals("testuser", response.getBody().get("username"));
-        assertEquals("/feedback-dev/utilisateurs/change-code-first-login", response.getBody().get("redirectTo"));
+        assertEquals("/feedback/utilisateurs/change-code-first-login", response.getBody().get("redirectTo"));
         verify(service, times(1)).mustChangeCodeByUsername("testuser");
     }
 
@@ -1219,7 +1219,7 @@ class UtilisateurControllerTest {
         RedirectView result = controller.handleChangeCode(formDTO, bindingResult, authentication, redirectAttributes);
 
         // Assert
-        assertEquals("/feedback-dev/utilisateurs/change-code-first-login", result.getUrl());
+        assertEquals("/feedback/utilisateurs/change-code-first-login", result.getUrl());
         verify(redirectAttributes).addFlashAttribute("error", "Données du formulaire invalides.");
     }
 
@@ -1254,7 +1254,7 @@ class UtilisateurControllerTest {
         RedirectView result = controller.handleChangeCode(formDTO, bindingResult, authentication, redirectAttributes);
 
         // Assert
-        assertEquals("/feedback-dev/login", result.getUrl());
+        assertEquals("/feedback/login", result.getUrl());
         verify(redirectAttributes).addFlashAttribute("codeChangedSuccess", "Code changé avec succès ! Veuillez vous reconnecter.");
         verify(service).changeUserCode("testuser", newCode);
     }
@@ -1285,7 +1285,7 @@ class UtilisateurControllerTest {
         RedirectView result = controller.handleChangeCode(formDTO, bindingResult, authentication, redirectAttributes);
 
         // Assert
-        assertEquals("/feedback-dev/utilisateurs/change-code-first-login", result.getUrl());
+        assertEquals("/feedback/utilisateurs/change-code-first-login", result.getUrl());
         verify(redirectAttributes).addFlashAttribute("error", "Les codes ne correspondent pas.");
         verify(service, never()).changeUserCode(anyString(), any(char[].class));
     }
@@ -1308,7 +1308,7 @@ class UtilisateurControllerTest {
         RedirectView result = controller.handleChangeCode(formDTO, bindingResult, authentication, redirectAttributes);
 
         // Assert
-        assertEquals("/feedback-dev/utilisateurs/change-code-first-login", result.getUrl());
+        assertEquals("/feedback/utilisateurs/change-code-first-login", result.getUrl());
         verify(redirectAttributes).addFlashAttribute("error", "Formulaire invalide.");
         verify(service, never()).changeUserCode(anyString(), any(char[].class));
     }
@@ -1342,7 +1342,7 @@ class UtilisateurControllerTest {
         RedirectView result = controller.handleChangeCode(formDTO, bindingResult, authentication, redirectAttributes);
 
         // Assert
-        assertEquals("/feedback-dev/utilisateurs/change-code-first-login", result.getUrl());
+        assertEquals("/feedback/utilisateurs/change-code-first-login", result.getUrl());
         verify(redirectAttributes).addFlashAttribute("error", "Une erreur est survenue lors du changement de code.");
     }
 

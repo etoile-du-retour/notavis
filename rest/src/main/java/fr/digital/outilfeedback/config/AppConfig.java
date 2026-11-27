@@ -97,8 +97,8 @@ public class AppConfig implements WebMvcConfigurer {
     static final String ADMIN_ROLE = "ADMIN";
 
     /** URL absolue de la page de connexion par formulaire. */
-    static final String LOGIN_URL = "/feedback-dev/login";
-    private static final String CHANGE_CODE_FIRST_LOGIN_URL = "/feedback-dev/change-code-first-login";
+    static final String LOGIN_URL = "/feedback/login";
+    private static final String CHANGE_CODE_FIRST_LOGIN_URL = "/feedback/change-code-first-login";
 
     /**
      * Crée et configure l'{@link ObjectMapper} Jackson utilisé pour la sérialisation JSON.
@@ -185,7 +185,7 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     /**
-     * Crée la source de configuration CORS appliquée au pattern {@code /feedback-dev/**}.
+     * Crée la source de configuration CORS appliquée au pattern {@code /feedback/**}.
      *
      * <p>Politique appliquée :</p>
      * <ul>
@@ -208,7 +208,7 @@ public class AppConfig implements WebMvcConfigurer {
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/feedback-dev/**", configuration);
+        source.registerCorsConfiguration("/feedback/**", configuration);
         return source;
     }
 
@@ -225,12 +225,12 @@ public class AppConfig implements WebMvcConfigurer {
      *       {@code X-Frame-Options: DENY}</li>
      *   <li><strong>Contrôles d'accès</strong> :
      *     <ul>
-     *       <li>Public : ressources statiques, {@code POST /feedback-dev/addFeedback},
+     *       <li>Public : ressources statiques, {@code POST /feedback/addFeedback},
      *           page de login, endpoints stepup</li>
      *       <li>Authentifié : dashboard, endpoints de changement de code,
-     *           {@code PUT /feedback-dev/utilisateurs/{id}/code}</li>
-     *       <li>{@code ROLE_ADMIN} : {@code PUT /feedback-dev/utilisateurs/{id}/force-code-change},
-     *           {@code /feedback-dev/admin/**}</li>
+     *           {@code PUT /feedback/utilisateurs/{id}/code}</li>
+     *       <li>{@code ROLE_ADMIN} : {@code PUT /feedback/utilisateurs/{id}/force-code-change},
+     *           {@code /feedback/admin/**}</li>
      *       <li>{@code ROLE_ADMIN} ou {@code ROLE_USER} : listes feedbacks et utilisateurs</li>
      *     </ul>
      *   </li>
@@ -276,36 +276,36 @@ public class AppConfig implements WebMvcConfigurer {
                     )
                     .authorizeHttpRequests(requests -> requests
                             // Ressources publiques
-                            .requestMatchers("/feedback-dev/resources/**", LOGIN_URL, "/feedback-dev/addFeedback")
+                            .requestMatchers("/feedback/resources/**", LOGIN_URL, "/feedback/addFeedback")
                             .permitAll()
 
                             // Endpoints stepup - publics pour les tests/mocks
-                            .requestMatchers(HttpMethod.POST, "/feedback-dev/stepup/**",
-                                             "/feedback-dev/stepup/bapi/f3cDemo/v1/stepup", "/feedback-dev/stepup/mock")
+                            .requestMatchers(HttpMethod.POST, "/feedback/stepup/**",
+                                             "/feedback/stepup/bapi/f3cDemo/v1/stepup", "/feedback/stepup/mock")
                             .permitAll()
 
                             // Endpoints de changement de code - accessibles aux utilisateurs authentifiés
-                            .requestMatchers("/feedback-dev/utilisateurs/current/must-change-code").authenticated()
-                            .requestMatchers(HttpMethod.GET, "/feedback-dev/utilisateurs/change-code-first-login")
+                            .requestMatchers("/feedback/utilisateurs/current/must-change-code").authenticated()
+                            .requestMatchers(HttpMethod.GET, "/feedback/utilisateurs/change-code-first-login")
                             .authenticated()
-                            .requestMatchers(HttpMethod.POST, "/feedback-dev/utilisateurs/change-code-first-login")
+                            .requestMatchers(HttpMethod.POST, "/feedback/utilisateurs/change-code-first-login")
                             .authenticated()
-                            .requestMatchers("/feedback-dev/dashboard").authenticated()
-                            .requestMatchers(HttpMethod.POST, "/feedback-dev/utilisateurs/change-code").authenticated()
+                            .requestMatchers("/feedback/dashboard").authenticated()
+                            .requestMatchers(HttpMethod.POST, "/feedback/utilisateurs/change-code").authenticated()
 
                             // Endpoints de gestion de code par userId - nécessitent authentification
-                            .requestMatchers(HttpMethod.PUT, "/feedback-dev/utilisateurs/*/code").authenticated()
+                            .requestMatchers(HttpMethod.PUT, "/feedback/utilisateurs/*/code").authenticated()
 
                             // Endpoint admin pour forcer le changement de code
-                            .requestMatchers(HttpMethod.PUT, "/feedback-dev/utilisateurs/*/force-code-change")
+                            .requestMatchers(HttpMethod.PUT, "/feedback/utilisateurs/*/force-code-change")
                             .hasRole(ADMIN_ROLE)
 
                             // Accès à la liste des utilisateurs - ADMIN voient tout, USER voient seulement leur compte
-                            .requestMatchers(HttpMethod.GET, "/feedback-dev/all",
-                                             "/feedback-dev/utilisateurs/all").hasAnyRole(ADMIN_ROLE, "USER")
+                            .requestMatchers(HttpMethod.GET, "/feedback/all",
+                                             "/feedback/utilisateurs/all").hasAnyRole(ADMIN_ROLE, "USER")
 
                             // Endpoints admin
-                            .requestMatchers("/feedback-dev/admin/**").hasRole(ADMIN_ROLE)
+                            .requestMatchers("/feedback/admin/**").hasRole(ADMIN_ROLE)
 
                             // Tout le reste nécessite authentification
                             .anyRequest().authenticated()
@@ -319,7 +319,7 @@ public class AppConfig implements WebMvcConfigurer {
                     .authenticationProvider(authenticationProvider);
 
             http.logout(logout -> logout
-                            .logoutUrl("/feedback-dev/logout")
+                            .logoutUrl("/feedback/logout")
                             .logoutSuccessUrl(LOGIN_URL + "?logout=true")
                             .invalidateHttpSession(true)
                             .deleteCookies("JSESSIONID")
@@ -438,7 +438,7 @@ public class AppConfig implements WebMvcConfigurer {
     /**
      * Configure la gestion des ressources statiques (CSS, JS, images).
      *
-     * <p>Le pattern {@code /feedback-dev/resources/**} est mappé vers les emplacements
+     * <p>Le pattern {@code /feedback/resources/**} est mappé vers les emplacements
      * classpath suivants :</p>
      * <ul>
      *   <li>{@code classpath:/static/} — répertoire principal</li>
@@ -450,7 +450,7 @@ public class AppConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/feedback-dev/resources/**")
+        registry.addResourceHandler("/feedback/resources/**")
                 .addResourceLocations("classpath:/static/", "classpath:/static/css/", "classpath:/static/images/");
     }
 

@@ -1,0 +1,36 @@
+<fieldset
+  class="rating"
+  [disabled]="disabled()"
+  [attr.aria-invalid]="error() ? true : null"
+  [attr.aria-describedby]="error() ? errorId : null"
+>
+  <legend class="question">{{ question() }}</legend>
+
+  <div class="stars" (mouseleave)="survol.set(0)">
+    @for (note of etoiles(); track note) {
+      <label class="star" [class.filled]="note <= affichee()" (mouseenter)="survol.set(note)">
+        <input
+          type="radio"
+          class="sr-only"
+          [name]="name"
+          [value]="note"
+          [checked]="value() === note"
+          (change)="choisir(note)"
+          (blur)="onTouched()"
+        />
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45l-5.81 3.05 1.11-6.47-4.7-4.58 6.5-.95z"
+          />
+        </svg>
+        <span class="sr-only">{{ note }} sur {{ etoiles().length }}, {{ libelles()[note - 1] }}</span>
+      </label>
+    }
+  </div>
+
+  <p class="caption" aria-hidden="true">{{ legende() }}</p>
+
+  @if (error(); as message) {
+    <p class="error" [id]="errorId">{{ message }}</p>
+  }
+</fieldset>

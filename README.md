@@ -38,7 +38,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 | Domaine | Technologie |
 |---|---|
 | Langage | Java 17 |
-| Framework | Spring Boot (POM corporate `fr.bpce.b3c:pom-corporate-springboot` 4.1.2), socle B3C (`socle-main`, `socle-user-context`) |
+| Framework | Spring Boot (POM corporate `fr.bpce.b3c:pom-corporate-springboot` 4.1.2, BOM du socle B3C `socle-main`) |
 | Web | Spring MVC, Thymeleaf (+ `thymeleaf-extras-springsecurity6`), Bootstrap |
 | Sécurité | Spring Security (form login, BCrypt, CSRF par cookie), JWT (`java-jwt`, `jjwt`) |
 | Persistance | Spring Data JPA / Hibernate, MySQL (`mysql-connector-j`), H2 (profil test) |
@@ -102,7 +102,7 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 
 - **JDK 17**
 - **Maven 3.9+**
-- **Accès au dépôt Maven interne** : le POM parent (`fr.bpce.b3c:pom-corporate`) et le socle (`fr.bpce.b3c.framework:*`) ne sont pas publiés sur Maven Central.
+- **Accès au dépôt Maven interne** : le POM parent (`fr.bpce.b3c:pom-corporate`), les BOM `pom-corporate-springboot` et `socle-main`, et le plugin OpenRewrite `rewrite-digital-plugin` ne sont pas publiés sur Maven Central. Le code Java, lui, n'importe plus aucune classe du socle.
 - **MySQL** pour le profil `dev` (H2 en mémoire suffit pour le profil `test`).
 
 ## Configuration et profils
@@ -112,7 +112,7 @@ Il n'y a pas de `application.properties` commun : le profil Spring doit être ac
 | Profil Spring | Fichier | Base de données | Port | Particularités |
 |---|---|---|---|---|
 | `dev` | `application-dev.properties` | MySQL (`ddl-auto=update`) | `8081` | Importe `security-dev.properties`, logs dans `./logs`, JSON encapsulé dans une clé racine (`wrap-root-value`) |
-| `test` | `application-test.properties` | H2 en mémoire `testdb` (`create-drop`) | `8080` par défaut | Importe `security-test.properties`, console H2 sur `/h2-console`, CSRF désactivé, HTTP Basic activé, `DevSecurityFilter` |
+| `test` | `application-test.properties` | H2 en mémoire `testdb` (`create-drop`) | `8080` par défaut | Importe `security-test.properties`, console H2 sur `/h2-console`, CSRF désactivé, HTTP Basic activé, contexte utilisateur simulé par `DevSecurityFilter` |
 
 Les profils Maven `dev`, `test` et `container` (actif par défaut) du module `rest` pilotent le filtrage des ressources. Le profil `container` exclut du livrable les fichiers `application-*.properties`, `logback-*.xml` et `security*.properties`, fournis par l'environnement d'exécution.
 
@@ -228,7 +228,7 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 - **En-têtes** : HSTS (1 an, sous-domaines inclus), `X-Frame-Options: DENY` ; `SecurityPolicyFilter` ajoute une Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, etc.
 - **CORS** restreint à `/feedback-dev/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`). La liste des origines autorisées est vide par défaut dans `AppConfig`.
 - **Prévention** du mass assignment (copie des champs sur liste blanche dans `FeedbackService`) et du log forging (nettoyage des données avant journalisation).
-- **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2 ; `DevSecurityFilter` simule le contexte utilisateur du socle via l'en-tête `User-Context` (`<userId>;<codeEtablissement>`) à la place du filtre JWT BAPI.
+- **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2 ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
 
 ## Tests
 
@@ -280,7 +280,7 @@ Le dépôt ne se construit pas tel quel. Écarts constatés entre la configurati
 
 1. **Modules Maven** : le POM racine déclare les modules `outil-feedback-rest` et `outil-feedback-dist`, alors que le dossier du module s'appelle `rest/` et que `outil-feedback-dist` n'existe pas. Le chemin du rapport JaCoCo pour Sonar (`outil-feedback-rest/target/...`) est concerné aussi.
 2. **`FeedbackService` sans extension** : `rest/src/main/java/fr/digital/outilfeedback/service/FeedbackService` n'a pas d'extension `.java`. Il n'est donc pas compilé, alors que les contrôleurs en dépendent.
-3. **Fichiers de configuration absents** : `security-dev.properties` et `security-test.properties` (importés via `spring.config.import`, sans `optional:`), `src/main/assembly/properties-container.xml` (utilisé par `maven-assembly-plugin`) et `logback-appender-container.xml`. Ce dernier est probablement fourni par le socle. Aucune configuration de datasource MySQL n'est versionnée pour le profil `dev`.
+3. **Fichiers de configuration absents** : `security-dev.properties` et `security-test.properties` (importés via `spring.config.import`, sans `optional:`), `src/main/assembly/properties-container.xml` (utilisé par `maven-assembly-plugin`) et `logback-appender-container.xml`. Ce dernier était probablement fourni par le socle (`socle-user-context`), qui n'est plus une dépendance du projet. Aucune configuration de datasource MySQL n'est versionnée pour le profil `dev`.
 4. **Tests en double** : `UtilisateurControllerTest.java` contient deux fois la même classe à la suite. `unit/logger/LoggerWrapperTest.java` est une copie de `UtilisateurCreationExceptionTest` et ne teste pas `LoggerWrapper`.
 5. **Liens d'export** : `avis.html` envoie vers `/feedback-dev/export/csv` et `/feedback-dev/export/json`, alors que `ExportController` expose `/feedback/export/...`.
 6. **Versions** : le POM racine est en `1.4.0-SNAPSHOT` mais définit aussi une propriété `project.version` à `1.2.0-SNAPSHOT`.

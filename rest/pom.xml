@@ -14,42 +14,12 @@
     </properties>
 
     <dependencies>
+        <!-- Lombok : annotations utilisées par les entités et les DTO (@Getter, @Setter...) -->
         <dependency>
-            <groupId>fr.bpce.b3c.framework</groupId>
-            <artifactId>socle-user-context</artifactId>
-            <version>4.0.0-RC70</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-core</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>jakarta.activation</groupId>
-                    <artifactId>jakarta.activation-api</artifactId>
-                </exclusion>
-                <!-- HATEOAS non utilisé dans ce module, cause un conflit avec SpringDocHateoasConfiguration -->
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-hateoas</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>fr.bpce.b3c.framework</groupId>
-            <artifactId>socle-test</artifactId>
-            <version>4.0.0-RC57</version>
-            <scope>test</scope>
-            <exclusions>
-                <!-- HATEOAS non utilisé dans ce module, cause un conflit avec SpringDocHateoasConfiguration -->
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-hateoas</artifactId>
-                </exclusion>
-            </exclusions>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

@@ -19,7 +19,6 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 - [Sécurité](#sécurité)
 - [Tests](#tests)
 - [Logs](#logs)
-- [Points d'attention](#points-dattention)
 
 ---
 
@@ -262,7 +261,7 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 
 ### Tests unitaires
 
-Les tests unitaires (747 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
+Les tests unitaires (775 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
 
 ```bash
 mvn test
@@ -301,7 +300,3 @@ La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
 | `logback-dev.xml` | Profil dev : sortie console |
 | `logback-container.xml` | Exécution conteneurisée : console, fichier JSON (encodeur Logstash) et fichier dédié au logger de sécurité `loggerSecu`, avec rotation, dans `${LOGGING_PATH:-/tmp/logs}` |
 | `logback-test.xml` | Tests : sortie console |
-
-## Points d'attention
-
-1. **Tests vides** : `PasswordMigrationServiceTest.java` et `ResponseBuilderTest.java` ne contiennent aucun test.

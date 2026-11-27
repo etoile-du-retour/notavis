@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { FeedbackCreation } from './feedback.model';
 
 /**
- * URL de base de l'API Outil Feedback, sans slash final (ex. `https://feedback.example.com`).
+ * URL de base de l'API Notavis, sans slash final (ex. `https://notavis.example.com`).
  * Vide par défaut : même origine que l'application, ou proxy du serveur de dev Angular.
  */
 export const FEEDBACK_API_URL = new InjectionToken<string>('FEEDBACK_API_URL', {

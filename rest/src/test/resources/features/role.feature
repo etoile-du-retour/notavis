@@ -12,7 +12,7 @@ Background:
     * configure headers = headersConfig
 
 Scenario: Tentative d'accès non autorisé à un endpoint admin
-    Given path '/feedback/admin/dashboard'
+    Given path '/notavis/admin/dashboard'
     When method GET
     # Validation de la protection Spring Security : user1 n'a pas le rôle ADMIN
     Then status 403

@@ -1,14 +1,14 @@
 <header data-th-fragment="header">
     <nav>
         <ul>
-            <li><a th:href="@{/feedback/dashboard}"><img alt="Accueil" th:src="@{/feedback/resources/images/favicon.png}"></a></li>
+            <li><a th:href="@{/notavis/dashboard}"><img alt="Accueil" th:src="@{/notavis/resources/images/favicon.png}"></a></li>
             <li><a th:href="@{/feedback/all}">Avis</a></li>
-            <li><a th:href="@{/feedback/utilisateurs/all}">Utilisateurs</a></li>
+            <li><a th:href="@{/notavis/utilisateurs/all}">Utilisateurs</a></li>
         </ul>
         <ul>
             <li>
-                <form method="post" th:action="@{/feedback/logout}">
-                    <button class="logout" type="submit"><img alt="Déconnexion" th:src="@{/feedback/resources/images/deconnexion.png}"
+                <form method="post" th:action="@{/notavis/logout}">
+                    <button class="logout" type="submit"><img alt="Déconnexion" th:src="@{/notavis/resources/images/deconnexion.png}"
                                                               width="24" height="24"></button>
                 </form>
             </li>

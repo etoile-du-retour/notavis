@@ -10,11 +10,11 @@
     </parent>
 
     <groupId>fr.digital</groupId>
-    <artifactId>outil-feedback</artifactId>
+    <artifactId>notavis</artifactId>
     <version>1.4.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>outil-feedback</name>
+    <name>notavis</name>
     <description>Outil de collecte et de suivi des retours utilisateurs sur des librairies et leur documentation</description>
 
     <properties>

@@ -1,6 +1,6 @@
 # Formulaire d'avis (Angular)
 
-Fenêtre modale « Laissez votre avis » qui envoie un feedback à l'API Outil Feedback (`POST /feedback/addFeedback`).
+Fenêtre modale « Laissez votre avis » qui envoie un feedback à l'API Notavis (`POST /feedback/addFeedback`).
 
 Elle contient deux notes de 1 à 5 étoiles et un commentaire libre :
 

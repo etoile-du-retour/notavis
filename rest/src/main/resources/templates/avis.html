@@ -4,10 +4,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Liste des avis</title>
 
-    <link th:href="@{/feedback/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css"/>
-    <link th:href="@{/feedback/resources/images/favicon.ico}" rel="icon"/>
-    <link th:href="@{/feedback/resources/css/table.css}" rel="stylesheet" type="text/css"/>
-    <link th:href="@{/feedback/resources/css/general.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/notavis/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/notavis/resources/images/favicon.ico}" rel="icon"/>
+    <link th:href="@{/notavis/resources/css/table.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/notavis/resources/css/general.css}" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div th:replace="~{fragments/header}"></div>
@@ -17,12 +17,12 @@
             <div class="col-12">
                 <h5 class="mb-3">Exporter les données</h5>
                 <div class="d-flex gap-3">
-                    <form th:action="@{/feedback/export/csv}" method="get" class="export">
+                    <form th:action="@{/notavis/export/csv}" method="get" class="export">
                         <button type="submit" class="btn btn-outline-primary">
                             📄 Exporter en CSV
                         </button>
                     </form>
-                    <form th:action="@{/feedback/export/json}" method="get" class="export">
+                    <form th:action="@{/notavis/export/json}" method="get" class="export">
                         <button type="submit" class="btn btn-outline-success">
                             🔧 Exporter en JSON
                         </button>
@@ -36,6 +36,6 @@
     </div>
 </main>
 
-<script th:src="@{/feedback/resources/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/notavis/resources/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

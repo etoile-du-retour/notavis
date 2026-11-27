@@ -1,13 +1,13 @@
-package fr.bpce.digital.outilfeedback.unit.controller;
+package fr.digital.outilfeedback.unit.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.bpce.digital.outilfeedback.controller.ExportController;
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.DashboardDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
-import fr.bpce.digital.outilfeedback.exception.ExportException;
-import fr.bpce.digital.outilfeedback.service.FeedbackService;
+import fr.digital.outilfeedback.controller.ExportController;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.DashboardDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.exception.ExportException;
+import fr.digital.outilfeedback.service.FeedbackService;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
-import fr.bpce.digital.outilfeedback.config.H2ConsoleConfig;
+import fr.digital.outilfeedback.config.H2ConsoleConfig;
 
 import org.h2.server.web.JakartaWebServlet;
 import org.junit.jupiter.api.BeforeEach;

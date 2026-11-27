@@ -1,16 +1,16 @@
-package fr.bpce.digital.outilfeedback.unit.controller;
+package fr.digital.outilfeedback.unit.controller;
 
-import fr.bpce.digital.outilfeedback.config.UtilisateurProperties;
-import fr.bpce.digital.outilfeedback.dto.ChangePasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordChangeRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurAuthDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.controller.UtilisateurController;
-import fr.bpce.digital.outilfeedback.exception.UtilisateurCreationException;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.config.UtilisateurProperties;
+import fr.digital.outilfeedback.dto.ChangePasswordFormDTO;
+import fr.digital.outilfeedback.dto.PasswordChangeRequestDTO;
+import fr.digital.outilfeedback.dto.PasswordFormDTO;
+import fr.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
+import fr.digital.outilfeedback.dto.UtilisateurAuthDTO;
+import fr.digital.outilfeedback.dto.UtilisateurCreationDTO;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.controller.UtilisateurController;
+import fr.digital.outilfeedback.exception.UtilisateurCreationException;
+import fr.digital.outilfeedback.service.UtilisateurService;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -2146,19 +2146,19 @@ class UtilisateurControllerTest {
         // Assert
         verify(formDTO, times(1)).clearCodes();
     }
-}package fr.bpce.digital.outilfeedback.unit.controller;
+}package fr.digital.outilfeedback.unit.controller;
 
-import fr.bpce.digital.outilfeedback.config.UtilisateurProperties;
-import fr.bpce.digital.outilfeedback.dto.ChangePasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordChangeRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurAuthDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.controller.UtilisateurController;
-import fr.bpce.digital.outilfeedback.exception.UtilisateurCreationException;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.config.UtilisateurProperties;
+import fr.digital.outilfeedback.dto.ChangePasswordFormDTO;
+import fr.digital.outilfeedback.dto.PasswordChangeRequestDTO;
+import fr.digital.outilfeedback.dto.PasswordFormDTO;
+import fr.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
+import fr.digital.outilfeedback.dto.UtilisateurAuthDTO;
+import fr.digital.outilfeedback.dto.UtilisateurCreationDTO;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.controller.UtilisateurController;
+import fr.digital.outilfeedback.exception.UtilisateurCreationException;
+import fr.digital.outilfeedback.service.UtilisateurService;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

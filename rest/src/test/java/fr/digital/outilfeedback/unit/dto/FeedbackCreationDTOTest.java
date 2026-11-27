@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.dto;
+package fr.digital.outilfeedback.unit.dto;
 
-import fr.bpce.digital.outilfeedback.dto.FeedbackCreationDTO;
+import fr.digital.outilfeedback.dto.FeedbackCreationDTO;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.ConstraintViolation;

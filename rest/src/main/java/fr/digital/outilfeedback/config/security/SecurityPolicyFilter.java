@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.config.security;
+package fr.digital.outilfeedback.config.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,16 +1,16 @@
-package fr.bpce.digital.outilfeedback.controller;
+package fr.digital.outilfeedback.controller;
 
-import fr.bpce.digital.outilfeedback.config.UtilisateurProperties;
-import fr.bpce.digital.outilfeedback.dto.ChangePasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordChangeRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.PasswordFormDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurAuthDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
-import fr.bpce.digital.outilfeedback.api.UtilisateurApi;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.exception.UtilisateurCreationException;
+import fr.digital.outilfeedback.config.UtilisateurProperties;
+import fr.digital.outilfeedback.dto.ChangePasswordFormDTO;
+import fr.digital.outilfeedback.dto.PasswordChangeRequestDTO;
+import fr.digital.outilfeedback.dto.PasswordFormDTO;
+import fr.digital.outilfeedback.dto.UtilisateurAuthDTO;
+import fr.digital.outilfeedback.dto.UtilisateurCreationDTO;
+import fr.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
+import fr.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.api.UtilisateurApi;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.exception.UtilisateurCreationException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

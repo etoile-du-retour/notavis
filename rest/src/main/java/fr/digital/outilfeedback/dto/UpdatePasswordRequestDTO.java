@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.dto;
+package fr.digital.outilfeedback.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

@@ -1,11 +1,11 @@
-package fr.bpce.digital.outilfeedback.unit.dao;
+package fr.digital.outilfeedback.unit.dao;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurDao;
-import fr.bpce.digital.outilfeedback.dao.RoleDao;
-import fr.bpce.digital.outilfeedback.model.Role;
-import fr.bpce.digital.outilfeedback.model.RoleName;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
-import fr.bpce.digital.outilfeedback.model.UtilisateurRole;
+import fr.digital.outilfeedback.dao.UtilisateurDao;
+import fr.digital.outilfeedback.dao.RoleDao;
+import fr.digital.outilfeedback.model.Role;
+import fr.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.model.UtilisateurRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.logger;
+package fr.digital.outilfeedback.logger;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;

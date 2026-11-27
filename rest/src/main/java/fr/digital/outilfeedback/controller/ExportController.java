@@ -1,13 +1,13 @@
-package fr.bpce.digital.outilfeedback.controller;
+package fr.digital.outilfeedback.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.bpce.digital.outilfeedback.api.ExportApi;
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.DashboardDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
-import fr.bpce.digital.outilfeedback.exception.ExportException;
-import fr.bpce.digital.outilfeedback.service.FeedbackService;
+import fr.digital.outilfeedback.api.ExportApi;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.DashboardDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.exception.ExportException;
+import fr.digital.outilfeedback.service.FeedbackService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.exception;
+package fr.digital.outilfeedback.unit.exception;
 
-import fr.bpce.digital.outilfeedback.exception.GlobalExceptionHandler;
+import fr.digital.outilfeedback.exception.GlobalExceptionHandler;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

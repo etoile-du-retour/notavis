@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.service;
+package fr.digital.outilfeedback.service;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurDao;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.dao.UtilisateurDao;
+import fr.digital.outilfeedback.model.Utilisateur;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;

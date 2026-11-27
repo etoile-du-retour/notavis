@@ -1,12 +1,12 @@
-package fr.bpce.digital.outilfeedback.service;
+package fr.digital.outilfeedback.service;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurDao;
-import fr.bpce.digital.outilfeedback.model.Role;
-import fr.bpce.digital.outilfeedback.model.RoleName;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
-import fr.bpce.digital.outilfeedback.model.UtilisateurRole;
-import fr.bpce.digital.outilfeedback.dao.RoleDao;
-import  fr.bpce.digital.outilfeedback.dao.UtilisateurRoleDao;
+import fr.digital.outilfeedback.dao.UtilisateurDao;
+import fr.digital.outilfeedback.model.Role;
+import fr.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.model.UtilisateurRole;
+import fr.digital.outilfeedback.dao.RoleDao;
+import  fr.digital.outilfeedback.dao.UtilisateurRoleDao;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

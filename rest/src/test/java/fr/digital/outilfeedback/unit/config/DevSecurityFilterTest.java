@@ -1,10 +1,10 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
 import fr.bpce.b3c.framework.common.enums.Channel;
 import fr.bpce.b3c.framework.common.models.UserEnvironment;
 import fr.bpce.b3c.framework.user.context.filter.AbstractSecurityFilter;
 import fr.bpce.b3c.framework.user.context.filter.BapiJwtSecurityFilter;
-import fr.bpce.digital.outilfeedback.config.DevSecurityFilter;
+import fr.digital.outilfeedback.config.DevSecurityFilter;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

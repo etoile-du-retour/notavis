@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.exception;
+package fr.digital.outilfeedback.exception;
 
 /**
  * Exception levée lorsqu'une erreur survient lors de la création, de la modification

@@ -1,9 +1,9 @@
-package fr.bpce.digital.outilfeedback.service;
+package fr.digital.outilfeedback.service;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurDao;
-import fr.bpce.digital.outilfeedback.model.UtilisateurRole;
-import fr.bpce.digital.outilfeedback.model.RoleName;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.dao.UtilisateurDao;
+import fr.digital.outilfeedback.model.UtilisateurRole;
+import fr.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.model.Utilisateur;
 
 import org.springframework.beans.factory.annotation.Autowired;
 

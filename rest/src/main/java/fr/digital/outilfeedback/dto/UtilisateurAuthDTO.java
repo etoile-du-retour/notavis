@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.dto;
+package fr.digital.outilfeedback.dto;
 
 import java.util.Arrays;
 import jakarta.validation.constraints.NotBlank;

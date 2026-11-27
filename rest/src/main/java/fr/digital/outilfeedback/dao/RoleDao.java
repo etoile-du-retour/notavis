@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.dao;
+package fr.digital.outilfeedback.dao;
 
-import fr.bpce.digital.outilfeedback.model.Role;
-import fr.bpce.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.model.Role;
+import fr.digital.outilfeedback.model.RoleName;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

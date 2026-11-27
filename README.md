@@ -305,4 +305,3 @@ La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
 ## Points d'attention
 
 1. **Tests vides** : `PasswordMigrationServiceTest.java` et `ResponseBuilderTest.java` ne contiennent aucun test.
-2. **Logs du profil dev en double** : `logback-dev.xml` attache deux appenders console (`STDOUT` et `CONSOLE`) au logger racine, donc chaque ligne s'affiche deux fois.

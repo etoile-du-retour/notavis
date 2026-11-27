@@ -1,0 +1,141 @@
+// Couleurs surchargeables depuis l'application, ex. : app-feedback-dialog { --feedback-primary: #005f73; }
+$primary: var(--feedback-primary, #5b1e74);
+$primary-hover: var(--feedback-primary-hover, #47165b);
+$text: var(--feedback-text, #222);
+$muted: var(--feedback-muted, #555);
+$border: var(--feedback-border, #e6e6e6);
+$error: var(--feedback-error, #b3261e);
+
+.feedback-dialog {
+  width: min(36.75rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+  color: $text;
+  background: #fff;
+  font-family: inherit;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+}
+
+.header {
+  position: relative;
+  padding: 1rem 3rem;
+  border-bottom: 1px solid $border;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.close {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  translate: 0 -50%;
+  display: inline-flex;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: 4px;
+  color: $primary;
+  background: none;
+  cursor: pointer;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    background: rgb(91 30 116 / 8%);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.intro {
+  margin: 0 0 -0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(25.5rem, 100%);
+  margin: 0.25rem auto 0;
+
+  label {
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
+  textarea {
+    min-height: 5rem;
+    padding: 0.5rem;
+    border: 1px solid #999;
+    border-radius: 2px;
+    font: inherit;
+    font-size: 0.875rem;
+    resize: vertical;
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: $error;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem;
+  border-top: 1px solid $border;
+}
+
+.primary {
+  min-width: 4.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: $primary;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+}

@@ -15,6 +15,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 /**
  * Surcharge de la configuration de sécurité Spring Security active uniquement sur le profil {@code test}.
@@ -29,6 +30,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *       compromettre la sécurité, ce profil n'étant jamais actif en production.</li>
  *   <li><strong>H2 Console</strong> — accessible sans authentification pour faciliter le débogage
  *       de la base de données H2 en mémoire.</li>
+ *   <li><strong>CORS</strong> — même politique que les autres profils
+ *       ({@link AppConfig#corsConfigurationSource()}), pour que le front Angular puisse appeler l'API.</li>
  * </ul>
  *
  * <p>L'annotation {@code @Order(1)} garantit que cette {@link SecurityFilterChain} est évaluée
@@ -49,6 +52,7 @@ public class TestSecurityConfig {
      * @param customAuthenticationSuccessHandler le gestionnaire de succès d'authentification
      * @param mustChangePasswordFilter           le filtre de politique de changement de code
      * @param authenticationProvider             le provider d'authentification configuré avec BCrypt
+     * @param corsConfigurationSource            la politique CORS définie dans {@link AppConfig}
      * @return le {@link SecurityFilterChain} construit pour le profil test
      * @throws SecurityConfigException en cas d'erreur lors de la construction de la chaîne de filtres
      */
@@ -59,9 +63,11 @@ public class TestSecurityConfig {
             CustomUserDetailsService customUserDetailsService,
             CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler,
             MustChangePasswordFilter mustChangePasswordFilter,
-            DaoAuthenticationProvider authenticationProvider) throws SecurityConfigException {
+            DaoAuthenticationProvider authenticationProvider,
+            CorsConfigurationSource corsConfigurationSource) throws SecurityConfigException {
         try {
             http
+                    .cors(cors -> cors.configurationSource(corsConfigurationSource))
                     // Politique CSRF profil test — voir CsrfSecurityConfig et ADR-CSRF-001
                     .csrf(CsrfSecurityConfig::disableForTestProfile)
                     .headers(headers -> headers

@@ -1,0 +1,47 @@
+form.login{
+    font-size: 1.5rem;
+    text-align: center;
+    padding: 10rem;
+}
+
+.login-error, .logout{
+    text-align: center;
+    font-size: 1rem;
+}
+
+.alert.alert-info{
+    margin: 2rem;
+    padding: 1rem;
+}
+
+.field{
+    margin: 2rem;
+    padding: 0.5rem;
+}
+
+input[name="username"],
+input[name="password"],
+input[type="submit"]
+{
+    padding: 0.25rem;
+}
+
+input[name="username"]
+{
+    margin-left: 0.15rem;
+}
+
+input[name="password"]
+{
+    margin-left: 2.6rem;
+}
+
+input[type="submit"]
+{
+    font-size: 1rem;
+    margin-top: 2rem;
+}
+
+.btn.btn-primary{
+    padding: 1rem;
+}

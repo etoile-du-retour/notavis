@@ -1,0 +1,11 @@
+<main class="demo">
+  <h1>Outil Feedback</h1>
+  <p>Démonstration du formulaire d'avis branché sur <code>POST /feedback/addFeedback</code>.</p>
+  <button type="button" (click)="avisOuvert.set(true)">Laissez votre avis</button>
+</main>
+
+<app-feedback-dialog
+  [(open)]="avisOuvert"
+  librairie="outil-feedback-demo"
+  applicationUtilisatrice="front-demo"
+/>

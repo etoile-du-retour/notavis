@@ -1,0 +1,71 @@
+<dialog
+  #dialog
+  class="feedback-dialog"
+  [attr.aria-labelledby]="ids.titre"
+  (close)="fermer()"
+  (click)="clicFond($event)"
+>
+  <div class="panel">
+    <header class="header">
+      <h2 class="title" [id]="ids.titre">Laissez votre avis</h2>
+      <button type="button" class="close" aria-label="Fermer" (click)="fermer()">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+    </header>
+
+    @if (statut() === 'envoye') {
+      <div class="body" role="status">
+        <p class="intro">
+          Merci pour votre avis !<br />
+          Il a bien été transmis à notre équipe.
+        </p>
+      </div>
+      <footer class="footer">
+        <button type="button" class="primary" (click)="fermer()">Fermer</button>
+      </footer>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="valider()" novalidate>
+        <div class="body">
+          <p class="intro">
+            Merci de prendre un moment pour évaluer notre site et nos composants !<br />
+            Votre retour est précieux pour nous aider à nous améliorer.
+          </p>
+
+          <app-star-rating
+            formControlName="noteLib"
+            question="Comment évaluez-vous la qualité de nos composants ?"
+            [error]="erreurNote('noteLib')"
+          />
+
+          <app-star-rating
+            formControlName="noteDoc"
+            question="Comment évaluez-vous la qualité de notre site ?"
+            [error]="erreurNote('noteDoc')"
+          />
+
+          <div class="comment">
+            <label [for]="ids.commentaire">Avez-vous des commentaires ou des suggestions à nous faire ?</label>
+            <textarea
+              [id]="ids.commentaire"
+              formControlName="commentaire"
+              rows="4"
+              [maxLength]="commentaireMax"
+            ></textarea>
+          </div>
+
+          @if (statut() === 'erreur') {
+            <p class="error" role="alert">Votre avis n'a pas pu être envoyé. Veuillez réessayer.</p>
+          }
+        </div>
+
+        <footer class="footer">
+          <button type="submit" class="primary" [disabled]="statut() === 'envoi'">
+            {{ statut() === 'envoi' ? 'Envoi…' : 'Valider' }}
+          </button>
+        </footer>
+      </form>
+    }
+  </div>
+</dialog>

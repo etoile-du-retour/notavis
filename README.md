@@ -2,7 +2,7 @@
 
 Application Spring Boot de **collecte et de suivi des retours utilisateurs** (feedbacks) sur des librairies et leur documentation.
 
-Les applications consommatrices envoient un avis via une API REST publique (note de la librairie, note de la documentation, commentaire, ticket Jira). Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
+Les applications consommatrices envoient un avis via une API REST publique (note de la librairie, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
 
 ---
 
@@ -53,6 +53,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 ```
 outil-feedback/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
+├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
 └── rest/                           # Module applicatif (artifactId outil-feedback-rest)
     ├── pom.xml
     └── src/

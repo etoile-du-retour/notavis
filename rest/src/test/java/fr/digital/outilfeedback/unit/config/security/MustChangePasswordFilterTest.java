@@ -142,7 +142,7 @@ class MustChangePasswordFilterTest {
         void shouldPassThroughWhenMustChangeCodeIsFalse() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(false);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "GET");
+            givenRequestUriAndMethod("/feedback/dashboard", "GET");
 
             filter.doFilter(request, response, chain);
 
@@ -165,12 +165,12 @@ class MustChangePasswordFilterTest {
         void shouldRedirectGetRequestToChangeCodePage() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "GET");
+            givenRequestUriAndMethod("/feedback/dashboard", "GET");
 
             filter.doFilter(request, response, chain);
 
             verify(response).setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-            verify(response).sendRedirect("/feedback-dev/utilisateurs/change-code-first-login");
+            verify(response).sendRedirect("/feedback/utilisateurs/change-code-first-login");
             verify(chain, never()).doFilter(any(), any());
         }
 
@@ -180,7 +180,7 @@ class MustChangePasswordFilterTest {
         void shouldReturn403ForNonGetRequests(String method) throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", method);
+            givenRequestUriAndMethod("/feedback/dashboard", method);
 
             StringWriter sw = new StringWriter();
             PrintWriter pw = new PrintWriter(sw);
@@ -203,7 +203,7 @@ class MustChangePasswordFilterTest {
         void shouldReturn403WithCorrectJsonBody() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/some-resource", "POST");
+            givenRequestUriAndMethod("/feedback/some-resource", "POST");
 
             StringWriter sw = new StringWriter();
             PrintWriter pw = new PrintWriter(sw);
@@ -217,7 +217,7 @@ class MustChangePasswordFilterTest {
                     .contains("\"error\"")
                     .contains("Vous devez changer votre code")
                     .contains("\"redirectTo\"")
-                    .contains("/feedback-dev/utilisateurs/change-code-first-login");
+                    .contains("/feedback/utilisateurs/change-code-first-login");
         }
     }
 
@@ -246,8 +246,8 @@ class MustChangePasswordFilterTest {
 
         @ParameterizedTest(name = "GET {0} → autorisé")
         @ValueSource(strings = {
-                "/feedback-dev/resources/css/style.css",
-                "/feedback-dev/resources/js/app.js"
+                "/feedback/resources/css/style.css",
+                "/feedback/resources/js/app.js"
         })
         @DisplayName("Ressources statiques → autorisées")
         void shouldAllowStaticResources(String uri) throws IOException, ServletException {
@@ -256,9 +256,9 @@ class MustChangePasswordFilterTest {
 
         @ParameterizedTest(name = "{1} {0} → autorisé")
         @CsvSource({
-                "/feedback-dev/login,  GET",
-                "/feedback-dev/login,  POST",
-                "/feedback-dev/logout, POST"
+                "/feedback/login,  GET",
+                "/feedback/login,  POST",
+                "/feedback/logout, POST"
         })
         @DisplayName("Pages login / logout → autorisées")
         void shouldAllowLoginLogout(String uri, String method) throws IOException, ServletException {
@@ -274,10 +274,10 @@ class MustChangePasswordFilterTest {
 
         @ParameterizedTest(name = "{1} {0} → autorisé")
         @CsvSource({
-                "/feedback-dev/utilisateurs/change-code-first-login, GET",
-                "/feedback-dev/utilisateurs/change-code-first-login, POST",
-                "/feedback-dev/utilisateurs/change-code,             POST",
-                "/feedback-dev/utilisateurs/change-code,             GET"
+                "/feedback/utilisateurs/change-code-first-login, GET",
+                "/feedback/utilisateurs/change-code-first-login, POST",
+                "/feedback/utilisateurs/change-code,             POST",
+                "/feedback/utilisateurs/change-code,             GET"
         })
         @DisplayName("Chemins de changement de code → autorisés")
         void shouldAllowChangeCodePaths(String uri, String method) throws IOException, ServletException {
@@ -287,13 +287,13 @@ class MustChangePasswordFilterTest {
         @Test
         @DisplayName("GET /utilisateurs/current/must-change-code → autorisé")
         void shouldAllowMustChangeCodeStatusEndpoint() throws IOException, ServletException {
-            assertPassThrough("/feedback-dev/utilisateurs/current/must-change-code", "GET");
+            assertPassThrough("/feedback/utilisateurs/current/must-change-code", "GET");
         }
 
         @Test
         @DisplayName("PUT /utilisateurs/{id}/code → autorisé")
         void shouldAllowPutOnUserCodeEndpoint() throws IOException, ServletException {
-            assertPassThrough("/feedback-dev/utilisateurs/42/code", "PUT");
+            assertPassThrough("/feedback/utilisateurs/42/code", "PUT");
         }
 
         @Test
@@ -301,7 +301,7 @@ class MustChangePasswordFilterTest {
         void shouldBlockPostOnUserCodeEndpoint() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/utilisateurs/42/code", "POST");
+            givenRequestUriAndMethod("/feedback/utilisateurs/42/code", "POST");
             givenResponseWriter();
 
             filter.doFilter(request, response, chain);
@@ -324,7 +324,7 @@ class MustChangePasswordFilterTest {
         void shouldAddHstsHeaderOnGetRedirect() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "GET");
+            givenRequestUriAndMethod("/feedback/dashboard", "GET");
 
             filter.doFilter(request, response, chain);
 
@@ -336,7 +336,7 @@ class MustChangePasswordFilterTest {
         void shouldAddHstsHeaderOn403() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(true);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "POST");
+            givenRequestUriAndMethod("/feedback/dashboard", "POST");
             givenResponseWriter();
 
             filter.doFilter(request, response, chain);
@@ -349,7 +349,7 @@ class MustChangePasswordFilterTest {
         void shouldNotAddHstsHeaderWhenPassThrough() throws IOException, ServletException {
             givenAuthenticatedUser("user");
             givenMustChangeCode(false);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "GET");
+            givenRequestUriAndMethod("/feedback/dashboard", "GET");
 
             filter.doFilter(request, response, chain);
 
@@ -370,7 +370,7 @@ class MustChangePasswordFilterTest {
         void shouldCallServiceWithAuthenticatedUsername() throws IOException, ServletException {
             givenAuthenticatedUser("john.doe");
             givenMustChangeCode(false);
-            givenRequestUriAndMethod("/feedback-dev/dashboard", "GET");
+            givenRequestUriAndMethod("/feedback/dashboard", "GET");
 
             filter.doFilter(request, response, chain);
 

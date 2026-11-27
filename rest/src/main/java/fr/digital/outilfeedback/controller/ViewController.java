@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  * @see UtilisateurService
  */
 @Controller
-@RequestMapping( path = {"/feedback-dev"} )
+@RequestMapping( path = {"/feedback"} )
 public class ViewController {
 
     private FeedbackService service;

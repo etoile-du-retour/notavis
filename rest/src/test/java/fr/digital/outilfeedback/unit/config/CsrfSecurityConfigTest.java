@@ -64,7 +64,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("POST sur /feedback/feedback doit correspondre (protégé)")
         void shouldMatchPostOnProtectedPath() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback-dev/feedback");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback/feedback");
             assertThat(matcher.matches(request)).isTrue();
         }
 
@@ -72,7 +72,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("GET sur /feedback/feedback ne doit pas correspondre (méthode non mutante)")
         void shouldNotMatchGetRequest() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.GET.name(), "/feedback-dev/feedback");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.GET.name(), "/feedback/feedback");
             assertThat(matcher.matches(request)).isFalse();
         }
 
@@ -80,7 +80,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("POST sur /feedback/addFeedback ne doit pas correspondre (endpoint exclu)")
         void shouldNotMatchAddFeedbackEndpoint() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback-dev/addFeedback");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback/addFeedback");
             assertThat(matcher.matches(request)).isFalse();
         }
 
@@ -88,7 +88,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("POST sur /feedback/stepup/bapi/f3cDemo ne doit pas correspondre (endpoint exclu)")
         void shouldNotMatchStepupEndpoint() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback-dev/stepup/bapi/f3cDemo");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback/stepup/bapi/f3cDemo");
             assertThat(matcher.matches(request)).isFalse();
         }
 
@@ -96,7 +96,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("PUT sur /feedback/utilisateurs/1/code doit correspondre (protégé)")
         void shouldMatchPutOnProtectedPath() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.PUT.name(), "/feedback-dev/utilisateurs/1/code");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.PUT.name(), "/feedback/utilisateurs/1/code");
             assertThat(matcher.matches(request)).isTrue();
         }
 
@@ -104,7 +104,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("DELETE sur /feedback/admin/users/1 doit correspondre (protégé)")
         void shouldMatchDeleteOnProtectedPath() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.DELETE.name(), "/feedback-dev/admin/users/1");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.DELETE.name(), "/feedback/admin/users/1");
             assertThat(matcher.matches(request)).isTrue();
         }
 
@@ -112,7 +112,7 @@ class CsrfSecurityConfigTest {
         @DisplayName("PATCH sur /feedback/admin/users/1 doit correspondre (protégé)")
         void shouldMatchPatchOnProtectedPath() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.PATCH.name(), "/feedback-dev/admin/users/1");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.PATCH.name(), "/feedback/admin/users/1");
             assertThat(matcher.matches(request)).isTrue();
         }
     }

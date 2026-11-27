@@ -1,0 +1,92 @@
+header, footer{
+    width: auto;
+    padding: 0.5rem;
+}
+
+footer{
+    margin-top: 1rem;
+}
+
+header li{
+    list-style: none;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+button.logout{
+    border: none;
+    background-color: transparent;
+}
+
+h3{
+    font-size: 1rem;
+    padding: 0.5rem;
+    font-weight: normal;
+    text-align: center;
+}
+
+a{
+    color: black;
+    text-decoration: none;
+    padding: 0.5rem;
+}
+
+button{
+    border: 0.063rem solid lightgray;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.content{
+    vertical-align: middle;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.commentaire{
+    margin-top: 5rem;
+}
+
+nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul{
+    display: flex;
+    margin: 0;
+    padding: 0.5rem;
+}
+
+nav ul:first-child{
+    flex-grow: 1;
+}
+
+nav ul:last-child{
+    margin-left: auto;
+}
+
+.d-flex.gap-3.dashboard{
+    margin-bottom: 2.5rem;
+}
+
+.export-section.mb-4, .d-flex{
+    text-align: center;
+    justify-content: center;
+}
+
+.modal-title{
+    text-align: center;
+    margin-bottom: 0 !important;
+}
+
+.mb-3{
+    text-align: center;
+    justify-content: center;
+}
+
+.export{
+    display: inline;
+}

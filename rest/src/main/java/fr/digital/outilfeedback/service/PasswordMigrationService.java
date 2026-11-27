@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  * <p>Implémente {@link CommandLineRunner} : la méthode {@link #run(String...)} est
  * appelée automatiquement par Spring Boot après l'initialisation du contexte.
  * Les codes sont encodés via {@link PasswordEncoder} et persistés via {@link UtilisateurDao}.
- * L'encodage individuel est délégué à {@link #migrateUser(Utilisateur)}.</p>
+ * Les codes déjà hachés en BCrypt sont conservés tels quels.</p>
  *
  * @see CommandLineRunner
  * @see UtilisateurDao#findAllPendingCodeUpdates()
@@ -46,8 +46,8 @@ public class PasswordMigrationService implements CommandLineRunner {
      * Point d'entrée de la migration, appelé automatiquement par Spring Boot au démarrage.
      *
      * <p>Récupère les {@link Utilisateur} dont le code est en attente de migration via
-     * {@link UtilisateurDao#findAllPendingCodeUpdates()}, puis délègue l'encodage
-     * de chacun à {@link #migrateUser(Utilisateur)}.
+     * {@link UtilisateurDao#findAllPendingCodeUpdates()}, puis encode et sauvegarde
+     * chaque code non vide qui n'est pas déjà un hash BCrypt.
      * Si la liste est vide, la migration se termine immédiatement sans traitement.</p>
      *
      * @param args arguments de la ligne de commande (non utilisés)
@@ -76,49 +76,5 @@ public class PasswordMigrationService implements CommandLineRunner {
 
         usersToMigrate.clear();
         logger.info("Migration effectuée avec succès.");
-    }
-
-    /**
-     * Encode le code d'un {@link Utilisateur} et persiste la mise à jour.
-     *
-     * <p>Si le code est {@code null} ou vide, l'utilisateur est ignoré.
-     * En cas d'exception, l'erreur est loggée (identifiant sanitizé via
-     * {@link #sanitizeForLog}) sans propager l'exception, afin de ne pas
-     * interrompre la migration des autres utilisateurs.</p>
-     *
-     * @param user l'{@link Utilisateur} dont le code doit être encodé et persisté
-     */
-    @Transactional
-    public void migrateUser(Utilisateur user){
-        try{
-            if(user.getCode() != null && !user.getCode().isEmpty()){
-                String encodedCode = passwordEncoder.encode(user.getCode());
-                user.setCode(encodedCode);
-                utilisateurDao.save(user);
-            }
-        } catch (Exception e){
-            String safeId = sanitizeForLog(String.valueOf(user.getIdUtilisateur()));
-            logger.severe("Erreur lors de la migration de l'utilisateur: " + safeId);
-        }
-    }
-
-    /**
-     * Sanitise une chaîne avant écriture dans les logs pour prévenir le Log Forging.
-     *
-     * <p>Remplace les caractères {@code \r}, {@code \n}, {@code \t} et tous les
-     * caractères de contrôle ({@code \p{Cntrl}}) par {@code _}.</p>
-     *
-     * @param input la chaîne à sanitiser ; {@code null} produit {@code "null"}
-     * @return la chaîne sanitisée et élaguée ({@link String#trim()})
-     */
-    private String sanitizeForLog(String input) {
-        if (input == null) {
-            return "null";
-        }
-
-        // Supprime ou remplace les caractères dangereux pour les logs
-        return input.replaceAll("[\r\n\t]", "_")  // Remplace retours chariot, nouvelles lignes, tabulations
-                .replaceAll("[\\p{Cntrl}]", "_")  // Remplace tous les caractères de contrôle
-                .trim();
     }
 }

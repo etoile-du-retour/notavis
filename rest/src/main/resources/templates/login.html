@@ -3,10 +3,10 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <title>Connexion</title>
-    <link th:href="@{/feedback-dev/resources/images/favicon.ico}" rel="icon" />
-    <link rel="stylesheet" type="text/css" media="all" th:href="@{/feedback-dev/resources/css/login.css}">
+    <link th:href="@{/feedback/resources/images/favicon.ico}" rel="icon" />
+    <link rel="stylesheet" type="text/css" media="all" th:href="@{/feedback/resources/css/login.css}">
     <!-- Optionnel : garder bootstrap pour le style des alertes -->
-    <link th:href="@{/feedback-dev/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
+    <link th:href="@{/feedback/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
 </head>
 <body>
 <!-- Message de succès après le changement de mot de passe -->
@@ -16,7 +16,7 @@
 <!-- Alternative pour le message de succès si vous utilisez Flash Attributes -->
 <div th:if="${passwordChangedSuccess}" th:text="${passwordChangedSuccess}" class="alert alert-success"></div>
 
-<form th:action="@{/feedback-dev/login}" method="post" class="login">
+<form th:action="@{/feedback/login}" method="post" class="login">
     <div class="mb-3">
         <h5 th:if="${param.logout}">Vous avez bien été déconnecté</h5>
     </div>

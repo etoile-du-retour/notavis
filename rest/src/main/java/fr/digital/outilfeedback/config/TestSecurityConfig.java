@@ -76,37 +76,37 @@ public class TestSecurityConfig {
                             .requestMatchers("/h2-console/**").permitAll()
 
                             // Ressources publiques
-                            .requestMatchers("/feedback-dev/resources/**",
-                                    AppConfig.LOGIN_URL, "/feedback-dev/addFeedback").permitAll()
+                            .requestMatchers("/feedback/resources/**",
+                                    AppConfig.LOGIN_URL, "/feedback/addFeedback").permitAll()
 
                             // Endpoints stepup - publics pour les tests/mocks
-                            .requestMatchers(HttpMethod.POST, "/feedback-dev/stepup/**",
-                                             "/feedback-dev/stepup/bapi/f3cDemo/v1/stepup",
-                                             "/feedback-dev/stepup/mock").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/feedback/stepup/**",
+                                             "/feedback/stepup/bapi/f3cDemo/v1/stepup",
+                                             "/feedback/stepup/mock").permitAll()
 
                             // Endpoints de changement de code - accessibles aux utilisateurs authentifiés
-                            .requestMatchers("/feedback-dev/utilisateurs/current/must-change-code").authenticated()
+                            .requestMatchers("/feedback/utilisateurs/current/must-change-code").authenticated()
                             .requestMatchers(HttpMethod.GET,
-                                    "/feedback-dev/utilisateurs/change-code-first-login").authenticated()
+                                    "/feedback/utilisateurs/change-code-first-login").authenticated()
                             .requestMatchers(HttpMethod.POST,
-                                    "/feedback-dev/utilisateurs/change-code-first-login").authenticated()
-                            .requestMatchers("/feedback-dev/dashboard").authenticated()
+                                    "/feedback/utilisateurs/change-code-first-login").authenticated()
+                            .requestMatchers("/feedback/dashboard").authenticated()
                             .requestMatchers(HttpMethod.POST,
-                                    "/feedback-dev/utilisateurs/change-code").authenticated()
+                                    "/feedback/utilisateurs/change-code").authenticated()
 
                             // Endpoints de gestion de code par userId
-                            .requestMatchers(HttpMethod.PUT, "/feedback-dev/utilisateurs/*/code").authenticated()
+                            .requestMatchers(HttpMethod.PUT, "/feedback/utilisateurs/*/code").authenticated()
 
                             // Endpoint admin pour forcer le changement de code
                             .requestMatchers(HttpMethod.PUT,
-                                    "/feedback-dev/utilisateurs/*/force-code-change").hasRole(AppConfig.ADMIN_ROLE)
+                                    "/feedback/utilisateurs/*/force-code-change").hasRole(AppConfig.ADMIN_ROLE)
 
                             // Listes feedbacks et utilisateurs
-                            .requestMatchers(HttpMethod.GET, "/feedback-dev/all",
-                                    "/feedback-dev/utilisateurs/all").hasAnyRole(AppConfig.ADMIN_ROLE, "USER")
+                            .requestMatchers(HttpMethod.GET, "/feedback/all",
+                                    "/feedback/utilisateurs/all").hasAnyRole(AppConfig.ADMIN_ROLE, "USER")
 
                             // Endpoints admin
-                            .requestMatchers("/feedback-dev/admin/**").hasRole(AppConfig.ADMIN_ROLE)
+                            .requestMatchers("/feedback/admin/**").hasRole(AppConfig.ADMIN_ROLE)
 
                             // Tout le reste nécessite authentification
                             .anyRequest().authenticated()
@@ -122,7 +122,7 @@ public class TestSecurityConfig {
                     .authenticationProvider(authenticationProvider);
 
             http.logout(logout -> logout
-                    .logoutUrl("/feedback-dev/logout")
+                    .logoutUrl("/feedback/logout")
                     .logoutSuccessUrl(AppConfig.LOGIN_URL + "?logout=true")
                     .invalidateHttpSession(true)
                     .deleteCookies("JSESSIONID")

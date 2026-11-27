@@ -71,7 +71,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
  *
  * @since 1.0
  */
-@RequestMapping(path = "/feedback-dev/utilisateurs")
+@RequestMapping(path = "/feedback/utilisateurs")
 public interface UtilisateurApi {
 
     /**

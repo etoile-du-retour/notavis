@@ -74,7 +74,7 @@ import java.util.Map;
  * @see UtilisateurApi
  */
 @RestController
-@RequestMapping("/feedback-dev/utilisateurs")
+@RequestMapping("/feedback/utilisateurs")
 public class UtilisateurController implements UtilisateurApi {
 
     private static final String NEW_CODE_FIELD = "newCode";
@@ -610,7 +610,7 @@ public class UtilisateurController implements UtilisateurApi {
             log.info("Code changé avec succès pour l'utilisateur: {}", username);
             SecurityContextHolder.clearContext();
             redirectAttributes.addFlashAttribute("codeChangedSuccess", "Code changé avec succès ! Veuillez vous reconnecter.");
-            return new RedirectView("/feedback-dev/login");
+            return new RedirectView("/feedback/login");
 
         } catch (Exception e) {
             log.error("Erreur lors du changement de code pour l'utilisateur: {}",

@@ -34,14 +34,14 @@ import com.auth0.jwt.interfaces.DecodedJWT;
  *   <li>La consultation du nombre de feedbacks agrégés par mois</li>
  * </ul>
  *
- * <p>Toutes les routes sont préfixées par {@code /feedback-dev/feedback}.
+ * <p>Toutes les routes sont préfixées par {@code /feedback/feedback}.
  * Les données entrantes sont validées via {@link jakarta.validation.Valid} avant traitement.</p>
  *
  * @see FeedbackService
  * @see FeedbackApi
  */
 @RestController
-@RequestMapping("/feedback-dev")
+@RequestMapping("/feedback")
 public class FeedbackController implements FeedbackApi {
 
     private FeedbackService service;
@@ -73,7 +73,7 @@ public class FeedbackController implements FeedbackApi {
     /**
      * Enregistre un nouveau feedback utilisateur.
      *
-     * <p>Reçoit un {@link FeedbackCreationDTO} validé dans le corps de la requête {@code POST /feedback-dev/addFeedback}
+     * <p>Reçoit un {@link FeedbackCreationDTO} validé dans le corps de la requête {@code POST /feedback/addFeedback}
      * et délègue la persistance à {@link FeedbackService#saveFeedback(FeedbackCreationDTO)}.</p>
      *
      * @param createDTO les données du feedback à enregistrer, validées par {@link jakarta.validation.Valid}

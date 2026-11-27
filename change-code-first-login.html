@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <link th:href="@{/feedback-dev/resources/images/favicon.ico}" rel="icon" />
+    <title>Changement de mot de passe</title>
+    <link th:href="@{/feedback-dev/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
+    <link th:href="@{/feedback-dev/resources/css/change-code-first-login.css}" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div class="container">
+    <form th:action="@{/feedback-dev/utilisateurs/change-code-first-login}" method="post" class="login">
+        <h2>Changement de mot de passe requis</h2>
+        <div class="alert alert-info">
+            Pour des raisons de sécurité, vous devez définir un nouveau mot de passe pour votre première connexion.
+        </div>
+
+        <!-- Affichage des messages -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${pwdChangedSuccess}" class="alert alert-success" th:text="${pwdChangedSuccess}"></div>
+
+        <div class="field">
+            <label> Nouveau mot de passe :
+                <input type="password" name="newCode" required minlength="8" class="form-control"
+                       placeholder="Minimum 8 caractères" />
+            </label>
+            <div class="mb-3">Le mot de passe doit contenir au moins 8 caractères.</div>
+        </div>
+        <div class="field">
+            <label> Confirmer le mot de passe :
+                <input type="password" name="confirmCode" required class="form-control"
+                       placeholder="Confirmez votre mot de passe" />
+            </label>
+        </div>
+        <div>
+            <input type="submit" value="Changer le mot de passe" class="btn btn-primary" />
+        </div>
+    </form>
+</div>
+
+<script>
+    // Validation côté client
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const newPwd = document.querySelector('input[name="newCode"]').value;
+        const confirmPwd = document.querySelector('input[name="confirmCode"]').value;
+
+        if (newPwd !== confirmPwd) {
+            e.preventDefault();
+            alert('Les mots de passe ne correspondent pas.');
+            return false;
+        }
+
+        if (newPwd.length < 8) {
+            e.preventDefault();
+            alert('Le mot de passe doit contenir au moins 8 caractères.');
+            return false;
+        }
+    });
+</script>
+</body>
+</html>

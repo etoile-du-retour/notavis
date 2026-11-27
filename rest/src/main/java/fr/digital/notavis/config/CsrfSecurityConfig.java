@@ -39,7 +39,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  *   <li>La protection CSRF est restreinte aux requêtes mutantes (POST, PUT, DELETE, PATCH)
  *       hors endpoints publics :</li>
  *   <ul>
- *     <li>{@code /notavis/addFeedback} : endpoint public sans session utilisateur —
+ *     <li>{@code /feedback/addFeedback} : endpoint public sans session utilisateur —
  *         pas de state CSRF à protéger.</li>
  *     <li>{@code /notavis/stepup/**} : mock d'authentification step-up consommé par
  *         des clients Banking API (bapi) non-navigateur, sans accès au cookie CSRF.</li>
@@ -63,7 +63,7 @@ public final class CsrfSecurityConfig {
      * Chemins exemptés de la protection CSRF car consommés par des clients non-navigateur
      * ou sans session utilisateur.
      */
-    private static final String ADD_FEEDBACK_PATH = "/notavis/addFeedback";
+    private static final String ADD_FEEDBACK_PATH = "/feedback/addFeedback";
     private static final String STEPUP_PATH        = "/notavis/stepup/**";
 
     private CsrfSecurityConfig() {

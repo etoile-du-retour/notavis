@@ -1,6 +1,6 @@
 # Formulaire d'avis (Angular)
 
-Fenêtre modale « Laissez votre avis » qui envoie un feedback à l'API Notavis (`POST /notavis/addFeedback`).
+Fenêtre modale « Laissez votre avis » qui envoie un feedback à l'API Notavis (`POST /feedback/addFeedback`).
 
 Elle contient deux notes de 1 à 5 étoiles et un commentaire libre :
 
@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-Ouvrir `http://localhost:4200` puis cliquer sur « Laissez votre avis ». Le serveur de dev Angular renvoie les appels `/notavis/**` vers `http://localhost:8080` (`proxy.conf.json`). Pour viser le profil `dev` (port 8081), changer la cible dans ce fichier.
+Ouvrir `http://localhost:4200` puis cliquer sur « Laissez votre avis ». Le serveur de dev Angular renvoie les appels `/feedback/**` vers `http://localhost:8080` (`proxy.conf.json`). Pour viser le profil `dev` (port 8081), changer la cible dans ce fichier.
 
 ```bash
 npm test        # tests unitaires (Vitest)
@@ -78,7 +78,7 @@ Si l'application et l'API n'ont pas la même origine, l'origine de l'application
 ```
 src/app/feedback/
 ├── feedback.model.ts            # FeedbackCreation (miroir de FeedbackCreationDTO)
-├── feedback.service.ts          # POST /notavis/addFeedback, jeton FEEDBACK_API_URL
+├── feedback.service.ts          # POST /feedback/addFeedback, jeton FEEDBACK_API_URL
 ├── star-rating/                 # note en étoiles, ControlValueAccessor (formControlName)
 └── feedback-dialog/             # la fenêtre modale et son formulaire réactif
 ```

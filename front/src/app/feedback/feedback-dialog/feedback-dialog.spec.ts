@@ -88,7 +88,7 @@ describe('FeedbackDialog', () => {
     const { el, noter, valider } = await creer();
     await noter(0, 4);
     await valider();
-    http.expectNone('http://api/notavis/addFeedback');
+    http.expectNone('http://api/feedback/addFeedback');
     expect(el.querySelectorAll('app-star-rating .error')).toHaveLength(1);
   });
 
@@ -100,7 +100,7 @@ describe('FeedbackDialog', () => {
     await commenter('  Très bien  ');
     await valider();
 
-    const req = http.expectOne('http://api/notavis/addFeedback');
+    const req = http.expectOne('http://api/feedback/addFeedback');
     expect(req.request.method).toBe('POST');
     const attendu: FeedbackCreation = {
       librairie: 'ma-librairie',
@@ -123,7 +123,7 @@ describe('FeedbackDialog', () => {
     await noter(0, 3);
     await noter(1, 3);
     await valider();
-    http.expectOne('http://api/notavis/addFeedback').flush(null, { status: 500, statusText: 'Erreur' });
+    http.expectOne('http://api/feedback/addFeedback').flush(null, { status: 500, statusText: 'Erreur' });
     await fixture.whenStable();
     expect(el.querySelector('[role=alert]')?.textContent).toContain("n'a pas pu être envoyé");
     expect(el.querySelector<HTMLInputElement>('app-star-rating input:checked')?.value).toBe('3');

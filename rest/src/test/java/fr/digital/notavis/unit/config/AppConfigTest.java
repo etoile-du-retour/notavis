@@ -13,6 +13,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -206,7 +208,7 @@ class AppConfigTest {
         @BeforeEach
         void setUp() {
             MockHttpServletRequest request = new MockHttpServletRequest();
-            request.setRequestURI("/notavis/all");
+            request.setRequestURI("/feedback/addFeedback");
             corsConfig = corsConfigurationSource.getCorsConfiguration(request);
         }
 
@@ -216,10 +218,14 @@ class AppConfigTest {
             assertThat(corsConfigurationSource).isNotNull();
         }
 
-        @Test
-        @DisplayName("La configuration CORS doit être non nulle pour /notavis/**")
-        void configShouldNotBeNull() {
-            assertThat(corsConfig).isNotNull();
+        @ParameterizedTest
+        @ValueSource(strings = {"/notavis/dashboard", "/notavis/utilisateurs/all",
+                                "/feedback/addFeedback", "/feedback/all"})
+        @DisplayName("La configuration CORS doit couvrir /notavis/** et les deux endpoints /feedback")
+        void configShouldNotBeNullForCoveredPaths(String uri) {
+            MockHttpServletRequest request = new MockHttpServletRequest();
+            request.setRequestURI(uri);
+            assertThat(corsConfigurationSource.getCorsConfiguration(request)).isNotNull();
         }
 
         @Test
@@ -253,11 +259,12 @@ class AppConfigTest {
             assertThat(corsConfig.getAllowCredentials()).isTrue();
         }
 
-        @Test
+        @ParameterizedTest
+        @ValueSource(strings = {"/autre-chemin/resource", "/feedback/utilisateurs/all", "/feedback/dashboard"})
         @DisplayName("Ne doit pas retourner de config CORS pour un chemin non couvert")
-        void shouldReturnNullForUncoveredPath() {
+        void shouldReturnNullForUncoveredPath(String uri) {
             MockHttpServletRequest request = new MockHttpServletRequest();
-            request.setRequestURI("/autre-chemin/resource");
+            request.setRequestURI(uri);
             CorsConfiguration config = corsConfigurationSource.getCorsConfiguration(request);
             assertThat(config).isNull();
         }

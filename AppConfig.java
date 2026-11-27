@@ -79,16 +79,7 @@ public class AppConfig implements WebMvcConfigurer {
      * Liste restrictive des origines autorisées pour les requêtes CORS.
      * Inclut les environnements de développement local et l'environnement de test.
      */
-    private static final String[] ALLOWED_ORIGINS = {
-            "http://localhost:5000",
-            "http://localhost:4100",
-            "http://localhost:4200",
-            "http://localhost:8080",
-            "http://localhost:8081",
-            "https://f3c.dev.mycloud.intrabpce.fr",
-            "https://f3c.dev.intranet.caisse-epargne.fr",
-            "https://f3c.dev.intranet.banquepopulaire.fr"
-    };
+    private static final String[] ALLOWED_ORIGINS = {};
 
     /**
      * Méthodes HTTP acceptées dans les requêtes CORS ({@code GET}, {@code POST},

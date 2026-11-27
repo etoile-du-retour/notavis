@@ -1,0 +1,29 @@
+<div class="export-section mb-4">
+    <div class="row">
+        <div class="col-12">
+            <h5 class="mb-3">Exporter les données</h5>
+            <div class="d-flex gap-3 dashboard">
+                <form th:action="@{/feedback-dev/export/dashboard/csv}" method="get" class="export">
+                    <button type="submit" class="btn btn-outline-primary">
+                        📄 Exporter en CSV
+                    </button>
+                </form>
+                <form th:action="@{/feedback-dev/export/dashboard/json}" method="get" class="export">
+                    <button type="submit" class="btn btn-outline-success">
+                        🔧 Exporter en JSON
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div data-th-replace="~{fragments/countFeedback}"></div>
+    <div data-th-replace="~{fragments/noteLibAverage}"></div>
+    <div data-th-replace="~{fragments/noteDocAverage}"></div>
+</div>
+
+<div class="commentaire">
+    <div data-th-replace="~{fragments/commentaire}"></div>
+</div>

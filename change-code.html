@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<body>
+<div th:fragment="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title">Changement de mot de passe</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <form th:action="@{/feedback-dev/utilisateurs/{id}/change-code(id=${userId})}"
+          method="post"
+          id="changePasswordForm">
+        <div class="modal-body">
+            <!-- Affichage des erreurs -->
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <div class="mb-3">
+                <label for="newCode" class="form-label">Nouveau mot de passe :</label>
+                <input type="password"
+                       id="newCode"
+                       name="newCode"
+                       required
+                       minlength="8"
+                       class="form-control"
+                       autocomplete="new-password" />
+                <small class="form-text text-muted">Le mot de passe doit contenir au moins 8 caractères.</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="confirmCode" class="form-label">Confirmer le mot de passe :</label>
+                <input type="password"
+                       id="confirmCode"
+                       name="confirmCode"
+                       required
+                       class="form-control"
+                       autocomplete="new-password" />
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

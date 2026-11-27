@@ -1,5 +1,5 @@
 /**
- * Corps attendu par `POST /feedback/addFeedback`
+ * Corps attendu par `POST /notavis/addFeedback`
  * (miroir de `FeedbackCreationDTO` côté back).
  */
 export interface FeedbackCreation {

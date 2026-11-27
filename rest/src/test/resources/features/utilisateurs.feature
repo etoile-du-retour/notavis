@@ -1,7 +1,7 @@
 Feature: Tests d'intégration API - Gestion des utilisateurs
 
 Background:
-    * url baseUrl + '/feedback/utilisateurs'
+    * url baseUrl + '/notavis/utilisateurs'
     # Désactiver le suivi des redirections pour obtenir les vrais codes de statut
     * configure followRedirects = false
     # Authentification HTTP Basic en tant qu'admin (HTTP Basic activé en profil test)

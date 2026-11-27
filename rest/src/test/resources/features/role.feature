@@ -12,7 +12,7 @@ Background:
     * configure headers = headersConfig
 
 Scenario: Tentative d'accès non autorisé à un endpoint admin
-    Given path '/feedback/admin/dashboard'
+    Given path '/notavis/admin/dashboard'
     When method GET
     # Validation de la protection Spring Security : user1 n'a pas le rôle ADMIN
     Then status 403
@@ -25,7 +25,7 @@ Scenario: Vérifier que l'utilisateur admin peut accéder aux endpoints protég�
     * configure headers = adminHeadersConfig
 
     # L'admin doit pouvoir acceder à la liste des feedbacks
-    Given url baseUrl + '/feedback/all'
+    Given url baseUrl + '/notavis/all'
     When method GET
     Then status 200
     And match response == '#array'

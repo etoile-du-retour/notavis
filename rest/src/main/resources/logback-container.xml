@@ -2,7 +2,7 @@
 <included>
     <!-- Variables utilisées par les appenders -->
     <property name="logPatternAppli" value="%d{${LOG_DATEFORMAT_PATTERN:-dd/MM/yyyy HH:mm:ss}} [%thread] %-5level %logger{36} -%kvp- %msg%n"/>
-    <property name="applicationName" value="outil-feedback"/>
+    <property name="applicationName" value="notavis"/>
     <property name="LOGGING_PATH" value="${LOGGING_PATH:-/tmp/logs}"/>
 
     <!-- Appender console simple pour container -->

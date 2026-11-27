@@ -3,11 +3,11 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>fr.digital</groupId>
-        <artifactId>outil-feedback</artifactId>
+        <artifactId>notavis</artifactId>
         <version>1.4.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>outil-feedback-rest</artifactId>
+    <artifactId>notavis-rest</artifactId>
 
     <dependencies>
         <!-- Lombok : annotations utilisées par les entités et les DTO (@Getter, @Setter...) -->

@@ -304,6 +304,5 @@ La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
 
 ## Points d'attention
 
-1. **Liens d'export de l'interface** : les boutons d'export de `avis.html` et du tableau de bord (`fragments/content.html`) pointent vers `/feedback-dev/export/...`, alors que `ExportController` expose `/feedback/export/...`. Ces boutons renvoient donc une erreur 404 ; les URL `/feedback/export/...` fonctionnent.
-2. **Tests vides** : `PasswordMigrationServiceTest.java` et `ResponseBuilderTest.java` ne contiennent aucun test.
-3. **Logs du profil dev en double** : `logback-dev.xml` attache deux appenders console (`STDOUT` et `CONSOLE`) au logger racine, donc chaque ligne s'affiche deux fois.
+1. **Tests vides** : `PasswordMigrationServiceTest.java` et `ResponseBuilderTest.java` ne contiennent aucun test.
+2. **Logs du profil dev en double** : `logback-dev.xml` attache deux appenders console (`STDOUT` et `CONSOLE`) au logger racine, donc chaque ligne s'affiche deux fois.

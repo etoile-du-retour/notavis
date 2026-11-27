@@ -19,7 +19,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 - [Sécurité](#sécurité)
 - [Tests](#tests)
 - [Logs](#logs)
-- [Points d'attention sur l'état du dépôt](#points-dattention-sur-létat-du-dépôt)
+- [Points d'attention](#points-dattention)
 
 ---
 
@@ -38,15 +38,15 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 | Domaine | Technologie |
 |---|---|
 | Langage | Java 17 |
-| Framework | Spring Boot (POM corporate `fr.bpce.b3c:pom-corporate-springboot` 4.1.2, BOM du socle B3C `socle-main`) |
+| Framework | Spring Boot 4.1.2 (`spring-boot-starter-parent`) |
 | Web | Spring MVC, Thymeleaf (+ `thymeleaf-extras-springsecurity6`), Bootstrap |
 | Sécurité | Spring Security (form login, BCrypt, CSRF par cookie), JWT (`java-jwt`, `jjwt`) |
 | Persistance | Spring Data JPA / Hibernate, MySQL (`mysql-connector-j`), H2 (profil test) |
-| Mapping / validation | ModelMapper, MapStruct, Lombok, Bean Validation |
-| Export | Apache Commons CSV, Jackson |
+| Mapping / validation | ModelMapper, Lombok, Bean Validation |
+| Export | Apache Commons CSV, Jackson 2 |
 | Documentation API | springdoc-openapi (Swagger UI) |
 | Tests | JUnit 5, Mockito, Spring Boot Test, Spring Security Test, Karate 1.4.1 |
-| Qualité | JaCoCo, Sonar, OpenRewrite (recette `MigrationFromDigitalToB3C`) |
+| Qualité | JaCoCo, Sonar |
 | Logs | Logback, `logstash-logback-encoder` |
 
 ## Structure du projet
@@ -83,6 +83,7 @@ outil-feedback/
             │   └── utils/        # JwtTestForge (génération de JWT de test)
             └── resources/
                 ├── features/     # scénarios Karate (auth, feedback, utilisateurs, rôles, sécurité)
+                ├── data.sql      # jeu de données H2 du profil test (comptes et feedbacks de démonstration)
                 ├── karate-config.js
                 └── logback-test.xml
 ```
@@ -100,10 +101,11 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 
 ## Prérequis
 
-- **JDK 17**
+- **JDK 17 ou plus récent** (le build est vérifié avec le JDK 21)
 - **Maven 3.9+**
-- **Accès au dépôt Maven interne** : le POM parent (`fr.bpce.b3c:pom-corporate`), les BOM `pom-corporate-springboot` et `socle-main`, et le plugin OpenRewrite `rewrite-digital-plugin` ne sont pas publiés sur Maven Central. Le code Java, lui, n'importe plus aucune classe du socle.
-- **MySQL** pour le profil `dev` (H2 en mémoire suffit pour le profil `test`).
+- **MySQL** pour le profil `dev` uniquement. Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
+
+Toutes les dépendances viennent de Maven Central : aucun dépôt privé n'est nécessaire.
 
 ## Configuration et profils
 
@@ -111,10 +113,21 @@ Il n'y a pas de `application.properties` commun : le profil Spring doit être ac
 
 | Profil Spring | Fichier | Base de données | Port | Particularités |
 |---|---|---|---|---|
-| `dev` | `application-dev.properties` | MySQL (`ddl-auto=update`) | `8081` | Importe `security-dev.properties`, logs dans `./logs`, JSON encapsulé dans une clé racine (`wrap-root-value`) |
-| `test` | `application-test.properties` | H2 en mémoire `testdb` (`create-drop`) | `8080` par défaut | Importe `security-test.properties`, console H2 sur `/h2-console`, CSRF désactivé, HTTP Basic activé, contexte utilisateur simulé par `DevSecurityFilter` |
+| `dev` | `application-dev.properties` | MySQL (`ddl-auto=update`) | `8081` | Connexion MySQL réglable par variables d'environnement, JSON encapsulé dans une clé racine (`wrap-root-value`) |
+| `test` | `application-test.properties` | H2 en mémoire `testdb` (`create-drop`) | `8080` par défaut | Console H2 sur `/h2-console`, CSRF désactivé, HTTP Basic activé, contexte utilisateur simulé par `DevSecurityFilter` |
 
-Les profils Maven `dev`, `test` et `container` (actif par défaut) du module `rest` pilotent le filtrage des ressources. Le profil `container` exclut du livrable les fichiers `application-*.properties`, `logback-*.xml` et `security*.properties`, fournis par l'environnement d'exécution.
+Chaque profil importe en option un fichier `security-dev.properties` / `security-test.properties`, s'il est présent sur le classpath. Il sert à surcharger localement des valeurs sensibles et est ignoré par Git.
+
+Variables d'environnement reconnues :
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/outil_feedback?createDatabaseIfNotExist=true` | URL JDBC du profil `dev` |
+| `DB_USERNAME` | `feedback` | Utilisateur de la base du profil `dev` |
+| `DB_PASSWORD` | *(vide)* | Mot de passe de la base du profil `dev` |
+| `LOGGING_PATH` | `/tmp/logs` | Dossier des fichiers de logs de `logback-container.xml` |
+
+Les profils Maven `dev`, `test` et `container` (actif par défaut) du module `rest` pilotent le filtrage des ressources. Le profil `container` exclut du livrable les fichiers `application-*.properties`, `logback-*.xml` et `security*.properties` : la configuration est alors fournie au lancement, par exemple avec `--spring.config.additional-location` et `--logging.config`.
 
 Propriété applicative :
 
@@ -124,38 +137,53 @@ Propriété applicative :
 
 ## Build et lancement
 
-Depuis le module `rest/` (voir [Points d'attention](#points-dattention-sur-létat-du-dépôt) pour le build depuis la racine) :
+Depuis la racine du dépôt :
+
+```bash
+# Compilation, tests unitaires et tests d'intégration Karate
+mvn clean verify
+```
+
+Pour lancer l'application, placez-vous dans le module `rest/`. Faites un `clean` quand vous changez de profil Maven : des fichiers d'un profil précédent peuvent rester dans `target/classes`, par exemple `logback-test.xml`, que Logback charge en priorité.
 
 ```bash
 cd rest
 
-# Compilation et tests unitaires
-mvn clean package
+# Profil test : H2 en mémoire, port 8080, comptes de démonstration (voir ci-dessous)
+mvn clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
 
-# Lancement en profil dev (MySQL, port 8081)
-mvn spring-boot:run -P dev -Dspring-boot.run.profiles=dev
-
-# Lancement en profil test (H2 en mémoire, port 8080)
-mvn spring-boot:run -P test -Dspring-boot.run.profiles=test
+# Profil dev : MySQL, port 8081
+DB_URL='jdbc:mysql://localhost:3306/outil_feedback' DB_USERNAME=feedback DB_PASSWORD=secret \
+  mvn clean spring-boot:run -P dev -Dspring-boot.run.profiles=dev
 ```
 
-Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec` :
+`spring-boot:test-run` lance l'application avec le classpath de test, ce qui charge `src/test/resources/data.sql`. Avec `spring-boot:run`, la base H2 du profil `test` démarre vide.
+
+Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec`. Construisez-le avec le profil Maven `dev` pour y inclure `application-dev.properties` :
 
 ```bash
-java -jar target/outil-feedback-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
+mvn clean package -P dev -DskipTests
+java -jar rest/target/outil-feedback-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
 ```
 
 L'application étend `SpringBootServletInitializer` et peut aussi être déployée dans un conteneur de servlets externe (Tomcat).
 
-Une fois l'application démarrée :
+Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `dev`) :
 
 - Connexion : `http://localhost:8081/feedback-dev/login`
 - Swagger UI : `http://localhost:8081/swagger-ui.html` (authentification requise)
 - Console H2 (profil `test`) : `http://localhost:8080/h2-console`
 
-### Premier compte utilisateur
+### Comptes utilisateurs
 
-La création de compte via l'API nécessite d'être authentifié, et aucun jeu de données n'est fourni. Pour initialiser un premier compte, insérez-le directement en base avec un mot de passe en clair et `must_change_password = true` : au démarrage, `PasswordMigrationService` le hache en BCrypt et l'utilisateur devra le changer à sa première connexion. `RoleService` lui attribue le rôle `USER`. Le rôle `ADMIN` s'ajoute dans la table `Utilisateur_role`.
+**Profil `test`** : `data.sql` crée deux comptes de démonstration et deux feedbacks.
+
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| `admin` | `password` | `ADMIN` |
+| `user1` | `password` | `USER` |
+
+**Profil `dev`** : aucun compte n'est fourni, et la création de compte via l'API nécessite d'être authentifié. Pour initialiser un premier compte, insérez-le directement en base avec un mot de passe en clair et `must_change_password = true`. Au démarrage, `PasswordMigrationService` le hache en BCrypt, et l'utilisateur devra le changer à sa première connexion. `RoleService` lui attribue le rôle `USER`. Le rôle `ADMIN` s'ajoute dans la table `Utilisateur_role`.
 
 ## Endpoints
 
@@ -234,7 +262,7 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 
 ### Tests unitaires
 
-47 classes de tests sous `rest/src/test/java/.../unit`, couvrant modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Elles sont exécutées par Surefire, qui exclut le tag JUnit `integration`.
+Les tests unitaires (747 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
 
 ```bash
 mvn test
@@ -242,7 +270,7 @@ mvn test
 
 ### Tests d'intégration (Karate)
 
-`ApiTestRunner` (tag `integration`) démarre l'application en profil `test` sur un port aléatoire, puis exécute les scénarios Karate de `src/test/resources/features` (hors tag `@ignore`). Il est lancé par Failsafe pendant la phase `verify`.
+`ApiTestRunner` (tag `integration`) démarre l'application en profil `test` sur un port aléatoire, puis exécute les 15 scénarios Karate de `src/test/resources/features` (hors tag `@ignore`). Il est lancé par Failsafe pendant la phase `verify`. Les scénarios s'appuient sur les comptes et feedbacks de `data.sql`.
 
 | Feature | Contenu |
 |---|---|
@@ -254,7 +282,7 @@ mvn test
 
 ```bash
 # Tests unitaires + tests d'intégration
-mvn verify -P test
+mvn verify
 
 # Ignorer l'une ou l'autre des familles de tests
 mvn verify -DskipUTs=true
@@ -269,18 +297,13 @@ La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
 
 | Fichier | Usage |
 |---|---|
-| `logback-spring.xml` | Configuration principale |
-| `logback-dev.xml` | Profil dev (fichiers dans `./logs`) |
-| `logback-container.xml` | Exécution conteneurisée : console et appender JSON, logger de sécurité `loggerSecu`, dossier `${LOGGING_PATH:-/tmp/logs}` |
-| `logback-test.xml` | Tests (fichiers dans `./testLogs`) |
+| `logback-spring.xml` | Configuration principale : inclut `logback-<profil Maven>.xml` |
+| `logback-dev.xml` | Profil dev : sortie console |
+| `logback-container.xml` | Exécution conteneurisée : console, fichier JSON (encodeur Logstash) et fichier dédié au logger de sécurité `loggerSecu`, avec rotation, dans `${LOGGING_PATH:-/tmp/logs}` |
+| `logback-test.xml` | Tests : sortie console |
 
-## Points d'attention sur l'état du dépôt
+## Points d'attention
 
-Le dépôt ne se construit pas tel quel. Écarts constatés entre la configuration et les fichiers présents :
-
-1. **Modules Maven** : le POM racine déclare les modules `outil-feedback-rest` et `outil-feedback-dist`, alors que le dossier du module s'appelle `rest/` et que `outil-feedback-dist` n'existe pas. Le chemin du rapport JaCoCo pour Sonar (`outil-feedback-rest/target/...`) est concerné aussi.
-2. **`FeedbackService` sans extension** : `rest/src/main/java/fr/digital/outilfeedback/service/FeedbackService` n'a pas d'extension `.java`. Il n'est donc pas compilé, alors que les contrôleurs en dépendent.
-3. **Fichiers de configuration absents** : `security-dev.properties` et `security-test.properties` (importés via `spring.config.import`, sans `optional:`), `src/main/assembly/properties-container.xml` (utilisé par `maven-assembly-plugin`) et `logback-appender-container.xml`. Ce dernier était probablement fourni par le socle (`socle-user-context`), qui n'est plus une dépendance du projet. Aucune configuration de datasource MySQL n'est versionnée pour le profil `dev`.
-4. **Tests en double** : `UtilisateurControllerTest.java` contient deux fois la même classe à la suite. `unit/logger/LoggerWrapperTest.java` est une copie de `UtilisateurCreationExceptionTest` et ne teste pas `LoggerWrapper`.
-5. **Liens d'export** : `avis.html` envoie vers `/feedback-dev/export/csv` et `/feedback-dev/export/json`, alors que `ExportController` expose `/feedback/export/...`.
-6. **Versions** : le POM racine est en `1.4.0-SNAPSHOT` mais définit aussi une propriété `project.version` à `1.2.0-SNAPSHOT`.
+1. **Liens d'export de l'interface** : les boutons d'export de `avis.html` et du tableau de bord (`fragments/content.html`) pointent vers `/feedback-dev/export/...`, alors que `ExportController` expose `/feedback/export/...`. Ces boutons renvoient donc une erreur 404 ; les URL `/feedback/export/...` fonctionnent.
+2. **Tests vides** : `PasswordMigrationServiceTest.java` et `ResponseBuilderTest.java` ne contiennent aucun test.
+3. **Logs du profil dev en double** : `logback-dev.xml` attache deux appenders console (`STDOUT` et `CONSOLE`) au logger racine, donc chaque ligne s'affiche deux fois.

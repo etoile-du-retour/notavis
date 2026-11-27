@@ -5,8 +5,7 @@ import java.util.Map;
 /**
  * Contexte utilisateur simulé, construit par {@link DevSecurityFilter} en profil {@code test}.
  *
- * <p>Record Java immuable qui reprend les informations de l'ancien {@code UserEnvironment}
- * du socle BPCE. Il est stocké comme attribut de la requête HTTP sous la clé
+ * <p>Record Java immuable, stocké comme attribut de la requête HTTP sous la clé
  * {@link DevSecurityFilter#USER_ENVIRONMENT_REQUEST_ATTRIBUTE}.</p>
  *
  * @param userId        identifiant client (CID)

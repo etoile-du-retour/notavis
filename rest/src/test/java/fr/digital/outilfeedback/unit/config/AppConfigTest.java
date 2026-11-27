@@ -388,18 +388,9 @@ class AppConfigTest {
     class AccessorTests {
 
         @Test
-        @DisplayName("getAllowedOrigins() doit retourner les origines configurées")
+        @DisplayName("getAllowedOrigins() doit retourner les origines configurées (aucune par défaut)")
         void shouldReturnAllowedOrigins() {
-            assertThat(appConfig.getAllowedOrigins()).containsExactlyInAnyOrder(
-                    "http://localhost:5000",
-                    "http://localhost:4100",
-                    "http://localhost:4200",
-                    "http://localhost:8080",
-                    "http://localhost:8081",
-                    "https://f3c.dev.mycloud.intrabpce.fr",
-                    "https://f3c.dev.intranet.caisse-epargne.fr",
-                    "https://f3c.dev.intranet.banquepopulaire.fr"
-            );
+            assertThat(appConfig.getAllowedOrigins()).isEmpty();
         }
 
         @Test

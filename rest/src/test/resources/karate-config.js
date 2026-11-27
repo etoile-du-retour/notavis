@@ -36,8 +36,7 @@ function fn() {
   // Surcharge selon l'environnement
   // ============================================================
   if (env === 'dev') {
-    // Environnement de développement partagé
-    // Issuer JWT : rs-dev-groupe.hpr.f.bbg
+    // Environnement de développement partagé : renseigner baseUrl (et issuer si besoin)
     config.baseUrl = '';
     config.issuer  = '';
 
@@ -47,7 +46,7 @@ function fn() {
   // Configuration HTTP globale
   // ============================================================
 
-  // Désactive la vérification SSL (certificats internes BPCE non reconnus par la JVM Karate)
+  // Désactive la vérification SSL (utile pour des environnements à certificats auto-signés)
   karate.configure('ssl', true);
 
   // Timeout des requêtes HTTP en millisecondes

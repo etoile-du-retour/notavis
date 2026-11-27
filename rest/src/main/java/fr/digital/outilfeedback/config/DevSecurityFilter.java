@@ -136,7 +136,7 @@ public class DevSecurityFilter extends OncePerRequestFilter {
                 "testAppId",
                 "testViewId",
                 "test-1.0",
-                "https://rs-ex-ath-recdev-groupe.hpr.f.bbg",
+                "http://localhost",
                 "testCorrelationId",
                 Map.of("FromHeader", USER_CONTEXT_HEADER));
     }

@@ -58,7 +58,7 @@ outil-feedback/
     ├── pom.xml
     └── src/
         ├── main/
-        │   ├── java/fr/digital/outilfeedback/      # package Java : fr.bpce.digital.outilfeedback
+        │   ├── java/fr/digital/outilfeedback/      # package Java : fr.digital.outilfeedback
         │   │   ├── FeedbackApplication.java        # point d'entrée Spring Boot
         │   │   ├── api/          # interfaces REST annotées OpenAPI (FeedbackApi, UtilisateurApi, ExportApi)
         │   │   ├── controller/   # contrôleurs REST et vues Thymeleaf (ViewController)
@@ -281,6 +281,6 @@ Le dépôt ne se construit pas tel quel. Écarts constatés entre la configurati
 1. **Modules Maven** : le POM racine déclare les modules `outil-feedback-rest` et `outil-feedback-dist`, alors que le dossier du module s'appelle `rest/` et que `outil-feedback-dist` n'existe pas. Le chemin du rapport JaCoCo pour Sonar (`outil-feedback-rest/target/...`) est concerné aussi.
 2. **`FeedbackService` sans extension** : `rest/src/main/java/fr/digital/outilfeedback/service/FeedbackService` n'a pas d'extension `.java`. Il n'est donc pas compilé, alors que les contrôleurs en dépendent.
 3. **Fichiers de configuration absents** : `security-dev.properties` et `security-test.properties` (importés via `spring.config.import`, sans `optional:`), `src/main/assembly/properties-container.xml` (utilisé par `maven-assembly-plugin`) et `logback-appender-container.xml`. Ce dernier est probablement fourni par le socle. Aucune configuration de datasource MySQL n'est versionnée pour le profil `dev`.
-4. **Package et arborescence** : les classes déclarent le package `fr.bpce.digital.outilfeedback` mais sont rangées sous `fr/digital/outilfeedback`. Maven compile quand même, mais les IDE et outils d'analyse s'attendent à une arborescence `fr/bpce/digital/outilfeedback`.
+4. **Tests en double** : `UtilisateurControllerTest.java` contient deux fois la même classe à la suite. `unit/logger/LoggerWrapperTest.java` est une copie de `UtilisateurCreationExceptionTest` et ne teste pas `LoggerWrapper`.
 5. **Liens d'export** : `avis.html` envoie vers `/feedback-dev/export/csv` et `/feedback-dev/export/json`, alors que `ExportController` expose `/feedback/export/...`.
 6. **Versions** : le POM racine est en `1.4.0-SNAPSHOT` mais définit aussi une propriété `project.version` à `1.2.0-SNAPSHOT`.

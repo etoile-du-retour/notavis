@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
-import fr.bpce.digital.outilfeedback.config.UtilisateurProperties;
+import fr.digital.outilfeedback.config.UtilisateurProperties;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

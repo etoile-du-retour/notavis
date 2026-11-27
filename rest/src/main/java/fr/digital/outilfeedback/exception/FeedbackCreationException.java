@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.exception;
+package fr.digital.outilfeedback.exception;
 
 /**
  * Exception spécifique pour les erreurs lors de la création d'un feedback.

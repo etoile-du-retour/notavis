@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.model;
+package fr.digital.outilfeedback.model;
 
 /**
  * Énumération des rôles disponibles dans le système RBAC.

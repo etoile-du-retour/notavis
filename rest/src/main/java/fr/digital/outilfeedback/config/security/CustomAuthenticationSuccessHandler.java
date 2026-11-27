@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.config.security;
+package fr.digital.outilfeedback.config.security;
 
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.service.UtilisateurService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;

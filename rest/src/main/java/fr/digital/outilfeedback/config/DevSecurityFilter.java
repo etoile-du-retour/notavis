@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.config;
+package fr.digital.outilfeedback.config;
 
 import static fr.bpce.b3c.framework.common.enums.Channel.INTERNET;
 

@@ -1,14 +1,14 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import fr.bpce.digital.outilfeedback.config.AppConfig;
-import fr.bpce.digital.outilfeedback.config.TestSecurityConfig;
-import fr.bpce.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
-import fr.bpce.digital.outilfeedback.config.security.MustChangePasswordFilter;
-import fr.bpce.digital.outilfeedback.logger.LoggerWrapper;
-import fr.bpce.digital.outilfeedback.service.CustomUserDetailsService;
+import fr.digital.outilfeedback.config.AppConfig;
+import fr.digital.outilfeedback.config.TestSecurityConfig;
+import fr.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
+import fr.digital.outilfeedback.config.security.MustChangePasswordFilter;
+import fr.digital.outilfeedback.logger.LoggerWrapper;
+import fr.digital.outilfeedback.service.CustomUserDetailsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

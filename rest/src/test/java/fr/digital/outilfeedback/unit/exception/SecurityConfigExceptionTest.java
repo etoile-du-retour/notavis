@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.exception;
+package fr.digital.outilfeedback.unit.exception;
 
-import fr.bpce.digital.outilfeedback.exception.SecurityConfigException;
+import fr.digital.outilfeedback.exception.SecurityConfigException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

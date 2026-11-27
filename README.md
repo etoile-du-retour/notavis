@@ -15,6 +15,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 - [Prérequis](#prérequis)
 - [Configuration et profils](#configuration-et-profils)
 - [Build et lancement](#build-et-lancement)
+- [Formulaire d'avis (front Angular)](#formulaire-davis-front-angular)
 - [Endpoints](#endpoints)
 - [Sécurité](#sécurité)
 - [Tests](#tests)
@@ -82,7 +83,7 @@ outil-feedback/
             │   ├── integration/  # ApiTestRunner : lance les scénarios Karate sur l'application démarrée
             │   └── utils/        # JwtTestForge (génération de JWT de test)
             └── resources/
-                ├── features/     # scénarios Karate (auth, feedback, utilisateurs, rôles, sécurité)
+                ├── features/     # scénarios Karate (auth, feedback, utilisateurs, rôles, sécurité, CORS)
                 ├── data.sql      # jeu de données H2 du profil test (comptes et feedbacks de démonstration)
                 ├── karate-config.js
                 └── logback-test.xml
@@ -104,8 +105,9 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 - **JDK 17 ou plus récent** (le build est vérifié avec le JDK 21)
 - **Maven 3.9+**
 - **MySQL** pour le profil `dev` uniquement. Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
+- **Node.js 22.22+ ou 24.15+** et npm, pour le formulaire d'avis Angular (`front/`) uniquement.
 
-Toutes les dépendances viennent de Maven Central : aucun dépôt privé n'est nécessaire.
+Toutes les dépendances viennent de Maven Central (et du registre npm pour `front/`) : aucun dépôt privé n'est nécessaire.
 
 ## Configuration et profils
 
@@ -173,6 +175,24 @@ Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `d
 - Connexion : `http://localhost:8081/feedback/login`
 - Swagger UI : `http://localhost:8081/swagger-ui.html` (authentification requise)
 - Console H2 (profil `test`) : `http://localhost:8080/h2-console`
+
+## Formulaire d'avis (front Angular)
+
+Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /feedback/addFeedback`. Il ne fait pas partie du build Maven.
+
+```bash
+# API en profil test (port 8080), depuis rest/
+mvn clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
+
+# Front (port 4200), depuis front/
+npm install
+npm start      # http://localhost:4200
+npm test       # tests unitaires (Vitest)
+```
+
+En développement, le serveur Angular relaie les appels `/feedback/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
+
+Intégration du composant, entrées et sorties, comportement : voir [`front/README.md`](front/README.md).
 
 ### Comptes utilisateurs
 
@@ -254,9 +274,9 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 - **Mot de passe obligatoire** : `CustomAuthenticationSuccessHandler` redirige vers la page de changement si `must_change_password` est vrai, et `MustChangePasswordFilter` bloque toute autre navigation (redirection pour les `GET`, `403` JSON pour les autres méthodes).
 - **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/feedback/addFeedback` et `/feedback/stepup/**`. Désactivé en profil `test`.
 - **En-têtes** : HSTS (1 an, sous-domaines inclus), `X-Frame-Options: DENY` ; `SecurityPolicyFilter` ajoute une Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, etc.
-- **CORS** restreint à `/feedback/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`). La liste des origines autorisées est vide par défaut dans `AppConfig`.
+- **CORS** restreint à `/feedback/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`), appliqué dans tous les profils. Seule l'origine `http://localhost:4200` (serveur de développement du front Angular) est autorisée, via `ALLOWED_ORIGINS` dans `AppConfig`. Une autre origine reçoit `403` au pré-vol. Pour déployer le front ailleurs, ajoutez son origine exacte à cette liste.
 - **Prévention** du mass assignment (copie des champs sur liste blanche dans `FeedbackService`) et du log forging (nettoyage des données avant journalisation).
-- **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2 ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
+- **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2, et applique la même politique CORS que les autres profils ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
 
 ## Tests
 
@@ -270,7 +290,7 @@ mvn test
 
 ### Tests d'intégration (Karate)
 
-`ApiTestRunner` (tag `integration`) démarre l'application en profil `test` sur un port aléatoire, puis exécute les 15 scénarios Karate de `src/test/resources/features` (hors tag `@ignore`). Il est lancé par Failsafe pendant la phase `verify`. Les scénarios s'appuient sur les comptes et feedbacks de `data.sql`.
+`ApiTestRunner` (tag `integration`) démarre l'application en profil `test` sur un port aléatoire, puis exécute les 17 scénarios Karate de `src/test/resources/features` (hors tag `@ignore`). Il est lancé par Failsafe pendant la phase `verify`. Les scénarios s'appuient sur les comptes et feedbacks de `data.sql`.
 
 | Feature | Contenu |
 |---|---|
@@ -279,6 +299,7 @@ mvn test
 | `utilisateurs.feature` | Liste, authentification, rejet d'un `username` trop long |
 | `role.feature` | Contrôle d'accès aux endpoints protégés selon le rôle |
 | `securite-jwt-failles.feature` | Rejet des requêtes sans session ou avec un cookie de session invalide |
+| `cors.feature` | Pré-vol CORS accepté depuis `http://localhost:4200`, refusé (403) depuis une autre origine |
 
 ```bash
 # Tests unitaires + tests d'intégration
@@ -292,6 +313,10 @@ mvn verify -DskipITs=true
 L'environnement Karate se choisit avec `-Dkarate.env` (`local` par défaut ; `dev`, `rec_moe`, `rec_moa` sont prévus dans `karate-config.js` mais leurs URL restent à renseigner). Les scénarios sont écrits pour des réponses JSON non encapsulées : ils doivent cibler une application en profil `test`, pas `dev`.
 
 La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
+
+### Tests du front Angular
+
+Les tests du formulaire d'avis (Vitest) se lancent à part, depuis `front/`, avec `npm test`.
 
 ## Logs
 

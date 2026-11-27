@@ -77,9 +77,10 @@ public class AppConfig implements WebMvcConfigurer {
 
     /**
      * Liste restrictive des origines autorisées pour les requêtes CORS.
-     * Inclut les environnements de développement local et l'environnement de test.
+     * Inclut les environnements de développement local et l'environnement de test :
+     * {@code http://localhost:4200} est le serveur de développement du formulaire d'avis Angular ({@code front/}).
      */
-    private static final String[] ALLOWED_ORIGINS = {};
+    private static final String[] ALLOWED_ORIGINS = {"http://localhost:4200"};
 
     /**
      * Méthodes HTTP acceptées dans les requêtes CORS ({@code GET}, {@code POST},

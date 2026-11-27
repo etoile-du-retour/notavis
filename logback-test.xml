@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scan="true" retiré : démarre un thread de surveillance inutile en contexte de test -->
+<configuration>
+    <!-- Suppress logback internal status messages (|-INFO in ch.qos.logback...) -->
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+    <!-- Console uniquement en test : le RollingFileAppender est retiré, car ${LOG_PATH}
+         est une propriété Spring Boot injectée APRÈS l'initialisation de Logback,
+         ce qui provoque un blocage du TimeBasedRollingPolicy sur un chemin non résolu. -->
+    <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss} [%thread] %-5level %logger{36} -%kvp- %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="console"/>
+    </root>
+
+    <!-- DEBUG Karate internals pour diagnostiquer le blocage Suite.run() -->
+    <logger name="com.intuit.karate" level="INFO"/>
+    <!-- Logs GraalVM / Truffle pour diagnostiquer les erreurs JS -->
+    <logger name="com.oracle" level="INFO"/>
+    <logger name="org.graalvm" level="INFO"/>
+</configuration>

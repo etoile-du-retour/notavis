@@ -261,7 +261,7 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 
 ### Tests unitaires
 
-Les tests unitaires (770 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
+Les tests unitaires (756 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
 
 ```bash
 mvn test

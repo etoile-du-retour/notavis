@@ -388,9 +388,9 @@ class AppConfigTest {
     class AccessorTests {
 
         @Test
-        @DisplayName("getAllowedOrigins() doit retourner les origines configurées (aucune par défaut)")
+        @DisplayName("getAllowedOrigins() doit retourner les origines configurées (serveur de dev du front Angular)")
         void shouldReturnAllowedOrigins() {
-            assertThat(appConfig.getAllowedOrigins()).isEmpty();
+            assertThat(appConfig.getAllowedOrigins()).containsExactly("http://localhost:4200");
         }
 
         @Test

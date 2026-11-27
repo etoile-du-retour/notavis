@@ -63,7 +63,7 @@ providers: [
 | `idTicketJira` | Ticket Jira à rattacher, optionnel |
 | `(envoye)` | Émis avec l'avis une fois enregistré (`201`) |
 
-Si l'application et l'API n'ont pas la même origine, ajouter l'origine de l'application à `ALLOWED_ORIGINS` dans `AppConfig` côté back : cette liste est vide par défaut et le navigateur bloquerait l'appel.
+Si l'application et l'API n'ont pas la même origine, l'origine de l'application doit figurer dans `ALLOWED_ORIGINS` (`AppConfig`, côté back), sinon le navigateur bloque l'appel. Seule `http://localhost:4200` y est aujourd'hui : ajoutez l'origine exacte de chaque application qui intègre le formulaire. Attention, `http://127.0.0.1:4200` est une autre origine que `http://localhost:4200`.
 
 ## Comportement
 

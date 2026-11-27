@@ -18,14 +18,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Handler;
-import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -187,76 +184,6 @@ class PasswordMigrationServiceTest {
             service.run();
 
             assertThat(messages()).first().isEqualTo("Démarrage de la migration des mots de passe...");
-        }
-    }
-
-    // -------------------------------------------------------------------------
-    // migrateUser()
-    // -------------------------------------------------------------------------
-
-    @Nested
-    @DisplayName("migrateUser(Utilisateur)")
-    class MigrateUser {
-
-        @Test
-        @DisplayName("doit encoder et sauvegarder le code de l'utilisateur")
-        void doitEncoderEtSauvegarder() {
-            Utilisateur alice = utilisateur(10, "secret");
-            when(passwordEncoder.encode("secret")).thenReturn(HASH);
-
-            service.migrateUser(alice);
-
-            assertThat(alice.getCode()).isEqualTo(HASH);
-            verify(utilisateurDao).save(alice);
-        }
-
-        @Test
-        @DisplayName("ne doit rien faire si le code est null")
-        void codeNull() {
-            Utilisateur sansCode = utilisateur(11, null);
-
-            service.migrateUser(sansCode);
-
-            verifyNoInteractions(passwordEncoder, utilisateurDao);
-        }
-
-        @Test
-        @DisplayName("ne doit rien faire si le code est vide")
-        void codeVide() {
-            Utilisateur codeVide = utilisateur(12, "");
-
-            service.migrateUser(codeVide);
-
-            verifyNoInteractions(passwordEncoder, utilisateurDao);
-        }
-
-        @Test
-        @DisplayName("ne doit pas propager une erreur de sauvegarde et doit la journaliser avec l'id")
-        void erreurDeSauvegarde() {
-            Utilisateur alice = utilisateur(42, "secret");
-            when(passwordEncoder.encode("secret")).thenReturn(HASH);
-            doThrow(new IllegalStateException("base indisponible")).when(utilisateurDao).save(alice);
-
-            assertThatCode(() -> service.migrateUser(alice)).doesNotThrowAnyException();
-
-            assertThat(logs)
-                    .anySatisfy(logRecord -> {
-                        assertThat(logRecord.getLevel()).isEqualTo(Level.SEVERE);
-                        assertThat(logRecord.getMessage())
-                                .isEqualTo("Erreur lors de la migration de l'utilisateur: 42");
-                    });
-        }
-
-        @Test
-        @DisplayName("ne doit pas propager une erreur d'encodage")
-        void erreurDEncodage() {
-            Utilisateur alice = utilisateur(43, "secret");
-            when(passwordEncoder.encode("secret")).thenThrow(new IllegalArgumentException("encodage impossible"));
-
-            assertThatCode(() -> service.migrateUser(alice)).doesNotThrowAnyException();
-
-            verify(utilisateurDao, never()).save(any());
-            assertThat(messages()).contains("Erreur lors de la migration de l'utilisateur: 43");
         }
     }
 

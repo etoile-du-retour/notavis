@@ -1,9 +1,9 @@
-package fr.bpce.digital.outilfeedback.config;
+package fr.digital.outilfeedback.config;
 
-import fr.bpce.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
-import fr.bpce.digital.outilfeedback.config.security.MustChangePasswordFilter;
-import fr.bpce.digital.outilfeedback.exception.SecurityConfigException;
-import fr.bpce.digital.outilfeedback.service.CustomUserDetailsService;
+import fr.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
+import fr.digital.outilfeedback.config.security.MustChangePasswordFilter;
+import fr.digital.outilfeedback.exception.SecurityConfigException;
+import fr.digital.outilfeedback.service.CustomUserDetailsService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

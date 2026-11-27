@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.unit.config.security;
+package fr.digital.outilfeedback.unit.config.security;
 
-import fr.bpce.digital.outilfeedback.config.security.MustChangePasswordFilter;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.config.security.MustChangePasswordFilter;
+import fr.digital.outilfeedback.service.UtilisateurService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

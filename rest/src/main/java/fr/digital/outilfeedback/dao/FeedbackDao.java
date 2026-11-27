@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.dao;
+package fr.digital.outilfeedback.dao;
 
-import fr.bpce.digital.outilfeedback.model.Feedback;
+import fr.digital.outilfeedback.model.Feedback;
 
 import org.springframework.transaction.annotation.Transactional;
 

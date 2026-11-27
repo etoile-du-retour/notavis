@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.exception;
+package fr.digital.outilfeedback.exception;
 
 /**
  * Exception levée lorsqu'un feedback recherché n'existe pas en base de données.

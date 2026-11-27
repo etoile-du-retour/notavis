@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.model;
+package fr.digital.outilfeedback.unit.model;
 
-import fr.bpce.digital.outilfeedback.model.Feedback;
+import fr.digital.outilfeedback.model.Feedback;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

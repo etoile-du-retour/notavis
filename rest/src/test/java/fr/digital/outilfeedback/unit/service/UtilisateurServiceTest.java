@@ -1,11 +1,11 @@
-package fr.bpce.digital.outilfeedback.unit.service;
+package fr.digital.outilfeedback.unit.service;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurDao;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.exception.UtilisateurCreationException;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.dao.UtilisateurDao;
+import fr.digital.outilfeedback.dto.UtilisateurCreationDTO;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.exception.UtilisateurCreationException;
+import fr.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.service.UtilisateurService;
 
 
 import org.junit.jupiter.api.BeforeEach;

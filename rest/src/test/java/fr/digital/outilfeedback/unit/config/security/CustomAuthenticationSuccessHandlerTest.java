@@ -1,8 +1,8 @@
-package fr.bpce.digital.outilfeedback.unit.config.security;
+package fr.digital.outilfeedback.unit.config.security;
 
-import fr.bpce.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
-import fr.bpce.digital.outilfeedback.service.UtilisateurService;
+import fr.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.service.UtilisateurService;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

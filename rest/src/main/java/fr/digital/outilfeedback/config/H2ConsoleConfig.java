@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.config;
+package fr.digital.outilfeedback.config;
 
 import org.h2.server.web.JakartaWebServlet;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;

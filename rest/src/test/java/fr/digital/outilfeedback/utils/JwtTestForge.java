@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.utils;
+package fr.digital.outilfeedback.utils;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

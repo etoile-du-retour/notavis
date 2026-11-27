@@ -1,15 +1,15 @@
-package fr.bpce.digital.outilfeedback.service;
+package fr.digital.outilfeedback.service;
 
-import fr.bpce.digital.outilfeedback.dao.FeedbackDao;
-import fr.bpce.digital.outilfeedback.dto.FeedbackCreationDTO;
-import fr.bpce.digital.outilfeedback.model.Feedback;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
-import fr.bpce.digital.outilfeedback.exception.FeedbackNotFoundException;
-import fr.bpce.digital.outilfeedback.exception.FeedbackRetrievalException;
-import fr.bpce.digital.outilfeedback.exception.FeedbackCreationException;
-import fr.bpce.digital.outilfeedback.logger.LoggerWrapper;
+import fr.digital.outilfeedback.dao.FeedbackDao;
+import fr.digital.outilfeedback.dto.FeedbackCreationDTO;
+import fr.digital.outilfeedback.model.Feedback;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.exception.FeedbackNotFoundException;
+import fr.digital.outilfeedback.exception.FeedbackRetrievalException;
+import fr.digital.outilfeedback.exception.FeedbackCreationException;
+import fr.digital.outilfeedback.logger.LoggerWrapper;
 
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,9 +1,9 @@
-package fr.bpce.digital.outilfeedback.unit.dto;
+package fr.digital.outilfeedback.unit.dto;
 
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.DashboardDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.DashboardDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

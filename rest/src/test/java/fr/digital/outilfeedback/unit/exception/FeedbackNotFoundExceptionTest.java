@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.exception;
+package fr.digital.outilfeedback.unit.exception;
 
-import fr.bpce.digital.outilfeedback.exception.FeedbackNotFoundException;
+import fr.digital.outilfeedback.exception.FeedbackNotFoundException;
 
 import org.junit.jupiter.api.Test;
 

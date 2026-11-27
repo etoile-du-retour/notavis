@@ -36,8 +36,7 @@ function fn() {
   // Surcharge selon l'environnement
   // ============================================================
   if (env === 'dev') {
-    // Environnement de développement partagé
-    // Issuer JWT : rs-dev-groupe.hpr.f.bbg
+    // Environnement de développement partagé : renseigner baseUrl (et issuer si besoin)
     config.baseUrl = '';
     config.issuer  = '';
 
@@ -47,7 +46,7 @@ function fn() {
   // Configuration HTTP globale
   // ============================================================
 
-  // Désactive la vérification SSL (certificats internes BPCE non reconnus par la JVM Karate)
+  // Désactive la vérification SSL (utile pour des environnements à certificats auto-signés)
   karate.configure('ssl', true);
 
   // Timeout des requêtes HTTP en millisecondes
@@ -57,11 +56,10 @@ function fn() {
   // ============================================================
   // En-têtes HTTP envoyés par défaut sur chaque requête
   //
-  // NOTE : en profil 'test', le DevSecurityFilter remplace le BapiJwtSecurityFilter.
-  // Il vérifie si l'en-tête 'X-Downstream-JWT-Token' est NON-NULL pour décider
-  // de déléguer au filtre JWT réel (qui est null en profil test → NullPointerException).
-  // On ne doit donc PAS envoyer ce header (même vide) en profil local/test.
-  // Les features qui en ont besoin l'ajouteront explicitement via 'header'.
+  // NOTE : en profil 'test', le DevSecurityFilter construit un contexte utilisateur
+  // simulé à partir des en-têtes 'User-Context' (format cid;bid) ou 'ProspectUserId'.
+  // L'en-tête 'X-Downstream-JWT-Token' est ignoré : aucun JWT n'est vérifié.
+  // Les features qui ont besoin d'en-têtes supplémentaires les ajoutent via 'header'.
   // ============================================================
   karate.configure('headers', {
     'Content-Type': 'application/json',

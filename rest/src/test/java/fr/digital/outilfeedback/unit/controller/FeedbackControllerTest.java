@@ -1,11 +1,11 @@
-package fr.bpce.digital.outilfeedback.unit.controller;
+package fr.digital.outilfeedback.unit.controller;
 
-import fr.bpce.digital.outilfeedback.dto.FeedbackCreationDTO;
-import fr.bpce.digital.outilfeedback.service.FeedbackService;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
-import fr.bpce.digital.outilfeedback.controller.FeedbackController;
+import fr.digital.outilfeedback.dto.FeedbackCreationDTO;
+import fr.digital.outilfeedback.service.FeedbackService;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.controller.FeedbackController;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

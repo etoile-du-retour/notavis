@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.api;
+package fr.digital.outilfeedback.api;
 
-import fr.bpce.digital.outilfeedback.dto.FeedbackCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.FeedbackCreationDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

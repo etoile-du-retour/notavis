@@ -1,10 +1,10 @@
-package fr.bpce.digital.outilfeedback.api;
+package fr.digital.outilfeedback.api;
 
-import fr.bpce.digital.outilfeedback.dto.PasswordChangeRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurAuthDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.UtilisateurDTO;
+import fr.digital.outilfeedback.dto.PasswordChangeRequestDTO;
+import fr.digital.outilfeedback.dto.UpdatePasswordRequestDTO;
+import fr.digital.outilfeedback.dto.UtilisateurAuthDTO;
+import fr.digital.outilfeedback.dto.UtilisateurCreationDTO;
+import fr.digital.outilfeedback.dto.UtilisateurDTO;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

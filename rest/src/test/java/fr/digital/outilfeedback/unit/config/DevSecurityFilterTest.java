@@ -1,12 +1,7 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
-import fr.bpce.b3c.framework.common.enums.Channel;
-import fr.bpce.b3c.framework.common.models.UserEnvironment;
-import fr.bpce.b3c.framework.user.context.filter.AbstractSecurityFilter;
-import fr.bpce.b3c.framework.user.context.filter.BapiJwtSecurityFilter;
-import fr.bpce.digital.outilfeedback.config.DevSecurityFilter;
-
-import org.junit.jupiter.api.AfterEach;
+import fr.digital.outilfeedback.config.DevSecurityFilter;
+import fr.digital.outilfeedback.config.UserEnvironment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,30 +12,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * Tests unitaires pour {@link DevSecurityFilter}.
  *
  * <p>Couvre :</p>
  * <ul>
- *   <li>{@link DevSecurityFilter#init()} : désactivation du filtre JWT BAPI</li>
- *   <li>{@link DevSecurityFilter#requestContextListener()} : bean de portée requête</li>
  *   <li>{@link DevSecurityFilter#devSecurityFilterRegistration(DevSecurityFilter)} : bean d'enregistrement</li>
- *   <li>{@link DevSecurityFilter#doFilter} : délégation JWT, construction du contexte utilisateur</li>
- *   <li>Constante {@link DevSecurityFilter#USER_CONTEXT_HEADER}</li>
+ *   <li>{@link DevSecurityFilter#doFilter} : construction du {@link UserEnvironment} à partir des en-têtes</li>
+ *   <li>Constantes {@link DevSecurityFilter#USER_CONTEXT_HEADER} et {@link DevSecurityFilter#PROSPECT_USER_ID_HEADER}</li>
  * </ul>
  */
 @ExtendWith(MockitoExtension.class)
@@ -49,13 +37,6 @@ class DevSecurityFilterTest {
 
     @Mock
     private FilterChain filterChain;
-
-    @Mock
-    private BapiJwtSecurityFilter bapiJwtSecurityFilter;
-
-    @Mock
-    @SuppressWarnings("unchecked")
-    private FilterRegistrationBean<BapiJwtSecurityFilter> bapiJwtRegistration;
 
     private DevSecurityFilter filter;
     private MockHttpServletRequest request;
@@ -66,77 +47,27 @@ class DevSecurityFilterTest {
         filter = new DevSecurityFilter();
         request = new MockHttpServletRequest();
         response = new MockHttpServletResponse();
-        // Initialise le RequestContextHolder requis par storeUserEnvironment()
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
-    }
-
-    @AfterEach
-    void tearDown() {
-        RequestContextHolder.resetRequestAttributes();
+        request.setServletPath("/feedback-dev/feedback/all");
     }
 
     // -------------------------------------------------------------------------
-    // Constante
+    // Constantes
     // -------------------------------------------------------------------------
 
     @Nested
-    @DisplayName("USER_CONTEXT_HEADER")
-    class UserContextHeaderConstant {
+    @DisplayName("Constantes")
+    class Constantes {
 
         @Test
-        @DisplayName("doit valoir 'User-Context'")
-        void doitValoir() {
+        @DisplayName("USER_CONTEXT_HEADER doit valoir 'User-Context'")
+        void userContextHeader() {
             assertThat(DevSecurityFilter.USER_CONTEXT_HEADER).isEqualTo("User-Context");
         }
-    }
-
-    // -------------------------------------------------------------------------
-    // init()
-    // -------------------------------------------------------------------------
-
-    @Nested
-    @DisplayName("init()")
-    class Init {
 
         @Test
-        @DisplayName("doit désactiver bapiJwtRegistration quand il est présent")
-        void doitDesactiverBapiJwtRegistration() throws Exception {
-            injectField(filter, "bapiJwtRegistration", bapiJwtRegistration);
-
-            filter.init();
-
-            verify(bapiJwtRegistration).setEnabled(false);
-        }
-
-        @Test
-        @DisplayName("ne doit pas lever d'exception quand bapiJwtRegistration est null")
-        void neDoitPasLeverExceptionSiBapiJwtRegistrationNull() {
-            // bapiJwtRegistration est null par défaut (@Autowired(required=false))
-            org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> filter.init());
-        }
-
-        @Test
-        @DisplayName("ne doit pas appeler setEnabled quand bapiJwtRegistration est null")
-        void neDoitPasAppelerSetEnabledSiNull() throws Exception {
-            // Pas d'injection → bapiJwtRegistration reste null
-            filter.init();
-
-            verifyNoInteractions(bapiJwtRegistration);
-        }
-    }
-
-    // -------------------------------------------------------------------------
-    // requestContextListener()
-    // -------------------------------------------------------------------------
-
-    @Nested
-    @DisplayName("requestContextListener()")
-    class RequestContextListenerBean {
-
-        @Test
-        @DisplayName("doit retourner une instance non null")
-        void doitRetournerInstanceNonNull() {
-            assertThat(filter.requestContextListener()).isNotNull();
+        @DisplayName("PROSPECT_USER_ID_HEADER doit valoir 'ProspectUserId'")
+        void prospectUserIdHeader() {
+            assertThat(DevSecurityFilter.PROSPECT_USER_ID_HEADER).isEqualTo("ProspectUserId");
         }
     }
 
@@ -177,79 +108,6 @@ class DevSecurityFilterTest {
     }
 
     // -------------------------------------------------------------------------
-    // doFilter() — délégation au filtre JWT BAPI
-    // -------------------------------------------------------------------------
-
-    @Nested
-    @DisplayName("doFilter() — délégation JWT")
-    class DoFilterJwtDelegation {
-
-        @Test
-        @DisplayName("doit déléguer à bapiJwtSecurityFilter si X-Downstream-JWT-Token est présent et filtre disponible")
-        void doitDeleguerSiJwtHeaderPresent() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.addHeader("X-Downstream-JWT-Token", "eyJhbGciOiJSUzI1NiJ9.payload.signature");
-            request.setServletPath("/feedback-dev/feedback/all");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(bapiJwtSecurityFilter).doFilter(request, response, filterChain);
-            verifyNoInteractions(filterChain);
-        }
-
-        @Test
-        @DisplayName("ne doit pas déléguer à bapiJwtSecurityFilter si le filtre est null")
-        void neDoitPasDeleguerSiBapiJwtNull() throws IOException, ServletException {
-            // bapiJwtSecurityFilter reste null
-            request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/feedback/all");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(filterChain).doFilter(request, response);
-        }
-
-        @Test
-        @DisplayName("ne doit pas déléguer à bapiJwtSecurityFilter si le chemin est stepup")
-        void neDoitPasDeleguerSiCheminStepup() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/stepup/validate");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(filterChain).doFilter(request, response);
-            verifyNoInteractions(bapiJwtSecurityFilter);
-        }
-
-        @Test
-        @DisplayName("ne doit pas déléguer à bapiJwtSecurityFilter si X-Downstream-JWT-Token est absent")
-        void neDoitPasDeleguerSiPasDeJwtHeader() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.setServletPath("/feedback-dev/feedback/all");
-            // Pas d'en-tête JWT
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(filterChain).doFilter(request, response);
-            verifyNoInteractions(bapiJwtSecurityFilter);
-        }
-
-        @Test
-        @DisplayName("ne doit pas déléguer pour /feedback-dev/stepup/ même si JWT header présent")
-        void neDoitPasDeleguerPourStepupRootPath() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/stepup/");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(filterChain).doFilter(request, response);
-            verifyNoInteractions(bapiJwtSecurityFilter);
-        }
-    }
-
-    // -------------------------------------------------------------------------
     // doFilter() — construction du UserEnvironment via User-Context header
     // -------------------------------------------------------------------------
 
@@ -261,48 +119,58 @@ class DevSecurityFilterTest {
         @DisplayName("doit construire le UserEnvironment à partir de l'en-tête User-Context (format cid;bid)")
         void doitConstruireContexteDepuisHeader() throws IOException, ServletException {
             request.addHeader("User-Context", "135694379;11315");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             verify(filterChain).doFilter(request, response);
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getUserId()).isEqualTo("135694379");
-            assertThat(stored.getEnvCobp()).isEqualTo("11315");
+            assertThat(stored.userId()).isEqualTo("135694379");
+            assertThat(stored.envCobp()).isEqualTo("11315");
         }
 
         @Test
         @DisplayName("doit positionner le channel à INTERNET")
         void doitPositionnerChannelInternet() throws IOException, ServletException {
             request.addHeader("User-Context", "userA;bankB");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getChannel()).isEqualTo(Channel.INTERNET);
+            assertThat(stored.channel()).isEqualTo(UserEnvironment.Channel.INTERNET);
         }
 
         @Test
         @DisplayName("doit positionner companyCode avec le bid de l'en-tête")
         void doitPositionnerCompanyCode() throws IOException, ServletException {
             request.addHeader("User-Context", "cidTest;bidTest");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getCompanyCode()).isEqualTo("bidTest");
+            assertThat(stored.companyCode()).isEqualTo("bidTest");
+        }
+
+        @Test
+        @DisplayName("doit renseigner les valeurs techniques de test")
+        void doitRenseignerValeursTechniques() throws IOException, ServletException {
+            request.addHeader("User-Context", "cidTest;bidTest");
+
+            filter.doFilter(request, response, filterChain);
+
+            UserEnvironment stored = getStoredUserEnvironment();
+            assertThat(stored).isNotNull();
+            assertThat(stored.issuer()).isEqualTo("testIssuer");
+            assertThat(stored.correlationId()).isEqualTo("testCorrelationId");
+            assertThat(stored.data()).containsEntry("FromHeader", "User-Context");
         }
 
         @Test
         @DisplayName("doit transmettre la requête à la chaîne après stockage du contexte")
         void doitTransmettreRequeteApresStockage() throws IOException, ServletException {
             request.addHeader("User-Context", "abc;def");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
@@ -322,42 +190,53 @@ class DevSecurityFilterTest {
         @DisplayName("doit utiliser ProspectUserId si User-Context est absent")
         void doitUtiliserProspectUserIdSiUserContextAbsent() throws IOException, ServletException {
             request.addHeader("ProspectUserId", "prospect123");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             verify(filterChain).doFilter(request, response);
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getUserId()).isEqualTo("prospect123");
+            assertThat(stored.userId()).isEqualTo("prospect123");
         }
 
         @Test
-        @DisplayName("doit utiliser ProspectUserId si User-Context est mal formé")
+        @DisplayName("doit utiliser ProspectUserId si User-Context n'a pas de séparateur ';'")
         void doitUtiliserProspectUserIdSiUserContextMalForme() throws IOException, ServletException {
-            // Sans séparateur ';' → split()[1] provoque ArrayIndexOutOfBoundsException
             request.addHeader("User-Context", "mauvais-format");
             request.addHeader("ProspectUserId", "prospect456");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getUserId()).isEqualTo("prospect456");
+            assertThat(stored.userId()).isEqualTo("prospect456");
+        }
+
+        @Test
+        @DisplayName("doit utiliser ProspectUserId si User-Context n'a pas de bid après ';'")
+        void doitUtiliserProspectUserIdSiBidAbsent() throws IOException, ServletException {
+            request.addHeader("User-Context", "cidSeul;");
+            request.addHeader("ProspectUserId", "prospect789");
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain).doFilter(request, response);
+            UserEnvironment stored = getStoredUserEnvironment();
+            assertThat(stored).isNotNull();
+            assertThat(stored.userId()).isEqualTo("prospect789");
+            assertThat(stored.envCobp()).isEqualTo("11315");
         }
 
         @Test
         @DisplayName("le bid de fallback doit être '11315' quand ProspectUserId est utilisé")
         void doitUtiliserBidDefautAvecProspectUserId() throws IOException, ServletException {
             request.addHeader("ProspectUserId", "prospectX");
-            request.setServletPath("/feedback-dev/feedback/all");
 
             filter.doFilter(request, response, filterChain);
 
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getEnvCobp()).isEqualTo("11315");
+            assertThat(stored.envCobp()).isEqualTo("11315");
         }
     }
 
@@ -372,85 +251,57 @@ class DevSecurityFilterTest {
         @Test
         @DisplayName("doit utiliser l'id par défaut '135694379' si aucun en-tête n'est fourni")
         void doitUtiliserIdParDefaut() throws IOException, ServletException {
-            request.setServletPath("/feedback-dev/feedback/all");
-            // Aucun en-tête User-Context ni ProspectUserId
-
             filter.doFilter(request, response, filterChain);
 
             verify(filterChain).doFilter(request, response);
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getUserId()).isEqualTo("135694379");
+            assertThat(stored.userId()).isEqualTo("135694379");
         }
 
         @Test
         @DisplayName("le bid de fallback doit être '11315' quand aucun en-tête n'est fourni")
         void doitUtiliserBidParDefaut() throws IOException, ServletException {
-            request.setServletPath("/feedback-dev/feedback/all");
-
             filter.doFilter(request, response, filterChain);
 
             UserEnvironment stored = getStoredUserEnvironment();
             assertThat(stored).isNotNull();
-            assertThat(stored.getEnvCobp()).isEqualTo("11315");
-        }
-
-        @Test
-        @DisplayName("doit transmettre la requête à la chaîne même avec le fallback par défaut")
-        void doitTransmettreRequeteAvecFallback() throws IOException, ServletException {
-            request.setServletPath("/feedback-dev/feedback/all");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(filterChain).doFilter(request, response);
+            assertThat(stored.envCobp()).isEqualTo("11315");
         }
     }
 
     // -------------------------------------------------------------------------
-    // doFilter() — chemin stepup avec délégation annulée
+    // doFilter() — en-tête JWT ignoré
     // -------------------------------------------------------------------------
 
     @Nested
-    @DisplayName("doFilter() — chemin stepup")
-    class DoFilterStepupPath {
+    @DisplayName("doFilter() — en-tête X-Downstream-JWT-Token ignoré")
+    class DoFilterJwtHeaderIgnore {
 
         @Test
-        @DisplayName("ne doit pas déléguer au filtre JWT pour /feedback-dev/stepup/validate même avec JWT header")
-        void neDoitPasDeleguerPourStepupValidate() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
+        @DisplayName("doit construire le contexte depuis User-Context même si un JWT est présent")
+        void doitIgnorerJwtHeader() throws IOException, ServletException {
+            request.addHeader("X-Downstream-JWT-Token", "eyJhbGciOiJSUzI1NiJ9.payload.signature");
+            request.addHeader("User-Context", "cidJwt;bidJwt");
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain).doFilter(request, response);
+            UserEnvironment stored = getStoredUserEnvironment();
+            assertThat(stored).isNotNull();
+            assertThat(stored.userId()).isEqualTo("cidJwt");
+        }
+
+        @Test
+        @DisplayName("doit traiter les chemins stepup comme les autres chemins")
+        void doitTraiterCheminStepup() throws IOException, ServletException {
             request.addHeader("X-Downstream-JWT-Token", "some-token");
             request.setServletPath("/feedback-dev/stepup/validate");
 
             filter.doFilter(request, response, filterChain);
 
-            verifyNoInteractions(bapiJwtSecurityFilter);
             verify(filterChain).doFilter(request, response);
-        }
-
-        @Test
-        @DisplayName("ne doit pas déléguer au filtre JWT pour /feedback-dev/stepup/any/sub/path")
-        void neDoitPasDeleguerPourStepupSousChemins() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/stepup/iag/check");
-
-            filter.doFilter(request, response, filterChain);
-
-            verifyNoInteractions(bapiJwtSecurityFilter);
-            verify(filterChain).doFilter(request, response);
-        }
-
-        @Test
-        @DisplayName("doit déléguer au filtre JWT pour les chemins hors stepup")
-        void doitDeleguerPourCheminHorsStepup() throws IOException, ServletException {
-            injectField(filter, "bapiJwtSecurityFilter", bapiJwtSecurityFilter);
-            request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/feedback/all");
-
-            filter.doFilter(request, response, filterChain);
-
-            verify(bapiJwtSecurityFilter).doFilter(request, response, filterChain);
-            verifyNoInteractions(filterChain);
+            assertThat(getStoredUserEnvironment()).isNotNull();
         }
     }
 
@@ -459,24 +310,9 @@ class DevSecurityFilterTest {
     // -------------------------------------------------------------------------
 
     /**
-     * Récupère le {@link UserEnvironment} stocké comme attribut de requête
-     * par {@link AbstractSecurityFilter#storeUserEnvironment(UserEnvironment)}.
+     * Récupère le {@link UserEnvironment} stocké comme attribut de requête par le filtre.
      */
     private UserEnvironment getStoredUserEnvironment() {
-        return (UserEnvironment) request.getAttribute(
-                AbstractSecurityFilter.USER_ENVIRONMENT_REQUEST_ATTRIBUTE);
-    }
-
-    /**
-     * Injecte une valeur dans un champ privé ou package-private par réflexion.
-     */
-    private static void injectField(Object target, String fieldName, Object value) {
-        try {
-            Field field = target.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            field.set(target, value);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException("Impossible d'injecter le champ '" + fieldName + "'", e);
-        }
+        return (UserEnvironment) request.getAttribute(DevSecurityFilter.USER_ENVIRONMENT_REQUEST_ATTRIBUTE);
     }
 }

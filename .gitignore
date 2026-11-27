@@ -1,0 +1,17 @@
+# Build Maven
+target/
+
+# Logs générés par les profils dev et test
+logs/
+testLogs/
+
+# Surcharges locales de configuration (secrets), importées en option par application-*.properties
+security-*.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

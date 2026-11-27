@@ -1,10 +1,10 @@
-package fr.bpce.digital.outilfeedback.unit.dao;
+package fr.digital.outilfeedback.unit.dao;
 
-import fr.bpce.digital.outilfeedback.dao.UtilisateurRoleDao;
-import fr.bpce.digital.outilfeedback.model.Role;
-import fr.bpce.digital.outilfeedback.model.Utilisateur;
-import fr.bpce.digital.outilfeedback.model.UtilisateurRole;
-import fr.bpce.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.dao.UtilisateurRoleDao;
+import fr.digital.outilfeedback.model.Role;
+import fr.digital.outilfeedback.model.Utilisateur;
+import fr.digital.outilfeedback.model.UtilisateurRole;
+import fr.digital.outilfeedback.model.RoleName;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 
@@ -63,6 +64,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DataJpaTest
 @ActiveProfiles("test")
+@TestPropertySource(properties = "spring.sql.init.mode=never")
 class UtilisateurRoleDaoTest {
 
     /**

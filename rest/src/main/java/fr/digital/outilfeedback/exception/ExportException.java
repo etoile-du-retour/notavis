@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.exception;
+package fr.digital.outilfeedback.exception;
 
 /**
  * Exception levée lors d'un échec survenu pendant une opération d'exportation

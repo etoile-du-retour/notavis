@@ -1,11 +1,11 @@
-package fr.bpce.digital.outilfeedback.controller;
+package fr.digital.outilfeedback.controller;
 
-import fr.bpce.digital.outilfeedback.api.FeedbackApi;
-import fr.bpce.digital.outilfeedback.dto.AverageDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackCreationDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO;
-import fr.bpce.digital.outilfeedback.service.FeedbackService;
+import fr.digital.outilfeedback.api.FeedbackApi;
+import fr.digital.outilfeedback.dto.AverageDTO;
+import fr.digital.outilfeedback.dto.FeedbackCreationDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.NbFeedbackDTO;
+import fr.digital.outilfeedback.service.FeedbackService;
 
 import jakarta.validation.Valid;
 

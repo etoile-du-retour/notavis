@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback.exception;
+package fr.digital.outilfeedback.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

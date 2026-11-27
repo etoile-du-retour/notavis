@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.dto;
+package fr.digital.outilfeedback.unit.dto;
 
-import fr.bpce.digital.outilfeedback.dto.ChangePasswordFormDTO;
+import fr.digital.outilfeedback.dto.ChangePasswordFormDTO;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

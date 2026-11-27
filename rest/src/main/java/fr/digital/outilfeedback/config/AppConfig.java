@@ -1,13 +1,13 @@
-package fr.bpce.digital.outilfeedback.config;
+package fr.digital.outilfeedback.config;
 
-import fr.bpce.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
-import fr.bpce.digital.outilfeedback.config.security.MustChangePasswordFilter;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.logger.LoggerWrapper;
-import fr.bpce.digital.outilfeedback.model.Feedback;
-import fr.bpce.digital.outilfeedback.service.CustomUserDetailsService;
+import fr.digital.outilfeedback.config.security.CustomAuthenticationSuccessHandler;
+import fr.digital.outilfeedback.config.security.MustChangePasswordFilter;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.logger.LoggerWrapper;
+import fr.digital.outilfeedback.model.Feedback;
+import fr.digital.outilfeedback.service.CustomUserDetailsService;
 
-import fr.bpce.digital.outilfeedback.exception.SecurityConfigException;
+import fr.digital.outilfeedback.exception.SecurityConfigException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;

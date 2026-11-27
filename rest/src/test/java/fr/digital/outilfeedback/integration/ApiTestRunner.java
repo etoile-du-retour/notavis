@@ -1,8 +1,8 @@
-package fr.bpce.digital.outilfeedback.integration;
+package fr.digital.outilfeedback.integration;
 
 import com.intuit.karate.Results;
 import com.intuit.karate.Runner;
-import fr.bpce.digital.outilfeedback.FeedbackApplication;
+import fr.digital.outilfeedback.FeedbackApplication;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

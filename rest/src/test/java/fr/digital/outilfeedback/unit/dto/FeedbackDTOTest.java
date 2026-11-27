@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.dto;
+package fr.digital.outilfeedback.unit.dto;
 
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

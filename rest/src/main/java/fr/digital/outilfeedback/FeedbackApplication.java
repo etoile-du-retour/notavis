@@ -1,4 +1,4 @@
-package fr.bpce.digital.outilfeedback;
+package fr.digital.outilfeedback;
 
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 

@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.config;
+package fr.digital.outilfeedback.unit.config;
 
-import fr.bpce.digital.outilfeedback.config.CsrfSecurityConfig;
+import fr.digital.outilfeedback.config.CsrfSecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

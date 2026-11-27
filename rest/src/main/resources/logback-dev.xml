@@ -3,23 +3,14 @@
     <property name="logPatternAppli" value="%d{${LOG_DATEFORMAT_PATTERN:-dd/MM/yyyy HH:mm:ss}} [%thread] %-5level %logger{36} -%kvp- %msg%n"/>
     <property name="applicationName" value="outil-feedback"/>
 
-    <include resource="logback-appender.xml"/>
-
-    <!-- Comment this block if you want Json Log to STDOUT -->
+    <!-- Sortie console unique (même format que logback-container.xml) -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{${LOG_DATEFORMAT_PATTERN:-dd/MM/yyyy HH:mm:ss}} [%thread] %-5level %logger{36} -%kvp- %msg%n</pattern>
-        </encoder>
-    </appender>
-
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>%d{HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>${logPatternAppli}</pattern>
         </encoder>
     </appender>
 
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
-        <appender-ref ref="CONSOLE"/>
     </root>
 </included>

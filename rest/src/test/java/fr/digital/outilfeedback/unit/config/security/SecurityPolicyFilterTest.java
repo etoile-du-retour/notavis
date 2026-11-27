@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.config.security;
+package fr.digital.outilfeedback.unit.config.security;
 
-import fr.bpce.digital.outilfeedback.config.security.SecurityPolicyFilter;
+import fr.digital.outilfeedback.config.security.SecurityPolicyFilter;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;

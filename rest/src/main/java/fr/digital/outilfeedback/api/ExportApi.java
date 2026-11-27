@@ -1,8 +1,8 @@
-package fr.bpce.digital.outilfeedback.api;
+package fr.digital.outilfeedback.api;
 
-import fr.bpce.digital.outilfeedback.dto.DashboardDTO;
-import fr.bpce.digital.outilfeedback.dto.FeedbackDTO;
-import fr.bpce.digital.outilfeedback.exception.ExportException;
+import fr.digital.outilfeedback.dto.DashboardDTO;
+import fr.digital.outilfeedback.dto.FeedbackDTO;
+import fr.digital.outilfeedback.exception.ExportException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -164,8 +164,8 @@ public interface ExportApi {
      * @throws ExportException si une erreur d'écriture survient lors de la génération du fichier CSV
      *
      * @see FeedbackDTO
-     * @see fr.bpce.digital.outilfeedback.dto.AverageDTO
-     * @see fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO
+     * @see fr.digital.outilfeedback.dto.AverageDTO
+     * @see fr.digital.outilfeedback.dto.NbFeedbackDTO
      *
      * @since 1.0
      */
@@ -210,8 +210,8 @@ public interface ExportApi {
      *
      * @see DashboardDTO
      * @see FeedbackDTO
-     * @see fr.bpce.digital.outilfeedback.dto.AverageDTO
-     * @see fr.bpce.digital.outilfeedback.dto.NbFeedbackDTO
+     * @see fr.digital.outilfeedback.dto.AverageDTO
+     * @see fr.digital.outilfeedback.dto.NbFeedbackDTO
      *
      * @since 1.0
      */

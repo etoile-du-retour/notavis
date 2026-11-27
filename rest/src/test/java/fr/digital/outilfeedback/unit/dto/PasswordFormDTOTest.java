@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.unit.dto;
+package fr.digital.outilfeedback.unit.dto;
 
-import fr.bpce.digital.outilfeedback.dto.PasswordFormDTO;
+import fr.digital.outilfeedback.dto.PasswordFormDTO;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;

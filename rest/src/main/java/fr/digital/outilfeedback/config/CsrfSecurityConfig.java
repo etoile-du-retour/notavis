@@ -1,6 +1,6 @@
-package fr.bpce.digital.outilfeedback.config;
+package fr.digital.outilfeedback.config;
 
-import fr.bpce.digital.outilfeedback.exception.SecurityConfigException;
+import fr.digital.outilfeedback.exception.SecurityConfigException;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;

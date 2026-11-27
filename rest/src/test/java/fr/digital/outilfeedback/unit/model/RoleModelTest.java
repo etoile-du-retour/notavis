@@ -1,7 +1,7 @@
-package fr.bpce.digital.outilfeedback.unit.model;
+package fr.digital.outilfeedback.unit.model;
 
-import fr.bpce.digital.outilfeedback.model.Role;
-import fr.bpce.digital.outilfeedback.model.RoleName;
+import fr.digital.outilfeedback.model.Role;
+import fr.digital.outilfeedback.model.RoleName;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

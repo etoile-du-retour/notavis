@@ -1,0 +1,19 @@
+<div>
+    <h5 class="mb-3">Ensemble des comentaires laissés</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>Date de publication</th>
+                <th>Commentaire</th>
+                <th>Librairie</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="commentaire : ${commentaire}" th:if="${not #strings.isEmpty(commentaire.commentaire)}">
+                <td th:text="${#dates.format(commentaire.dateAjout, 'dd/MM/yyyy')}"></td>
+                <td th:text="${commentaire.commentaire}"></td>
+                <td th:text="${commentaire.librairie}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

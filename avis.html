@@ -1,0 +1,41 @@
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Liste des avis</title>
+
+    <link th:href="@{/feedback-dev/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/feedback-dev/resources/images/favicon.ico}" rel="icon"/>
+    <link th:href="@{/feedback-dev/resources/css/table.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/feedback-dev/resources/css/general.css}" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div th:replace="~{fragments/header}"></div>
+<main>
+    <div class="export-section mb-4">
+        <div class="row">
+            <div class="col-12">
+                <h5 class="mb-3">Exporter les données</h5>
+                <div class="d-flex gap-3">
+                    <form th:action="@{/feedback-dev/export/csv}" method="get" class="export">
+                        <button type="submit" class="btn btn-outline-primary">
+                            📄 Exporter en CSV
+                        </button>
+                    </form>
+                    <form th:action="@{/feedback-dev/export/json}" method="get" class="export">
+                        <button type="submit" class="btn btn-outline-success">
+                            🔧 Exporter en JSON
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="users-section">
+        <div data-th-replace="~{fragments/commentaire}"></div>
+    </div>
+</main>
+
+<script th:src="@{/feedback-dev/resources/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<included>
+    <include resource="logback-appender-container.xml"/>
+
+    <!-- Appender console simple pour container -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{${LOG_DATEFORMAT_PATTERN:-dd/MM/yyyy HH:mm:ss}} [%thread] %-5level %logger{36} -%kvp- %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Définir les variables nécessaires pour le container -->
+    <property name="logPatternAppli" value="%d{${LOG_DATEFORMAT_PATTERN:-dd/MM/yyyy HH:mm:ss}} [%thread] %-5level %logger{36} -%kvp- %msg%n"/>
+    <property name="applicationName" value="outil-feedback"/>
+    <property name="LOGGING_PATH" value="${LOGGING_PATH:-/tmp/logs}"/>
+
+    <logger name="loggerSecu" level="INFO" additivity="false">
+        <appender-ref ref="SECURITY_APPENDER"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="JSON_APPENDER"/>
+    </root>
+</included>

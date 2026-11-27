@@ -78,10 +78,10 @@ class CustomAuthenticationSuccessHandlerTest {
     private static final String TEST_USERNAME = "testuser";
 
     /** URL de redirection vers le tableau de bord ({@code mustChangeCode=false} ou utilisateur introuvable). */
-    private static final String HOME_URL = "/feedback-dev/dashboard";
+    private static final String HOME_URL = "/feedback/dashboard";
 
     /** URL de redirection vers la page de changement de code ({@code mustChangeCode=true}). */
-    private static final String PASSWORD_CHANGE_URL = "/feedback-dev/change-code-first-login";
+    private static final String PASSWORD_CHANGE_URL = "/feedback/change-code-first-login";
 
     /**
      * Configure le mock {@link Authentication} pour retourner {@link #TEST_USERNAME}

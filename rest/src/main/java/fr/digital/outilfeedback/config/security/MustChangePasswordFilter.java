@@ -103,7 +103,7 @@ public class MustChangePasswordFilter implements Filter {
                 httpResponse.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
                 // Éviter les redirections infinies : ne rediriger que les requêtes GET
                 if ("GET".equals(method)) {
-                    httpResponse.sendRedirect("/feedback-dev/utilisateurs/change-code-first-login");
+                    httpResponse.sendRedirect("/feedback/utilisateurs/change-code-first-login");
                     return;
                 } else {
                     // Pour les autres méthodes (PUT, POST), retourner une erreur 403
@@ -111,7 +111,7 @@ public class MustChangePasswordFilter implements Filter {
                     httpResponse.setContentType("application/json");
                     httpResponse.setCharacterEncoding("UTF-8");
 
-                    String jsonResponse = "{\"error\":\"Vous devez changer votre code\",\"redirectTo\":\"/feedback-dev/utilisateurs/change-code-first-login\"}";
+                    String jsonResponse = "{\"error\":\"Vous devez changer votre code\",\"redirectTo\":\"/feedback/utilisateurs/change-code-first-login\"}";
 
                     httpResponse.getWriter().write(jsonResponse);
                     return;
@@ -157,7 +157,7 @@ public class MustChangePasswordFilter implements Filter {
                path.equals("/error") ||
                path.equals("/favicon.ico") ||
                path.contains("/change-code-first-login") ||
-               path.equals("/feedback-dev/utilisateurs/change-code-first-login") ||
+               path.equals("/feedback/utilisateurs/change-code-first-login") ||
                path.contains("/change-code") ||
                path.contains("/utilisateurs/change-code") ||
                path.contains("/utilisateurs/current/must-change-code") ||

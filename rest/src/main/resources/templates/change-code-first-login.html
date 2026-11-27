@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-    <link th:href="@{/feedback-dev/resources/images/favicon.ico}" rel="icon" />
+    <link th:href="@{/feedback/resources/images/favicon.ico}" rel="icon" />
     <title>Changement de mot de passe</title>
-    <link th:href="@{/feedback-dev/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
-    <link th:href="@{/feedback-dev/resources/css/change-code-first-login.css}" rel="stylesheet" type="text/css" />
+    <link th:href="@{/feedback/resources/css/bootstrap.min.css}" rel="stylesheet" type="text/css" />
+    <link th:href="@{/feedback/resources/css/change-code-first-login.css}" rel="stylesheet" type="text/css" />
 </head>
 <body>
 <div class="container">
-    <form th:action="@{/feedback-dev/utilisateurs/change-code-first-login}" method="post" class="login">
+    <form th:action="@{/feedback/utilisateurs/change-code-first-login}" method="post" class="login">
         <h2>Changement de mot de passe requis</h2>
         <div class="alert alert-info">
             Pour des raisons de sécurité, vous devez définir un nouveau mot de passe pour votre première connexion.

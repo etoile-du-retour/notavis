@@ -63,8 +63,8 @@ public final class CsrfSecurityConfig {
      * Chemins exemptés de la protection CSRF car consommés par des clients non-navigateur
      * ou sans session utilisateur.
      */
-    private static final String ADD_FEEDBACK_PATH = "/feedback-dev/addFeedback";
-    private static final String STEPUP_PATH        = "/feedback-dev/stepup/**";
+    private static final String ADD_FEEDBACK_PATH = "/feedback/addFeedback";
+    private static final String STEPUP_PATH        = "/feedback/stepup/**";
 
     private CsrfSecurityConfig() {
         // Classe utilitaire — pas d'instanciation

@@ -206,7 +206,7 @@ class AppConfigTest {
         @BeforeEach
         void setUp() {
             MockHttpServletRequest request = new MockHttpServletRequest();
-            request.setRequestURI("/feedback-dev/all");
+            request.setRequestURI("/feedback/all");
             corsConfig = corsConfigurationSource.getCorsConfiguration(request);
         }
 
@@ -217,7 +217,7 @@ class AppConfigTest {
         }
 
         @Test
-        @DisplayName("La configuration CORS doit être non nulle pour /feedback-dev/**")
+        @DisplayName("La configuration CORS doit être non nulle pour /feedback/**")
         void configShouldNotBeNull() {
             assertThat(corsConfig).isNotNull();
         }
@@ -410,14 +410,14 @@ class AppConfigTest {
         @Test
         @DisplayName("getLoginUrl() doit retourner l'URL de login")
         void shouldReturnLoginUrl() {
-            assertThat(appConfig.getLoginUrl()).isEqualTo("/feedback-dev/login");
+            assertThat(appConfig.getLoginUrl()).isEqualTo("/feedback/login");
         }
 
         @Test
         @DisplayName("getChangeCodeFirstLoginUrl() doit retourner l'URL de changement de code")
         void shouldReturnChangeCodeFirstLoginUrl() {
             assertThat(appConfig.getChangeCodeFirstLoginUrl())
-                    .isEqualTo("/feedback-dev/change-code-first-login");
+                    .isEqualTo("/feedback/change-code-first-login");
         }
     }
 

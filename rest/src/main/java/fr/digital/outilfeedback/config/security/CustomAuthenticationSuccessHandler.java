@@ -37,13 +37,13 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
      * URL de redirection par défaut après une connexion réussie.
      * Pointe vers le tableau de bord principal de l'application.
      */
-    private static final String DEFAULT_SUCCESS_URL = "/feedback-dev/dashboard";
+    private static final String DEFAULT_SUCCESS_URL = "/feedback/dashboard";
 
     /**
      * URL de redirection vers la page de changement de code obligatoire.
      * Utilisée lorsque le flag {@code mustChangeCode} de l'utilisateur est à {@code true}.
      */
-    private static final String CHANGE_PASSWORD_URL = "/feedback-dev/change-code-first-login";
+    private static final String CHANGE_PASSWORD_URL = "/feedback/change-code-first-login";
 
     /**
      * Service de gestion des utilisateurs.

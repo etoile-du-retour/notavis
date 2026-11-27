@@ -169,7 +169,7 @@ L'application étend `SpringBootServletInitializer` et peut aussi être déploy�
 
 Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `dev`) :
 
-- Connexion : `http://localhost:8081/feedback-dev/login`
+- Connexion : `http://localhost:8081/feedback/login`
 - Swagger UI : `http://localhost:8081/swagger-ui.html` (authentification requise)
 - Console H2 (profil `test`) : `http://localhost:8080/h2-console`
 
@@ -186,19 +186,19 @@ Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `d
 
 ## Endpoints
 
-Les endpoints applicatifs sont préfixés par `/feedback-dev`.
+Les endpoints applicatifs sont préfixés par `/feedback`.
 
 ### Feedbacks
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
-| `POST` | `/feedback-dev/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
-| `GET` | `/feedback-dev/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
+| `POST` | `/feedback/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
+| `GET` | `/feedback/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
 
 Exemple de dépôt d'un avis :
 
 ```bash
-curl -X POST http://localhost:8081/feedback-dev/addFeedback \
+curl -X POST http://localhost:8081/feedback/addFeedback \
   -H "Content-Type: application/json" \
   -d '{
         "librairie": "ma-librairie",
@@ -212,7 +212,7 @@ curl -X POST http://localhost:8081/feedback-dev/addFeedback \
 
 Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire` ≤ 1000 caractères, notes entre 0 et 5, `applicationUtilisatrice` optionnelle mais non composée uniquement d'espaces. Une violation renvoie `400 Bad Request`.
 
-### Utilisateurs (`/feedback-dev/utilisateurs`)
+### Utilisateurs (`/feedback/utilisateurs`)
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
@@ -239,21 +239,21 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 
 | Chemin | Page |
 |---|---|
-| `/feedback-dev/login` | Connexion |
-| `/feedback-dev/dashboard` | Tableau de bord (page d'accueil après connexion) |
-| `/feedback-dev/feedback/all` | Liste des avis et exports |
-| `/feedback-dev/utilisateurs/all` | Gestion des utilisateurs (un `ADMIN` voit tous les comptes, un `USER` uniquement le sien) |
-| `/feedback-dev/utilisateurs/change-code?id=…` | Changement de mot de passe |
-| `/feedback-dev/logout` | Déconnexion |
+| `/feedback/login` | Connexion |
+| `/feedback/dashboard` | Tableau de bord (page d'accueil après connexion) |
+| `/feedback/feedback/all` | Liste des avis et exports |
+| `/feedback/utilisateurs/all` | Gestion des utilisateurs (un `ADMIN` voit tous les comptes, un `USER` uniquement le sien) |
+| `/feedback/utilisateurs/change-code?id=…` | Changement de mot de passe |
+| `/feedback/logout` | Déconnexion |
 
 ## Sécurité
 
 - **Authentification** par formulaire (Spring Security), mots de passe hachés en **BCrypt**. Dans `UtilisateurService`, les mots de passe sont manipulés en `char[]` et effacés de la mémoire après usage.
-- **Rôles** `ADMIN` / `USER` (`ROLE_ADMIN`, `ROLE_USER`) ; les routes `/feedback-dev/admin/**` et le changement forcé de mot de passe sont réservés à `ADMIN`.
+- **Rôles** `ADMIN` / `USER` (`ROLE_ADMIN`, `ROLE_USER`) ; les routes `/feedback/admin/**` et le changement forcé de mot de passe sont réservés à `ADMIN`.
 - **Mot de passe obligatoire** : `CustomAuthenticationSuccessHandler` redirige vers la page de changement si `must_change_password` est vrai, et `MustChangePasswordFilter` bloque toute autre navigation (redirection pour les `GET`, `403` JSON pour les autres méthodes).
-- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/feedback-dev/addFeedback` et `/feedback-dev/stepup/**`. Désactivé en profil `test`.
+- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/feedback/addFeedback` et `/feedback/stepup/**`. Désactivé en profil `test`.
 - **En-têtes** : HSTS (1 an, sous-domaines inclus), `X-Frame-Options: DENY` ; `SecurityPolicyFilter` ajoute une Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, etc.
-- **CORS** restreint à `/feedback-dev/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`). La liste des origines autorisées est vide par défaut dans `AppConfig`.
+- **CORS** restreint à `/feedback/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`). La liste des origines autorisées est vide par défaut dans `AppConfig`.
 - **Prévention** du mass assignment (copie des champs sur liste blanche dans `FeedbackService`) et du log forging (nettoyage des données avant journalisation).
 - **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2 ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
 

@@ -3,7 +3,7 @@ Feature: Tests d'intégration de l'API de gestion des feedbacks
   Background:
     # On initialise l'URL de base définie dans karate-config.js
     # et on y accole le path racine du contrôleur
-    * url baseUrl + '/feedback-dev'
+    * url baseUrl + '/feedback'
     # Désactiver le suivi des redirections pour obtenir les vrais codes de statut
     * configure followRedirects = false
     # Authentification HTTP Basic en tant qu'admin (HTTP Basic activé en profil test)

@@ -47,7 +47,7 @@ class DevSecurityFilterTest {
         filter = new DevSecurityFilter();
         request = new MockHttpServletRequest();
         response = new MockHttpServletResponse();
-        request.setServletPath("/feedback-dev/feedback/all");
+        request.setServletPath("/feedback/feedback/all");
     }
 
     // -------------------------------------------------------------------------
@@ -296,7 +296,7 @@ class DevSecurityFilterTest {
         @DisplayName("doit traiter les chemins stepup comme les autres chemins")
         void doitTraiterCheminStepup() throws IOException, ServletException {
             request.addHeader("X-Downstream-JWT-Token", "some-token");
-            request.setServletPath("/feedback-dev/stepup/validate");
+            request.setServletPath("/feedback/stepup/validate");
 
             filter.doFilter(request, response, filterChain);
 

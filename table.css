@@ -1,0 +1,21 @@
+table{
+    margin: auto;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table td, table th{
+    border: 0.063rem solid black;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    text-align: center;
+    font-size: 1rem;
+}
+
+table th{
+    font-weight: normal;
+}
+
+main{
+    padding: 5rem;
+}

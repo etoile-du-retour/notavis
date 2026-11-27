@@ -1,0 +1,19 @@
+<div>
+    <h5 class="mb-3">Nombre d'avis laissés</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>Mois/Année</th>
+                <th>Nombre d'avis</th>
+                <th>Librairie</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="nbAvis : ${nbAvis}">
+                <td th:text="${nbAvis.mois < 10 ? '0' + nbAvis.mois : nbAvis.mois} + '/' + ${nbAvis.annee}"></td>
+                <td th:text="${nbAvis.countFeedback}"></td>
+                <td th:text="${nbAvis.librairie}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

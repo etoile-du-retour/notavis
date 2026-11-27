@@ -77,10 +77,10 @@ class CsrfSecurityConfigTest {
         }
 
         @Test
-        @DisplayName("POST sur /notavis/addFeedback ne doit pas correspondre (endpoint exclu)")
+        @DisplayName("POST sur /feedback/addFeedback ne doit pas correspondre (endpoint exclu)")
         void shouldNotMatchAddFeedbackEndpoint() {
             RequestMatcher matcher = CsrfSecurityConfig.buildCsrfProtectionMatcher();
-            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/notavis/addFeedback");
+            MockHttpServletRequest request = new MockHttpServletRequest(HttpMethod.POST.name(), "/feedback/addFeedback");
             assertThat(matcher.matches(request)).isFalse();
         }
 

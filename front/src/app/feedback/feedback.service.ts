@@ -20,6 +20,6 @@ export class FeedbackService {
 
   /** Envoie un avis. L'API répond `201 Created` sans corps. */
   envoyer(feedback: FeedbackCreation): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/notavis/addFeedback`, feedback);
+    return this.http.post<void>(`${this.baseUrl}/feedback/addFeedback`, feedback);
   }
 }

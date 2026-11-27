@@ -25,7 +25,7 @@ Scenario: Vérifier que l'utilisateur admin peut accéder aux endpoints protég�
     * configure headers = adminHeadersConfig
 
     # L'admin doit pouvoir acceder à la liste des feedbacks
-    Given url baseUrl + '/notavis/all'
+    Given url baseUrl + '/feedback/all'
     When method GET
     Then status 200
     And match response == '#array'

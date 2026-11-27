@@ -22,7 +22,7 @@ type Statut = 'saisie' | 'envoi' | 'envoye' | 'erreur';
 
 /**
  * Fenêtre modale « Laissez votre avis » : note des composants, note du site
- * et commentaire libre, envoyés à `POST /notavis/addFeedback`.
+ * et commentaire libre, envoyés à `POST /feedback/addFeedback`.
  *
  * Usage :
  * ```html

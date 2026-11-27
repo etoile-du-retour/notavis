@@ -43,7 +43,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
  *   <li>Gestion standardisée des réponses HTTP</li>
  * </ul>
  * <p>
- * <strong>Base path :</strong> Tous les endpoints sont préfixés par "/notavis"
+ * <strong>Base path :</strong> Tous les endpoints sont préfixés par "/feedback"
  * pour une organisation claire de l'API.
  * </p>
  * <p>
@@ -58,7 +58,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
  *
  * @since 1.0
  */
-@RequestMapping(path = {"/notavis"})
+@RequestMapping(path = {"/feedback"})
 // Vous pouvez également ajouter un @Tag ici pour regrouper cette API sous un nom
 // @Tag(name = "Feedback API", description = "Opérations liées à la gestion des feedbacks")
 public interface FeedbackApi {
@@ -71,7 +71,7 @@ public interface FeedbackApi {
      * pour l'affichage et l'analyse des données de feedback.
      * </p>
      * <p>
-     * <strong>Endpoint :</strong> GET /notavis/all
+     * <strong>Endpoint :</strong> GET /feedback/all
      * </p>
      * <p>
      * <strong>Format de réponse :</strong> JSON array contenant des objets FeedbackDTO.
@@ -124,7 +124,7 @@ public interface FeedbackApi {
      * validation stricte des données d'entrée et une gestion d'erreurs complète.
      * </p>
      * <p>
-     * <strong>Endpoint :</strong> POST /notavis/save
+     * <strong>Endpoint :</strong> POST /feedback/addFeedback
      * </p>
      * <p>
      * <strong>Processus de traitement :</strong>

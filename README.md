@@ -4,7 +4,7 @@ Application Spring Boot de **collecte et de suivi des retours utilisateurs** (fe
 
 Les applications consommatrices envoient un avis via une API REST publique (note de la librairie, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
 
-> Anciennement **Outil Feedback**. Le préfixe d'URL `/feedback` est devenu `/notavis` : les applications consommatrices doivent appeler `POST /notavis/addFeedback` au lieu de `POST /feedback/addFeedback`.
+> Anciennement **Outil Feedback**. Le préfixe d'URL `/feedback` est devenu `/notavis`, sauf pour les deux endpoints REST des feedbacks, `POST /feedback/addFeedback` et `GET /feedback/all`, qui ne changent pas : les applications consommatrices n'ont rien à modifier.
 
 ---
 
@@ -180,7 +180,7 @@ Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `d
 
 ## Formulaire d'avis (front Angular)
 
-Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /notavis/addFeedback`. Il ne fait pas partie du build Maven.
+Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /feedback/addFeedback`. Il ne fait pas partie du build Maven.
 
 ```bash
 # API en profil test (port 8080), depuis rest/
@@ -192,7 +192,7 @@ npm start      # http://localhost:4200
 npm test       # tests unitaires (Vitest)
 ```
 
-En développement, le serveur Angular relaie les appels `/notavis/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
+En développement, le serveur Angular relaie les appels `/feedback/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
 
 Intégration du composant, entrées et sorties, comportement : voir [`front/README.md`](front/README.md).
 
@@ -209,19 +209,19 @@ Intégration du composant, entrées et sorties, comportement : voir [`front/READ
 
 ## Endpoints
 
-Les endpoints applicatifs sont préfixés par `/notavis`.
+Les endpoints applicatifs sont préfixés par `/notavis`, sauf les deux endpoints REST des feedbacks, conservés sous `/feedback` : `POST /feedback/addFeedback` et `GET /feedback/all`.
 
 ### Feedbacks
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
-| `POST` | `/notavis/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
-| `GET` | `/notavis/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
+| `POST` | `/feedback/addFeedback` | **Public** (sans session ni CSRF) | Enregistre un feedback → `201 Created` |
+| `GET` | `/feedback/all` | `ADMIN`, `USER` | Liste de tous les feedbacks (JSON) |
 
 Exemple de dépôt d'un avis :
 
 ```bash
-curl -X POST http://localhost:8081/notavis/addFeedback \
+curl -X POST http://localhost:8081/feedback/addFeedback \
   -H "Content-Type: application/json" \
   -d '{
         "librairie": "ma-librairie",
@@ -274,9 +274,9 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 - **Authentification** par formulaire (Spring Security), mots de passe hachés en **BCrypt**. Dans `UtilisateurService`, les mots de passe sont manipulés en `char[]` et effacés de la mémoire après usage.
 - **Rôles** `ADMIN` / `USER` (`ROLE_ADMIN`, `ROLE_USER`) ; les routes `/notavis/admin/**` et le changement forcé de mot de passe sont réservés à `ADMIN`.
 - **Mot de passe obligatoire** : `CustomAuthenticationSuccessHandler` redirige vers la page de changement si `must_change_password` est vrai, et `MustChangePasswordFilter` bloque toute autre navigation (redirection pour les `GET`, `403` JSON pour les autres méthodes).
-- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/notavis/addFeedback` et `/notavis/stepup/**`. Désactivé en profil `test`.
+- **CSRF** (`CsrfSecurityConfig`) : jeton dans le cookie `XSRF-TOKEN` (lisible en JavaScript, à renvoyer dans l'en-tête `X-XSRF-TOKEN`), exigé sur les `POST`/`PUT`/`DELETE`/`PATCH`, sauf `/feedback/addFeedback` et `/notavis/stepup/**`. Désactivé en profil `test`.
 - **En-têtes** : HSTS (1 an, sous-domaines inclus), `X-Frame-Options: DENY` ; `SecurityPolicyFilter` ajoute une Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, etc.
-- **CORS** restreint à `/notavis/**` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`), appliqué dans tous les profils. Seule l'origine `http://localhost:4200` (serveur de développement du front Angular) est autorisée, via `ALLOWED_ORIGINS` dans `AppConfig`. Une autre origine reçoit `403` au pré-vol. Pour déployer le front ailleurs, ajoutez son origine exacte à cette liste.
+- **CORS** restreint à `/notavis/**`, `/feedback/addFeedback` et `/feedback/all` (méthodes `GET`, `POST`, `PUT`, `OPTIONS`), appliqué dans tous les profils. Seule l'origine `http://localhost:4200` (serveur de développement du front Angular) est autorisée, via `ALLOWED_ORIGINS` dans `AppConfig`. Une autre origine reçoit `403` au pré-vol. Pour déployer le front ailleurs, ajoutez son origine exacte à cette liste.
 - **Prévention** du mass assignment (copie des champs sur liste blanche dans `FeedbackService`) et du log forging (nettoyage des données avant journalisation).
 - **Profil `test`** : `TestSecurityConfig` active HTTP Basic (utilisé par Karate) et la console H2, et applique la même politique CORS que les autres profils ; `DevSecurityFilter` (un `OncePerRequestFilter` Spring) construit un contexte utilisateur simulé (`UserEnvironment`) à partir de l'en-tête `User-Context` (`<userId>;<codeEtablissement>`), à défaut de `ProspectUserId`, puis de valeurs par défaut. Il le stocke comme attribut de la requête. Aucun JWT n'est vérifié.
 

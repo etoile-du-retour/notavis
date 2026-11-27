@@ -186,7 +186,9 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     /**
-     * Crée la source de configuration CORS appliquée au pattern {@code /notavis/**}.
+     * Crée la source de configuration CORS appliquée au pattern {@code /notavis/**}
+     * et aux deux endpoints conservés sous {@code /feedback} : {@code /feedback/addFeedback}
+     * (appelé par le formulaire d'avis Angular) et {@code /feedback/all}.
      *
      * <p>Politique appliquée :</p>
      * <ul>
@@ -210,6 +212,8 @@ public class AppConfig implements WebMvcConfigurer {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/notavis/**", configuration);
+        source.registerCorsConfiguration("/feedback/addFeedback", configuration);
+        source.registerCorsConfiguration("/feedback/all", configuration);
         return source;
     }
 
@@ -226,7 +230,7 @@ public class AppConfig implements WebMvcConfigurer {
      *       {@code X-Frame-Options: DENY}</li>
      *   <li><strong>Contrôles d'accès</strong> :
      *     <ul>
-     *       <li>Public : ressources statiques, {@code POST /notavis/addFeedback},
+     *       <li>Public : ressources statiques, {@code POST /feedback/addFeedback},
      *           page de login, endpoints stepup</li>
      *       <li>Authentifié : dashboard, endpoints de changement de code,
      *           {@code PUT /notavis/utilisateurs/{id}/code}</li>
@@ -277,7 +281,7 @@ public class AppConfig implements WebMvcConfigurer {
                     )
                     .authorizeHttpRequests(requests -> requests
                             // Ressources publiques
-                            .requestMatchers("/notavis/resources/**", LOGIN_URL, "/notavis/addFeedback")
+                            .requestMatchers("/notavis/resources/**", LOGIN_URL, "/feedback/addFeedback")
                             .permitAll()
 
                             // Endpoints stepup - publics pour les tests/mocks
@@ -302,7 +306,7 @@ public class AppConfig implements WebMvcConfigurer {
                             .hasRole(ADMIN_ROLE)
 
                             // Accès à la liste des utilisateurs - ADMIN voient tout, USER voient seulement leur compte
-                            .requestMatchers(HttpMethod.GET, "/notavis/all",
+                            .requestMatchers(HttpMethod.GET, "/feedback/all",
                                              "/notavis/utilisateurs/all").hasAnyRole(ADMIN_ROLE, "USER")
 
                             // Endpoints admin

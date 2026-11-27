@@ -83,7 +83,7 @@ public class TestSecurityConfig {
 
                             // Ressources publiques
                             .requestMatchers("/notavis/resources/**",
-                                    AppConfig.LOGIN_URL, "/notavis/addFeedback").permitAll()
+                                    AppConfig.LOGIN_URL, "/feedback/addFeedback").permitAll()
 
                             // Endpoints stepup - publics pour les tests/mocks
                             .requestMatchers(HttpMethod.POST, "/notavis/stepup/**",
@@ -108,7 +108,7 @@ public class TestSecurityConfig {
                                     "/notavis/utilisateurs/*/force-code-change").hasRole(AppConfig.ADMIN_ROLE)
 
                             // Listes feedbacks et utilisateurs
-                            .requestMatchers(HttpMethod.GET, "/notavis/all",
+                            .requestMatchers(HttpMethod.GET, "/feedback/all",
                                     "/notavis/utilisateurs/all").hasAnyRole(AppConfig.ADMIN_ROLE, "USER")
 
                             // Endpoints admin

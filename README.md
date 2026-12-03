@@ -1,8 +1,8 @@
 # Notavis
 
-Application Spring Boot de **collecte et de suivi des retours utilisateurs** (feedbacks) sur des librairies et leur documentation.
+Application Spring Boot de **collecte et de suivi des retours utilisateurs** (feedbacks) sur des bibliothèques et leur documentation.
 
-Les applications consommatrices envoient un avis via une API REST publique (note de la librairie, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
+Les applications consommatrices envoient un avis via une API REST publique (note de la bibliothèque, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
 
 > Anciennement **Outil Feedback**. Le préfixe d'URL `/feedback` est devenu `/notavis`, sauf pour les deux endpoints REST des feedbacks, `POST /feedback/addFeedback` et `GET /feedback/all`, qui ne changent pas : les applications consommatrices n'ont rien à modifier.
 
@@ -27,8 +27,8 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 
 ## Fonctionnalités
 
-- **Dépôt d'un feedback** (endpoint public, sans session) : librairie, note librairie (0–5), note documentation (0–5), commentaire (1000 caractères max), application utilisatrice (optionnelle), identifiant de ticket Jira.
-- **Tableau de bord** : moyennes mensuelles des notes librairie et documentation, nombre d'avis par mois et par librairie, derniers commentaires.
+- **Dépôt d'un feedback** (endpoint public, sans session) : bibliothèque, note bibliothèque (0–5), note documentation (0–5), commentaire (1000 caractères max), application utilisatrice (optionnelle), identifiant de ticket Jira.
+- **Tableau de bord** : moyennes mensuelles des notes bibliothèque et documentation, nombre d'avis par mois et par bibliothèque, derniers commentaires.
 - **Liste des avis** avec **export** CSV ou JSON, et export complet du tableau de bord (CSV / JSON).
 - **Gestion des utilisateurs** : création de comptes, rôles `ADMIN` / `USER`, changement de mot de passe, changement forcé par un administrateur.
 - **Changement de mot de passe obligatoire à la première connexion** (et après un changement forcé).

@@ -26,7 +26,7 @@ import org.hibernate.annotations.CreationTimestamp;
  * <p>Encapsule le retour d'expérience d'un utilisateur sur une librairie et sa documentation.
  * Contraintes métier appliquées :</p>
  * <ul>
- *   <li>{@code noteDocumentation} et {@code noteComposants} — {@link Min}{@code (0)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteDocumentation} et {@code noteComposants} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
  *   <li>{@code dateAjout} — définie automatiquement à la persistance via {@link CreationTimestamp},
  *       sérialisée au format {@code dd/MM/yyyy HH:mm} (locale {@code fr_FR})</li>
  *   <li>{@code idFeedback} — clé primaire auto-générée ({@link GenerationType#IDENTITY})</li>
@@ -70,17 +70,17 @@ public class Feedback {
     @Setter
     private String librairie;
 
-    /** Note de la documentation (clarté, complétude, exemples). Valeur entre {@code 0} et {@code 5} inclus. */
+    /** Note de la documentation (clarté, complétude, exemples). Valeur entre {@code 1} et {@code 5} inclus. */
     @Getter
     @Setter
-    @Min(0)
+    @Min(1)
     @Max(5)
     private int noteDocumentation;
 
-    /** Note du composant (utilisabilité, performance, fonctionnalités). Valeur entre {@code 0} et {@code 5} inclus. */
+    /** Note du composant (utilisabilité, performance, fonctionnalités). Valeur entre {@code 1} et {@code 5} inclus. */
     @Getter
     @Setter
-    @Min(0)
+    @Min(1)
     @Max(5)
     private int noteComposants;
 
@@ -111,8 +111,8 @@ public class Feedback {
      * @param commentaire             le texte du commentaire utilisateur
      * @param idTicketJira            l'identifiant Jira associé ; optionnel
      * @param librairie               la librairie évaluée
-     * @param noteDocumentation                 la note de la documentation (0–5)
-     * @param noteComposants                 la note du composant (0–5)
+     * @param noteDocumentation                 la note de la documentation (1–5)
+     * @param noteComposants                 la note du composant (1–5)
      * @param dateAjout               la date d'ajout ; écrasée par {@link CreationTimestamp} à la persistance
      */
     @JsonCreator

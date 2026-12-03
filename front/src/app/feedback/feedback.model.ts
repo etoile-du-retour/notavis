@@ -5,9 +5,9 @@
 export interface FeedbackCreation {
   /** Librairie ou composant évalué. Obligatoire. */
   librairie: string;
-  /** Note des composants, de 0 à 5. */
+  /** Note des composants, de 1 à 5. */
   noteComposants: number;
-  /** Note du site de documentation, de 0 à 5. */
+  /** Note du site de documentation, de 1 à 5. */
   noteDocumentation: number;
   /** Commentaire libre, 1000 caractères maximum (chaîne vide acceptée). */
   commentaire: string;

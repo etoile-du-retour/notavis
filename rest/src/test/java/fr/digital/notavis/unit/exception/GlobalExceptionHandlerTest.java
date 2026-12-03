@@ -72,7 +72,7 @@ class GlobalExceptionHandlerTest {
         @DisplayName("doit concaténer plusieurs erreurs de validation avec '; '")
         void doitConcatenerPlusieursErreurs() throws Exception {
             FieldError fieldError1 = new FieldError("target", "librairie", "ne doit pas être nulle ou vide");
-            FieldError fieldError2 = new FieldError("target", "noteComposants", "doit être compris entre 0 et 5");
+            FieldError fieldError2 = new FieldError("target", "noteComposants", "doit être compris entre 1 et 5");
             MethodArgumentNotValidException ex = buildException(fieldError1, fieldError2);
 
             ResponseEntity<Map<String, String>> response = handler.handleValidationErrors(ex);
@@ -81,7 +81,7 @@ class GlobalExceptionHandlerTest {
             assertThat(response.getBody()).isNotNull();
             String message = response.getBody().get("message");
             assertThat(message).contains("ne doit pas être nulle ou vide");
-            assertThat(message).contains("doit être compris entre 0 et 5");
+            assertThat(message).contains("doit être compris entre 1 et 5");
             assertThat(message).contains("; ");
         }
 
@@ -167,7 +167,7 @@ class GlobalExceptionHandlerTest {
         @Test
         @DisplayName("doit préserver le message exact de l'exception")
         void doitPreserverMessageExact() {
-            String messageSpecifique = "Valeur 'xyz' invalide pour le champ noteComposants : doit être entre 0 et 5";
+            String messageSpecifique = "Valeur 'xyz' invalide pour le champ noteComposants : doit être entre 1 et 5";
             IllegalArgumentException ex = new IllegalArgumentException(messageSpecifique);
 
             ResponseEntity<Map<String, String>> response = handler.handleIllegalArgument(ex);

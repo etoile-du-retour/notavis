@@ -142,7 +142,7 @@ public interface FeedbackApi {
      * <ul>
      *   <li>Commentaire obligatoire (max 1000 caractères)</li>
      *   <li>Librairie obligatoire</li>
-     *   <li>Notes comprises entre 0 et 5</li>
+     *   <li>Notes comprises entre 1 et 5</li>
      *   <li>Format des données respecté</li>
      * </ul>
      * <p>

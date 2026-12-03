@@ -138,6 +138,8 @@ class FeedbackDaoTest {
         Feedback feedback1 = new Feedback();
         feedback1.setApplicationUtilisatrice("App1");
         feedback1.setCommentaire("Comment1");
+        feedback1.setNoteComposants(3);
+        feedback1.setNoteDocumentation(4);
         feedback1.setDateAjout(new Date());
 
         entityManager.persist(feedback1);

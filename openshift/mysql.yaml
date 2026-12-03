@@ -67,15 +67,23 @@ spec:
                 secretKeyRef:
                   name: notavis-db
                   key: MYSQL_ROOT_PASSWORD
+          # Système de fichiers en lecture seule : seuls ces dossiers sont inscriptibles (testé en local)
           volumeMounts:
+            # Sockets mysql.sock et mysqlx.sock (le dossier ne contient que data/ dans l'image)
+            - name: home
+              mountPath: /var/lib/mysql
+            # Données, sur le volume persistant
             - name: data
               mountPath: /var/lib/mysql/data
-            # Dossiers écrits par l'image en plus des données (système de fichiers en lecture seule) :
-            # configuration générée au démarrage (vide dans l'image) et socket local /tmp/mysql.sock
+            # Configuration générée au démarrage (vide dans l'image)
             - name: config
               mountPath: /etc/my.cnf.d
+            # Socket local /tmp/mysql.sock utilisé pendant l'initialisation
             - name: tmp
               mountPath: /tmp
+            # Fichiers temporaires d'InnoDB
+            - name: var-tmp
+              mountPath: /var/tmp
           resources:
             requests:
               cpu: 100m
@@ -96,9 +104,13 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: notavis-mysql
+        - name: home
+          emptyDir: {}
         - name: config
           emptyDir: {}
         - name: tmp
+          emptyDir: {}
+        - name: var-tmp
           emptyDir: {}
 ---
 apiVersion: v1

@@ -123,41 +123,41 @@ class FeedbackDTOTest {
     }
 
     /**
-     * Teste le getter et le setter du champ {@code noteLib}.
+     * Teste le getter et le setter du champ {@code noteComposants}.
      * <p>
      * Vérifie que la valeur entière assignée via le setter est correctement
      * restituée par le getter.
      * </p>
      */
     @Test
-    void testNoteLib() {
-        // Arrange : On définit une valeur pour l'attribut noteLib.
-        int noteLib = 5;
+    void testNoteComposants() {
+        // Arrange : On définit une valeur pour l'attribut noteComposants.
+        int noteComposants = 5;
 
-        // Act : On utilise le setter pour attribuer la valeur définie à l'attribut noteLib de l'objet feedbackDTO.
-        feedbackDTO.setNoteLib(noteLib);
+        // Act : On utilise le setter pour attribuer la valeur définie à l'attribut noteComposants de l'objet feedbackDTO.
+        feedbackDTO.setNoteComposants(noteComposants);
 
-        // Assert : On vérifie que la valeur de l'attribut noteLib, récupérée grâce au getter, est bien égale à la valeur attribuée précédemment.
-        assertEquals(noteLib, feedbackDTO.getNoteLib());
+        // Assert : On vérifie que la valeur de l'attribut noteComposants, récupérée grâce au getter, est bien égale à la valeur attribuée précédemment.
+        assertEquals(noteComposants, feedbackDTO.getNoteComposants());
     }
 
     /**
-     * Teste le getter et le setter du champ {@code noteDoc}.
+     * Teste le getter et le setter du champ {@code noteDocumentation}.
      * <p>
      * Vérifie que la valeur entière assignée via le setter est correctement
      * restituée par le getter.
      * </p>
      */
     @Test
-    void testNoteDoc() {
-        // Arrange : On définit une valeur pour la note du document (noteDoc) que l'on va utiliser pour tester le getter et le setter.
-        int noteDoc = 4;
+    void testNoteDocumentation() {
+        // Arrange : On définit une valeur pour la note du document (noteDocumentation) que l'on va utiliser pour tester le getter et le setter.
+        int noteDocumentation = 4;
 
-        // Act : On utilise le setter pour définir la valeur de l'attribut noteDoc de l'objet feedbackDTO.
-        feedbackDTO.setNoteDoc(noteDoc);
+        // Act : On utilise le setter pour définir la valeur de l'attribut noteDocumentation de l'objet feedbackDTO.
+        feedbackDTO.setNoteDocumentation(noteDocumentation);
 
-        // Assert : On vérifie que la valeur de l'attribut noteDoc récupérée avec le getter est bien égale à la valeur que l'on a définie avec le setter.
-        assertEquals(noteDoc, feedbackDTO.getNoteDoc());
+        // Assert : On vérifie que la valeur de l'attribut noteDocumentation récupérée avec le getter est bien égale à la valeur que l'on a définie avec le setter.
+        assertEquals(noteDocumentation, feedbackDTO.getNoteDocumentation());
     }
 
     /**
@@ -191,7 +191,7 @@ class FeedbackDTOTest {
      * Vérifie que chaque attribut de l'objet {@link FeedbackDTO} est correctement
      * initialisé avec la valeur correspondante passée au constructeur :
      * {@code applicationUtilisatrice}, {@code commentaire}, {@code idTicketJira},
-     * {@code librairie}, {@code noteLib}, {@code noteDoc} et {@code dateAjout}.
+     * {@code librairie}, {@code noteComposants}, {@code noteDocumentation} et {@code dateAjout}.
      * </p>
      */
     @Test
@@ -207,8 +207,8 @@ class FeedbackDTOTest {
         assertEquals("This is a test comment.", feedbackDTO2.getCommentaire());
         assertEquals("JIRA-1234", feedbackDTO2.getIdTicketJira());
         assertEquals("TestLib", feedbackDTO2.getLibrairie());
-        assertEquals(5, feedbackDTO2.getNoteLib());
-        assertEquals(4, feedbackDTO2.getNoteDoc());
+        assertEquals(5, feedbackDTO2.getNoteComposants());
+        assertEquals(4, feedbackDTO2.getNoteDocumentation());
         assertEquals(dateAjout, feedbackDTO2.getDateAjout());
     }
 

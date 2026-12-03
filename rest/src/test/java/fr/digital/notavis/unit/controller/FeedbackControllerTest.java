@@ -39,9 +39,9 @@ import static org.mockito.Mockito.doThrow;
  *   <li>{@code findAll()} — délégation au service et retour de la liste</li>
  *   <li>{@code saveFeedback()} — statut {@code 200 OK} et propagation
  *       d'une {@link ValidationException}</li>
- *   <li>{@code getNoteLibAverage()} — statut {@code 200 OK} et corps
+ *   <li>{@code getNoteMoyenneComposants()} — statut {@code 200 OK} et corps
  *       égal aux {@link AverageDTO} du service</li>
- *   <li>{@code getNoteDocAverage()} — même logique pour les notes documentation</li>
+ *   <li>{@code getNoteMoyenneDocumentation()} — même logique pour les notes documentation</li>
  *   <li>{@code getNbFeedback()} — statut {@code 200 OK} et corps
  *       égal aux {@link NbFeedbackDTO} du service</li>
  * </ul>
@@ -99,8 +99,8 @@ class FeedbackControllerTest {
         createDTO.setCommentaire("Excellent");
         createDTO.setIdTicketJira("JIRA-123");
         createDTO.setLibrairie("lib-test");
-        createDTO.setNoteLib(5);
-        createDTO.setNoteDoc(4);
+        createDTO.setNoteComposants(5);
+        createDTO.setNoteDocumentation(4);
 
         // Act : Appeler la méthode saveFeedback du contrôleur.
         ResponseEntity<Void> response = controller.saveFeedback(createDTO);
@@ -122,8 +122,8 @@ class FeedbackControllerTest {
         createDTO.setCommentaire("Invalid comment");
         createDTO.setIdTicketJira("INVALID-ID");
         createDTO.setLibrairie("lib-test");
-        createDTO.setNoteLib(-1); // Note invalide pour déclencher l'exception
-        createDTO.setNoteDoc(10); // Note invalide pour déclencher l'exception
+        createDTO.setNoteComposants(-1); // Note invalide pour déclencher l'exception
+        createDTO.setNoteDocumentation(10); // Note invalide pour déclencher l'exception
 
         // Configurer le mock pour lever une ValidationException
         doThrow(new ValidationException("Données invalides"))
@@ -139,47 +139,47 @@ class FeedbackControllerTest {
     }
 
     /**
-     * Vérifie que {@link FeedbackController#getNoteLibAverage()} retourne
+     * Vérifie que {@link FeedbackController#getNoteMoyenneComposants()} retourne
      * {@code 200 OK} avec les {@link AverageDTO} fournis par le service.
      */
     @Test
-    void testGetNoteLibAverage() {
+    void testGetNoteMoyenneComposants() {
         // Arrange : Préparer des données d'attente pour le test.
         AverageDTO average1 = new AverageDTO(10, 2024, 3.5, "lib123");
         AverageDTO average2 = new AverageDTO(10, 2024, 4.0, "lib124");
         List<AverageDTO> expectedAverages = Arrays.asList(average1, average2);
 
-        when(service.getNoteLibAverageSortByDate()).thenReturn(expectedAverages);
+        when(service.getNoteMoyenneComposantsSortByDate()).thenReturn(expectedAverages);
 
-        // Act : Appeler la méthode getNoteLibAverage du contrôleur.
-        ResponseEntity<List<AverageDTO>> response = controller.getNoteLibAverage();
+        // Act : Appeler la méthode getNoteMoyenneComposants du contrôleur.
+        ResponseEntity<List<AverageDTO>> response = controller.getNoteMoyenneComposants();
 
         // Assert : Vérifier que le résultat est conforme aux attentes.
         assertEquals(200, response.getStatusCode().value());
         assertEquals(expectedAverages, response.getBody());
-        verify(service, times(1)).getNoteLibAverageSortByDate();
+        verify(service, times(1)).getNoteMoyenneComposantsSortByDate();
     }
 
     /**
-     * Vérifie que {@link FeedbackController#getNoteDocAverage()} retourne
+     * Vérifie que {@link FeedbackController#getNoteMoyenneDocumentation()} retourne
      * {@code 200 OK} avec les {@link AverageDTO} fournis par le service.
      */
     @Test
-    void testGetNoteDocAverage() {
+    void testGetNoteMoyenneDocumentation() {
         // Arrange : Préparer des données d'attente pour le test.
         AverageDTO average1 = new AverageDTO(10, 2024, 3.0, "doc123");
         AverageDTO average2 = new AverageDTO(10, 2024, 4.0, "doc124");
         List<AverageDTO> expectedAverages = Arrays.asList(average1, average2);
 
-        when(service.getNoteDocAverageSortByDate()).thenReturn(expectedAverages);
+        when(service.getNoteMoyenneDocumentationSortByDate()).thenReturn(expectedAverages);
 
-        // Act : Appeler la méthode getNoteDocAverage du contrôleur.
-        ResponseEntity<List<AverageDTO>> response = controller.getNoteDocAverage();
+        // Act : Appeler la méthode getNoteMoyenneDocumentation du contrôleur.
+        ResponseEntity<List<AverageDTO>> response = controller.getNoteMoyenneDocumentation();
 
         // Assert : Vérifier que le résultat est conforme aux attentes.
         assertEquals(200, response.getStatusCode().value());
         assertEquals(expectedAverages, response.getBody());
-        verify(service, times(1)).getNoteDocAverageSortByDate();
+        verify(service, times(1)).getNoteMoyenneDocumentationSortByDate();
     }
 
     /**

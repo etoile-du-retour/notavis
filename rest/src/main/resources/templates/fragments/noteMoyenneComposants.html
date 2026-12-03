@@ -1,0 +1,19 @@
+<div>
+    <h5 class="mb-3">Note moyenne des composants</h5>
+    <table>
+        <thead>
+            <tr>
+                <th>Mois/Année</th>
+                <th>Moyenne</th>
+                <th>Bibliothèque</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="noteMoyenneComposants : ${noteMoyenneComposants}">
+                <td th:text="${noteMoyenneComposants.mois < 10 ? '0' + noteMoyenneComposants.mois : noteMoyenneComposants.mois} + '/' + ${noteMoyenneComposants.annee}"></td>
+                <td th:text="${noteMoyenneComposants.moyenne} + ' / ' + 5"></td>
+                <td th:text="${noteMoyenneComposants.librairie}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

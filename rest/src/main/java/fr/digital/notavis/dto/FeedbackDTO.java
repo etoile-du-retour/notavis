@@ -22,8 +22,8 @@ import java.util.Date;
  * <ul>
  *   <li>{@code commentaire} — {@link NotNull}, {@link Size}{@code (max = 1000)}</li>
  *   <li>{@code librairie} — {@link NotNull}</li>
- *   <li>{@code noteLib} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
- *   <li>{@code noteDoc} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteComposants} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteDocumentation} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
  * </ul>
  *
  * <p>{@code dateAjout} est en lecture seule ({@link JsonProperty.Access#READ_ONLY})
@@ -57,12 +57,12 @@ public class FeedbackDTO {
     /** Note attribuée au composant (qualité, utilisabilité). Valeur entre {@code 1} et {@code 5} inclus. */
     @Min(value = 1, message = "La note librairie doit être entre 1 et 5")
     @Max(value = 5, message = "La note librairie doit être entre 1 et 5")
-    private int noteLib;
+    private int noteComposants;
 
     /** Note attribuée à la documentation (clarté, complétude, exemples). Valeur entre {@code 1} et {@code 5} inclus. */
     @Min(value = 1, message = "La note documentation doit être entre 1 et 5")
     @Max(value = 5, message = "La note documentation doit être entre 1 et 5")
-    private int noteDoc;
+    private int noteDocumentation;
 
     /**
      * Date de création du feedback, définie automatiquement à la persistance.

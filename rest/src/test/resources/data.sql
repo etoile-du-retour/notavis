@@ -34,9 +34,9 @@ WHERE u.username = 'user1' AND r.name = 'USER'
   AND NOT EXISTS (SELECT 1 FROM Utilisateur_role ur WHERE ur.id_utilisateur = u.idUtilisateur AND ur.id_role = r.idRole);
 
 -- Feedbacks de démonstration (le scénario [GET] /all de feedback.feature attend une liste non vide)
-INSERT INTO Feedback (applicationUtilisatrice, commentaire, idTicketJira, librairie, noteDoc, noteLib, dateAjout)
+INSERT INTO Feedback (applicationUtilisatrice, commentaire, idTicketJira, librairie, noteDocumentation, noteComposants, dateAjout)
 SELECT 'application-demo', 'Documentation claire, exemples utiles', 'DEMO-1', 'librairie-demo', 4, 5, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM Feedback WHERE idTicketJira = 'DEMO-1');
-INSERT INTO Feedback (applicationUtilisatrice, commentaire, idTicketJira, librairie, noteDoc, noteLib, dateAjout)
+INSERT INTO Feedback (applicationUtilisatrice, commentaire, idTicketJira, librairie, noteDocumentation, noteComposants, dateAjout)
 SELECT NULL, 'Il manque un guide de migration', NULL, 'librairie-demo', 2, 3, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM Feedback WHERE commentaire = 'Il manque un guide de migration');

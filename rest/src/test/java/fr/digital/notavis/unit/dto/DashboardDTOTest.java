@@ -76,20 +76,20 @@ class DashboardDTOTest {
     /**
      * Liste des {@link AverageDTO} représentant les moyennes des notes de librairie.
      * <p>
-     * Initialisée avant chaque test via {@link #createTestNoteLibAverage()},
+     * Initialisée avant chaque test via {@link #createTestNoteMoyenneComposants()},
      * elle contient deux entrées de moyenne vierges.
      * </p>
      */
-    private List<AverageDTO> testNoteLibAverage;
+    private List<AverageDTO> testNoteMoyenneComposants;
 
     /**
      * Liste des {@link AverageDTO} représentant les moyennes des notes de documentation.
      * <p>
-     * Initialisée avant chaque test via {@link #createTestNoteDocAverage()},
+     * Initialisée avant chaque test via {@link #createTestNoteMoyenneDocumentation()},
      * elle contient deux entrées de moyenne vierges.
      * </p>
      */
-    private List<AverageDTO> testNoteDocAverage;
+    private List<AverageDTO> testNoteMoyenneDocumentation;
 
     /**
      * Liste des {@link NbFeedbackDTO} représentant les statistiques du nombre d'avis.
@@ -121,15 +121,15 @@ class DashboardDTOTest {
     void setUp() {
         // Création des listes de données de test
         testFeedbacks = createTestFeedbacks();
-        testNoteLibAverage = createTestNoteLibAverage();
-        testNoteDocAverage = createTestNoteDocAverage();
+        testNoteMoyenneComposants = createTestNoteMoyenneComposants();
+        testNoteMoyenneDocumentation = createTestNoteMoyenneDocumentation();
         testNbAvis = createTestNbAvis();
 
         // Création de l'instance de test avec toutes les données
         dashboardDTO = new DashboardDTO(
                 testFeedbacks,
-                testNoteLibAverage,
-                testNoteDocAverage,
+                testNoteMoyenneComposants,
+                testNoteMoyenneDocumentation,
                 testNbAvis
         );
     }
@@ -166,12 +166,12 @@ class DashboardDTOTest {
      * Crée une liste de deux {@link AverageDTO} vierges pour les notes de librairie.
      * <p>
      * Méthode utilitaire générant un jeu de données de moyennes de librairie
-     * minimal, utilisé pour initialiser {@link #testNoteLibAverage} avant chaque test.
+     * minimal, utilisé pour initialiser {@link #testNoteMoyenneComposants} avant chaque test.
      * </p>
      *
      * @return une liste de deux {@link AverageDTO} pour les tests
      */
-    private List<AverageDTO> createTestNoteLibAverage() {
+    private List<AverageDTO> createTestNoteMoyenneComposants() {
         List<AverageDTO> averages = new ArrayList<>();
 
         AverageDTO average1 = new AverageDTO();
@@ -187,12 +187,12 @@ class DashboardDTOTest {
      * Crée une liste de deux {@link AverageDTO} vierges pour les notes de documentation.
      * <p>
      * Méthode utilitaire générant un jeu de données de moyennes de documentation
-     * minimal, utilisé pour initialiser {@link #testNoteDocAverage} avant chaque test.
+     * minimal, utilisé pour initialiser {@link #testNoteMoyenneDocumentation} avant chaque test.
      * </p>
      *
      * @return une liste de deux {@link AverageDTO} pour les tests
      */
-    private List<AverageDTO> createTestNoteDocAverage() {
+    private List<AverageDTO> createTestNoteMoyenneDocumentation() {
         List<AverageDTO> averages = new ArrayList<>();
 
         for (int i = 0; i < 2; i++) {
@@ -251,15 +251,15 @@ class DashboardDTOTest {
             // When - Construction avec tous les paramètres
             DashboardDTO dashboard = new DashboardDTO(
                     testFeedbacks,
-                    testNoteLibAverage,
-                    testNoteDocAverage,
+                    testNoteMoyenneComposants,
+                    testNoteMoyenneDocumentation,
                     testNbAvis
             );
 
             // Then - Vérification que toutes les propriétés sont initialisées
             assertThat(dashboard.getFeedbacks()).isEqualTo(testFeedbacks);
-            assertThat(dashboard.getNoteLibAverage()).isEqualTo(testNoteLibAverage);
-            assertThat(dashboard.getNoteDocAverage()).isEqualTo(testNoteDocAverage);
+            assertThat(dashboard.getNoteMoyenneComposants()).isEqualTo(testNoteMoyenneComposants);
+            assertThat(dashboard.getNoteMoyenneDocumentation()).isEqualTo(testNoteMoyenneDocumentation);
             assertThat(dashboard.getNbAvis()).isEqualTo(testNbAvis);
         }
 
@@ -279,8 +279,8 @@ class DashboardDTOTest {
 
                 // Vérification que toutes les propriétés sont null
                 assertThat(dashboard.getFeedbacks()).isNull();
-                assertThat(dashboard.getNoteLibAverage()).isNull();
-                assertThat(dashboard.getNoteDocAverage()).isNull();
+                assertThat(dashboard.getNoteMoyenneComposants()).isNull();
+                assertThat(dashboard.getNoteMoyenneDocumentation()).isNull();
                 assertThat(dashboard.getNbAvis()).isNull();
             });
         }
@@ -311,8 +311,8 @@ class DashboardDTOTest {
 
             // Then - Vérification que les listes sont bien vides (non null)
             assertThat(dashboard.getFeedbacks()).isEmpty();
-            assertThat(dashboard.getNoteLibAverage()).isEmpty();
-            assertThat(dashboard.getNoteDocAverage()).isEmpty();
+            assertThat(dashboard.getNoteMoyenneComposants()).isEmpty();
+            assertThat(dashboard.getNoteMoyenneDocumentation()).isEmpty();
             assertThat(dashboard.getNbAvis()).isEmpty();
         }
     }
@@ -385,7 +385,7 @@ class DashboardDTOTest {
     }
 
     /**
-     * Tests des getters et setters de la propriété {@code noteLibAverage}.
+     * Tests des getters et setters de la propriété {@code noteMoyenneComposants}.
      * <p>
      * Vérifie la lecture, la modification et l'acceptation de {@code null}
      * pour la propriété représentant les moyennes des notes de librairie.
@@ -393,10 +393,10 @@ class DashboardDTOTest {
      */
     @Nested
     @DisplayName("Tests des moyennes des notes de librairie")
-    class NoteLibAverageTests {
+    class NoteMoyenneComposantsTests {
 
         /**
-         * Vérifie que {@code setNoteLibAverage} et {@code getNoteLibAverage} fonctionnent
+         * Vérifie que {@code setNoteMoyenneComposants} et {@code getNoteMoyenneComposants} fonctionnent
          * correctement lors d'une modification de la liste.
          * <p>
          * Après affectation d'une nouvelle liste de 3 éléments, le getter doit
@@ -404,8 +404,8 @@ class DashboardDTOTest {
          * </p>
          */
         @Test
-        @DisplayName("07 - getNoteLibAverage et setNoteLibAverage devraient fonctionner correctement")
-        void testNoteLibAverageGetterSetter_ShouldWorkCorrectly() {
+        @DisplayName("07 - getNoteMoyenneComposants et setNoteMoyenneComposants devraient fonctionner correctement")
+        void testNoteMoyenneComposantsGetterSetter_ShouldWorkCorrectly() {
             // Given - Nouvelle liste de moyennes
             List<AverageDTO> newAverages = Arrays.asList(
                     new AverageDTO(),
@@ -413,31 +413,31 @@ class DashboardDTOTest {
                     new AverageDTO()
             );
 
-            // When - Modification de la propriété noteLibAverage
-            dashboardDTO.setNoteLibAverage(newAverages);
+            // When - Modification de la propriété noteMoyenneComposants
+            dashboardDTO.setNoteMoyenneComposants(newAverages);
 
             // Then - Vérification que la propriété a été modifiée
-            assertThat(dashboardDTO.getNoteLibAverage()).isEqualTo(newAverages);
-            assertThat(dashboardDTO.getNoteLibAverage()).hasSize(3);
+            assertThat(dashboardDTO.getNoteMoyenneComposants()).isEqualTo(newAverages);
+            assertThat(dashboardDTO.getNoteMoyenneComposants()).hasSize(3);
         }
 
         /**
-         * Vérifie que {@code setNoteLibAverage} accepte {@code null} sans lever d'exception
-         * et que {@code getNoteLibAverage} retourne bien {@code null} après l'appel.
+         * Vérifie que {@code setNoteMoyenneComposants} accepte {@code null} sans lever d'exception
+         * et que {@code getNoteMoyenneComposants} retourne bien {@code null} après l'appel.
          */
         @Test
-        @DisplayName("08 - setNoteLibAverage avec null devrait accepter la valeur null")
-        void testSetNoteLibAverage_WithNull_ShouldAcceptNull() {
+        @DisplayName("08 - setNoteMoyenneComposants avec null devrait accepter la valeur null")
+        void testSetNoteMoyenneComposants_WithNull_ShouldAcceptNull() {
             // When - Définition à null
-            dashboardDTO.setNoteLibAverage(null);
+            dashboardDTO.setNoteMoyenneComposants(null);
 
             // Then - Vérification que la propriété est null
-            assertThat(dashboardDTO.getNoteLibAverage()).isNull();
+            assertThat(dashboardDTO.getNoteMoyenneComposants()).isNull();
         }
     }
 
     /**
-     * Tests des getters et setters de la propriété {@code noteDocAverage}.
+     * Tests des getters et setters de la propriété {@code noteMoyenneDocumentation}.
      * <p>
      * Vérifie la lecture, la modification et l'acceptation de {@code null}
      * pour la propriété représentant les moyennes des notes de documentation.
@@ -445,10 +445,10 @@ class DashboardDTOTest {
      */
     @Nested
     @DisplayName("Tests des moyennes des notes de documentation")
-    class NoteDocAverageTests {
+    class NoteMoyenneDocumentationTests {
 
         /**
-         * Vérifie que {@code setNoteDocAverage} et {@code getNoteDocAverage} fonctionnent
+         * Vérifie que {@code setNoteMoyenneDocumentation} et {@code getNoteMoyenneDocumentation} fonctionnent
          * correctement lors d'une modification de la liste.
          * <p>
          * Après affectation d'une nouvelle liste de 2 éléments, le getter doit
@@ -456,34 +456,34 @@ class DashboardDTOTest {
          * </p>
          */
         @Test
-        @DisplayName("09 - getNoteDocAverage et setNoteDocAverage devraient fonctionner correctement")
-        void testNoteDocAverageGetterSetter_ShouldWorkCorrectly() {
+        @DisplayName("09 - getNoteMoyenneDocumentation et setNoteMoyenneDocumentation devraient fonctionner correctement")
+        void testNoteMoyenneDocumentationGetterSetter_ShouldWorkCorrectly() {
             // Given - Nouvelle liste de moyennes de documentation
             List<AverageDTO> newDocAverages = Arrays.asList(
                     new AverageDTO(),
                     new AverageDTO()
             );
 
-            // When - Modification de la propriété noteDocAverage
-            dashboardDTO.setNoteDocAverage(newDocAverages);
+            // When - Modification de la propriété noteMoyenneDocumentation
+            dashboardDTO.setNoteMoyenneDocumentation(newDocAverages);
 
             // Then - Vérification que la propriété a été modifiée
-            assertThat(dashboardDTO.getNoteDocAverage()).isEqualTo(newDocAverages);
-            assertThat(dashboardDTO.getNoteDocAverage()).hasSize(2);
+            assertThat(dashboardDTO.getNoteMoyenneDocumentation()).isEqualTo(newDocAverages);
+            assertThat(dashboardDTO.getNoteMoyenneDocumentation()).hasSize(2);
         }
 
         /**
-         * Vérifie que {@code setNoteDocAverage} accepte {@code null} sans lever d'exception
-         * et que {@code getNoteDocAverage} retourne bien {@code null} après l'appel.
+         * Vérifie que {@code setNoteMoyenneDocumentation} accepte {@code null} sans lever d'exception
+         * et que {@code getNoteMoyenneDocumentation} retourne bien {@code null} après l'appel.
          */
         @Test
-        @DisplayName("10 - setNoteDocAverage avec null devrait accepter la valeur null")
-        void testSetNoteDocAverage_WithNull_ShouldAcceptNull() {
+        @DisplayName("10 - setNoteMoyenneDocumentation avec null devrait accepter la valeur null")
+        void testSetNoteMoyenneDocumentation_WithNull_ShouldAcceptNull() {
             // When - Définition à null
-            dashboardDTO.setNoteDocAverage(null);
+            dashboardDTO.setNoteMoyenneDocumentation(null);
 
             // Then - Vérification que la propriété est null
-            assertThat(dashboardDTO.getNoteDocAverage()).isNull();
+            assertThat(dashboardDTO.getNoteMoyenneDocumentation()).isNull();
         }
     }
 
@@ -559,7 +559,7 @@ class DashboardDTOTest {
          * propriétés du {@link DashboardDTO}.
          * <p>
          * Après avoir remplacé {@code feedbacks} par une liste vide, les propriétés
-         * {@code noteLibAverage}, {@code noteDocAverage} et {@code nbAvis} doivent
+         * {@code noteMoyenneComposants}, {@code noteMoyenneDocumentation} et {@code nbAvis} doivent
          * conserver leurs valeurs d'origine.
          * </p>
          */
@@ -567,8 +567,8 @@ class DashboardDTOTest {
         @DisplayName("13 - Les modifications d'une propriété ne devraient pas affecter les autres")
         void testPropertyIndependence_ShouldMaintainOtherProperties() {
             // Given - État initial connu
-            List<AverageDTO> originalLibAverages = dashboardDTO.getNoteLibAverage();
-            List<AverageDTO> originalDocAverages = dashboardDTO.getNoteDocAverage();
+            List<AverageDTO> originalLibAverages = dashboardDTO.getNoteMoyenneComposants();
+            List<AverageDTO> originalDocAverages = dashboardDTO.getNoteMoyenneDocumentation();
             List<NbFeedbackDTO> originalNbAvis = dashboardDTO.getNbAvis();
 
             // When - Modification d'une seule propriété
@@ -576,8 +576,8 @@ class DashboardDTOTest {
 
             // Then - Vérification que les autres propriétés sont inchangées
             assertThat(dashboardDTO.getFeedbacks()).isEmpty();
-            assertThat(dashboardDTO.getNoteLibAverage()).isEqualTo(originalLibAverages);
-            assertThat(dashboardDTO.getNoteDocAverage()).isEqualTo(originalDocAverages);
+            assertThat(dashboardDTO.getNoteMoyenneComposants()).isEqualTo(originalLibAverages);
+            assertThat(dashboardDTO.getNoteMoyenneDocumentation()).isEqualTo(originalDocAverages);
             assertThat(dashboardDTO.getNbAvis()).isEqualTo(originalNbAvis);
         }
 
@@ -600,14 +600,14 @@ class DashboardDTOTest {
 
             // When - Modification successive de toutes les propriétés
             dashboardDTO.setFeedbacks(newFeedbacks);
-            dashboardDTO.setNoteLibAverage(newLibAverages);
-            dashboardDTO.setNoteDocAverage(newDocAverages);
+            dashboardDTO.setNoteMoyenneComposants(newLibAverages);
+            dashboardDTO.setNoteMoyenneDocumentation(newDocAverages);
             dashboardDTO.setNbAvis(newNbAvis);
 
             // Then - Vérification que toutes les modifications sont prises en compte
             assertThat(dashboardDTO.getFeedbacks()).isEqualTo(newFeedbacks);
-            assertThat(dashboardDTO.getNoteLibAverage()).isEqualTo(newLibAverages);
-            assertThat(dashboardDTO.getNoteDocAverage()).isEqualTo(newDocAverages);
+            assertThat(dashboardDTO.getNoteMoyenneComposants()).isEqualTo(newLibAverages);
+            assertThat(dashboardDTO.getNoteMoyenneDocumentation()).isEqualTo(newDocAverages);
             assertThat(dashboardDTO.getNbAvis()).isEqualTo(newNbAvis);
         }
 
@@ -644,8 +644,8 @@ class DashboardDTOTest {
          * peut être enrichi par des modifications ultérieures.
          * <p>
          * Après création avec quatre listes vides, les propriétés {@code feedbacks}
-         * et {@code noteLibAverage} sont remplacées par des données de test.
-         * Les propriétés {@code noteDocAverage} et {@code nbAvis} doivent rester
+         * et {@code noteMoyenneComposants} sont remplacées par des données de test.
+         * Les propriétés {@code noteMoyenneDocumentation} et {@code nbAvis} doivent rester
          * vides, confirmant l'indépendance des propriétés.
          * </p>
          */
@@ -662,18 +662,18 @@ class DashboardDTOTest {
 
             // When - Vérification de l'état initial
             assertThat(emptyDashboard.getFeedbacks()).isEmpty();
-            assertThat(emptyDashboard.getNoteLibAverage()).isEmpty();
-            assertThat(emptyDashboard.getNoteDocAverage()).isEmpty();
+            assertThat(emptyDashboard.getNoteMoyenneComposants()).isEmpty();
+            assertThat(emptyDashboard.getNoteMoyenneDocumentation()).isEmpty();
             assertThat(emptyDashboard.getNbAvis()).isEmpty();
 
             // When - Ajout de données
             emptyDashboard.setFeedbacks(testFeedbacks);
-            emptyDashboard.setNoteLibAverage(testNoteLibAverage);
+            emptyDashboard.setNoteMoyenneComposants(testNoteMoyenneComposants);
 
             // Then - Vérification que les modifications sont prises en compte
             assertThat(emptyDashboard.getFeedbacks()).isEqualTo(testFeedbacks);
-            assertThat(emptyDashboard.getNoteLibAverage()).isEqualTo(testNoteLibAverage);
-            assertThat(emptyDashboard.getNoteDocAverage()).isEmpty(); // Toujours vide
+            assertThat(emptyDashboard.getNoteMoyenneComposants()).isEqualTo(testNoteMoyenneComposants);
+            assertThat(emptyDashboard.getNoteMoyenneDocumentation()).isEmpty(); // Toujours vide
             assertThat(emptyDashboard.getNbAvis()).isEmpty(); // Toujours vide
         }
     }

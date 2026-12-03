@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  *
  * <p>Valide les opérations CRUD héritées de {@link org.springframework.data.jpa.repository.JpaRepository}
  * ainsi que les requêtes JPQL personnalisées exposées par {@link FeedbackDao} :
- * calcul de moyennes ({@code noteLib}, {@code noteDoc}) et comptage de feedbacks,
+ * calcul de moyennes ({@code noteComposants}, {@code noteDocumentation}) et comptage de feedbacks,
  * tous groupés par mois, année et librairie.</p>
  *
  * <p><strong>Infrastructure de test :</strong></p>
@@ -43,8 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * </ul>
  *
  * <p><strong>Jeu de données commun :</strong> trois feedbacks « Spring Boot » sont insérés
- * avant chaque test via {@link #setUp()}, avec des notes {@code noteLib} de 4, 3 et 5
- * et des notes {@code noteDoc} de 4, 4 et 3.</p>
+ * avant chaque test via {@link #setUp()}, avec des notes {@code noteComposants} de 4, 3 et 5
+ * et des notes {@code noteDocumentation} de 4, 4 et 3.</p>
  *
  * @see FeedbackDao
  * @see Feedback
@@ -66,9 +66,9 @@ class FeedbackDaoTest {
      * <p>Persiste trois feedbacks portant tous sur la librairie « Spring Boot »
      * avec la date du jour, afin de couvrir les agrégations par mois/année :</p>
      * <ul>
-     *   <li><strong>feedback1</strong> — App1, noteLib=4, noteDoc=4</li>
-     *   <li><strong>feedback2</strong> — App2, noteLib=3, noteDoc=4</li>
-     *   <li><strong>feedback3</strong> — App3, noteLib=5, noteDoc=3</li>
+     *   <li><strong>feedback1</strong> — App1, noteComposants=4, noteDocumentation=4</li>
+     *   <li><strong>feedback2</strong> — App2, noteComposants=3, noteDocumentation=4</li>
+     *   <li><strong>feedback3</strong> — App3, noteComposants=5, noteDocumentation=3</li>
      * </ul>
      * <p>Un {@code flush()} force l'écriture en base avant l'exécution de chaque test.
      * Le rollback automatique de {@code @DataJpaTest} garantit l'isolation entre les tests.</p>
@@ -80,24 +80,24 @@ class FeedbackDaoTest {
         feedback1.setApplicationUtilisatrice("App1");
         feedback1.setCommentaire("Comment1");
         feedback1.setLibrairie("Spring Boot");
-        feedback1.setNoteLib(4);
-        feedback1.setNoteDoc(4);
+        feedback1.setNoteComposants(4);
+        feedback1.setNoteDocumentation(4);
         feedback1.setDateAjout(new Date());
 
         Feedback feedback2 = new Feedback();
         feedback2.setApplicationUtilisatrice("App2");
         feedback2.setCommentaire("Comment2");
         feedback2.setLibrairie("Spring Boot");
-        feedback2.setNoteLib(3);
-        feedback2.setNoteDoc(4);
+        feedback2.setNoteComposants(3);
+        feedback2.setNoteDocumentation(4);
         feedback2.setDateAjout(new Date());
 
         Feedback feedback3 = new Feedback();
         feedback3.setApplicationUtilisatrice("App3");
         feedback3.setCommentaire("Comment3");
         feedback3.setLibrairie("Spring Boot");
-        feedback3.setNoteLib(5);
-        feedback3.setNoteDoc(3);
+        feedback3.setNoteComposants(5);
+        feedback3.setNoteDocumentation(3);
         feedback3.setDateAjout(new Date());
 
         entityManager.persist(feedback1);
@@ -225,11 +225,11 @@ class FeedbackDaoTest {
     }
 
     /**
-     * Teste que {@link FeedbackDao#noteLibAverageSortByDate()} retourne correctement
-     * la moyenne des notes composant ({@code noteLib}), groupée par mois, année et librairie.
+     * Teste que {@link FeedbackDao#noteMoyenneComposantsSortByDate()} retourne correctement
+     * la moyenne des notes composant ({@code noteComposants}), groupée par mois, année et librairie.
      *
      * <p><strong>Arrange :</strong> Les trois feedbacks « Spring Boot » du mois courant
-     * insérés par {@link #setUp()} servent de jeu de données (noteLib : 4, 3, 5).</p>
+     * insérés par {@link #setUp()} servent de jeu de données (noteComposants : 4, 3, 5).</p>
      *
      * <p><strong>Validations sur le résultat :</strong></p>
      * <ul>
@@ -242,9 +242,9 @@ class FeedbackDaoTest {
      * </ul>
      */
     @Test
-    void testNoteLibAverageSortByDate_DevraitRetournerMoyennesGroupeesParDate() {
+    void testNoteMoyenneComposantsSortByDate_DevraitRetournerMoyennesGroupeesParDate() {
         // When
-        List<Object[]> resultats = feedbackDao.noteLibAverageSortByDate();
+        List<Object[]> resultats = feedbackDao.noteMoyenneComposantsSortByDate();
 
         // Then
         assertThat(resultats)
@@ -264,11 +264,11 @@ class FeedbackDaoTest {
     }
 
     /**
-     * Teste que {@link FeedbackDao#noteDocAverageSortByDate()} retourne correctement
-     * la moyenne des notes documentation ({@code noteDoc}), groupée par mois, année et librairie.
+     * Teste que {@link FeedbackDao#noteMoyenneDocumentationSortByDate()} retourne correctement
+     * la moyenne des notes documentation ({@code noteDocumentation}), groupée par mois, année et librairie.
      *
      * <p><strong>Arrange :</strong> Les trois feedbacks « Spring Boot » du mois courant
-     * insérés par {@link #setUp()} servent de jeu de données (noteDoc : 4, 4, 3).</p>
+     * insérés par {@link #setUp()} servent de jeu de données (noteDocumentation : 4, 4, 3).</p>
      *
      * <p><strong>Validations sur le résultat :</strong></p>
      * <ul>
@@ -281,9 +281,9 @@ class FeedbackDaoTest {
      * </ul>
      */
     @Test
-    void testNoteDocAverageSortByDate_DevraitRetournerMoyennesDocumentationGroupeesParDate() {
+    void testNoteMoyenneDocumentationSortByDate_DevraitRetournerMoyennesDocumentationGroupeesParDate() {
         // When
-        List<Object[]> resultats = feedbackDao.noteDocAverageSortByDate();
+        List<Object[]> resultats = feedbackDao.noteMoyenneDocumentationSortByDate();
 
         // Then
         assertThat(resultats)
@@ -348,8 +348,8 @@ class FeedbackDaoTest {
      *
      * <p><strong>Méthodes couvertes :</strong></p>
      * <ul>
-     *   <li>{@link FeedbackDao#noteLibAverageSortByDate()}</li>
-     *   <li>{@link FeedbackDao#noteDocAverageSortByDate()}</li>
+     *   <li>{@link FeedbackDao#noteMoyenneComposantsSortByDate()}</li>
+     *   <li>{@link FeedbackDao#noteMoyenneDocumentationSortByDate()}</li>
      *   <li>{@link FeedbackDao#nbFeedbackByMonth()}</li>
      * </ul>
      *
@@ -363,27 +363,27 @@ class FeedbackDaoTest {
         entityManager.getEntityManager().createQuery("DELETE FROM Feedback").executeUpdate();
 
         // When
-        List<Object[]> resultatsNoteLib = feedbackDao.noteLibAverageSortByDate();
-        List<Object[]> resultatsNoteDoc = feedbackDao.noteDocAverageSortByDate();
+        List<Object[]> resultatsNoteComposants = feedbackDao.noteMoyenneComposantsSortByDate();
+        List<Object[]> resultatsNoteDocumentation = feedbackDao.noteMoyenneDocumentationSortByDate();
         List<Object[]> resultatsNbFeedback = feedbackDao.nbFeedbackByMonth();
 
         // Then
-        assertThat(resultatsNoteLib).isNotNull().isEmpty();
-        assertThat(resultatsNoteDoc).isNotNull().isEmpty();
+        assertThat(resultatsNoteComposants).isNotNull().isEmpty();
+        assertThat(resultatsNoteDocumentation).isNotNull().isEmpty();
         assertThat(resultatsNbFeedback).isNotNull().isEmpty();
     }
 
     /**
-     * Teste que {@link FeedbackDao#noteLibAverageSortByDate()} trie les résultats
+     * Teste que {@link FeedbackDao#noteMoyenneComposantsSortByDate()} trie les résultats
      * dans l'ordre chronologique croissant (année puis mois).
      *
      * <p><strong>Arrange :</strong> En plus des trois feedbacks « Spring Boot » du mois courant
      * insérés par {@link #setUp()}, deux feedbacks supplémentaires sont persistés :</p>
      * <ul>
      *   <li><strong>feedbackAncien</strong> — librairie « Vue.js », janvier 2023,
-     *       noteLib=3, noteDoc=3</li>
+     *       noteComposants=3, noteDocumentation=3</li>
      *   <li><strong>feedbackRecent</strong> — librairie « Angular », février 2024,
-     *       noteLib=4, noteDoc=4</li>
+     *       noteComposants=4, noteDocumentation=4</li>
      * </ul>
      * <p>Cela produit au moins trois groupes distincts (mois/année/librairie différents).</p>
      *
@@ -407,14 +407,14 @@ class FeedbackDaoTest {
 
         Feedback feedbackAncien = new Feedback();
         feedbackAncien.setLibrairie("Vue.js");
-        feedbackAncien.setNoteLib(3);
-        feedbackAncien.setNoteDoc(3);
+        feedbackAncien.setNoteComposants(3);
+        feedbackAncien.setNoteDocumentation(3);
         feedbackAncien.setDateAjout(january2023Date);
 
         Feedback feedbackRecent = new Feedback();
         feedbackRecent.setLibrairie("Angular");
-        feedbackRecent.setNoteLib(4);
-        feedbackRecent.setNoteDoc(4);
+        feedbackRecent.setNoteComposants(4);
+        feedbackRecent.setNoteDocumentation(4);
         feedbackRecent.setDateAjout(february2024Date);
 
         entityManager.persist(feedbackAncien);
@@ -422,7 +422,7 @@ class FeedbackDaoTest {
         entityManager.flush();
 
         // When
-        List<Object[]> resultats = feedbackDao.noteLibAverageSortByDate();
+        List<Object[]> resultats = feedbackDao.noteMoyenneComposantsSortByDate();
 
         // Then
         assertThat(resultats).hasSizeGreaterThan(2);

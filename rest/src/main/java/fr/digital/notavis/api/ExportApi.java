@@ -52,8 +52,8 @@ public interface ExportApi {
      *   <li><strong>Application :</strong> Nom de l'application utilisatrice</li>
      *   <li><strong>Commentaire :</strong> Commentaire laissé par l'utilisateur</li>
      *   <li><strong>Librairie :</strong> Nom de la librairie évaluée</li>
-     *   <li><strong>Note Lib :</strong> Note attribuée à la librairie</li>
-     *   <li><strong>Note Doc :</strong> Note attribuée à la documentation</li>
+     *   <li><strong>Note composants :</strong> Note attribuée aux composants</li>
+     *   <li><strong>Note documentation :</strong> Note attribuée à la documentation</li>
      *   <li><strong>Date :</strong> Date d'ajout du retour</li>
      * </ul>
      * <p>

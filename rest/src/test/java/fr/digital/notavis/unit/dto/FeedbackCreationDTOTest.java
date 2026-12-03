@@ -119,8 +119,8 @@ class FeedbackCreationDTOTest {
             assertThat(feedback.getCommentaire()).isNull();
             assertThat(feedback.getIdTicketJira()).isNull();
             assertThat(feedback.getLibrairie()).isNull();
-            assertThat(feedback.getNoteLib()).isZero();
-            assertThat(feedback.getNoteDoc()).isZero();
+            assertThat(feedback.getNoteComposants()).isZero();
+            assertThat(feedback.getNoteDocumentation()).isZero();
         }
 
         /**
@@ -138,12 +138,12 @@ class FeedbackCreationDTOTest {
             String commentaire = "Test commentaire";
             String jiraId = "TEST-456";
             String librairie = "React";
-            int noteLib = 5;
-            int noteDoc = 4;
+            int noteComposants = 5;
+            int noteDocumentation = 4;
 
             // When - Création avec tous les paramètres
             FeedbackCreationDTO feedback = new FeedbackCreationDTO(
-                    app, commentaire, jiraId, librairie, noteLib, noteDoc
+                    app, commentaire, jiraId, librairie, noteComposants, noteDocumentation
             );
 
             // Then - Vérification que toutes les propriétés sont correctement initialisées
@@ -151,8 +151,8 @@ class FeedbackCreationDTOTest {
             assertThat(feedback.getCommentaire()).isEqualTo(commentaire);
             assertThat(feedback.getIdTicketJira()).isEqualTo(jiraId);
             assertThat(feedback.getLibrairie()).isEqualTo(librairie);
-            assertThat(feedback.getNoteLib()).isEqualTo(noteLib);
-            assertThat(feedback.getNoteDoc()).isEqualTo(noteDoc);
+            assertThat(feedback.getNoteComposants()).isEqualTo(noteComposants);
+            assertThat(feedback.getNoteDocumentation()).isEqualTo(noteDocumentation);
         }
     }
 
@@ -245,43 +245,43 @@ class FeedbackCreationDTOTest {
         }
 
         /**
-         * Teste les getters et setters pour noteLib.
+         * Teste les getters et setters pour noteComposants.
          * <p>
-         * Vérifie que la propriété noteLib peut être
+         * Vérifie que la propriété noteComposants peut être
          * correctement modifiée et récupérée.
          * </p>
          */
         @Test
-        @DisplayName("07 - Getters et setters noteLib devraient fonctionner")
-        void testNoteLibGetterSetter_ShouldWork() {
+        @DisplayName("07 - Getters et setters noteComposants devraient fonctionner")
+        void testNoteComposantsGetterSetter_ShouldWork() {
             // Given - Nouvelle note
             int newNote = 2;
 
             // When - Modification via setter
-            validFeedback.setNoteLib(newNote);
+            validFeedback.setNoteComposants(newNote);
 
             // Then - Vérification via getter
-            assertThat(validFeedback.getNoteLib()).isEqualTo(newNote);
+            assertThat(validFeedback.getNoteComposants()).isEqualTo(newNote);
         }
 
         /**
-         * Teste les getters et setters pour noteDoc.
+         * Teste les getters et setters pour noteDocumentation.
          * <p>
-         * Vérifie que la propriété noteDoc peut être
+         * Vérifie que la propriété noteDocumentation peut être
          * correctement modifiée et récupérée.
          * </p>
          */
         @Test
-        @DisplayName("08 - Getters et setters noteDoc devraient fonctionner")
-        void testNoteDocGetterSetter_ShouldWork() {
+        @DisplayName("08 - Getters et setters noteDocumentation devraient fonctionner")
+        void testNoteDocumentationGetterSetter_ShouldWork() {
             // Given - Nouvelle note
             int newNote = 1;
 
             // When - Modification via setter
-            validFeedback.setNoteDoc(newNote);
+            validFeedback.setNoteDocumentation(newNote);
 
             // Then - Vérification via getter
-            assertThat(validFeedback.getNoteDoc()).isEqualTo(newNote);
+            assertThat(validFeedback.getNoteDocumentation()).isEqualTo(newNote);
         }
     }
 
@@ -420,7 +420,7 @@ class FeedbackCreationDTOTest {
 
         /**
          * Regroupe les scénarios de tests portant sur les contraintes de
-         * validation des champs {@code noteLib} et {@code noteDoc}.
+         * validation des champs {@code noteComposants} et {@code noteDocumentation}.
          */
         @Nested
         @DisplayName("Tests de validation des notes")
@@ -430,15 +430,15 @@ class FeedbackCreationDTOTest {
              * Teste la validation des notes librairie invalides.
              * <p>
              * Vérifie que les contraintes @Min et @Max sont correctement appliquées
-             * sur le champ noteLib.
+             * sur le champ noteComposants.
              * </p>
              */
             @ParameterizedTest
             @DisplayName("14 - Notes librairie invalides devraient générer des violations")
             @ValueSource(ints = {-1, -5, 6, 10, 100})
-            void testInvalidNoteLib_ShouldGenerateViolation(int invalidNote) {
+            void testInvalidNoteComposants_ShouldGenerateViolation(int invalidNote) {
                 // Given - Note librairie invalide
-                validFeedback.setNoteLib(invalidNote);
+                validFeedback.setNoteComposants(invalidNote);
 
                 // When - Validation
                 Set<ConstraintViolation<FeedbackCreationDTO>> violations = validator.validate(validFeedback);
@@ -446,7 +446,7 @@ class FeedbackCreationDTOTest {
                 // Then - Une violation devrait être détectée
                 assertThat(violations).hasSize(1);
                 ConstraintViolation<FeedbackCreationDTO> violation = violations.iterator().next();
-                assertThat(violation.getPropertyPath()).hasToString("noteLib");
+                assertThat(violation.getPropertyPath()).hasToString("noteComposants");
                 assertThat(violation.getMessage()).contains("La note librairie doit être entre 0 et 5");
             }
 
@@ -454,15 +454,15 @@ class FeedbackCreationDTOTest {
              * Teste la validation des notes documentation invalides.
              * <p>
              * Vérifie que les contraintes @Min et @Max sont correctement appliquées
-             * sur le champ noteDoc.
+             * sur le champ noteDocumentation.
              * </p>
              */
             @ParameterizedTest
             @DisplayName("15 - Notes documentation invalides devraient générer des violations")
             @ValueSource(ints = {-1, -10, 6, 15, 50})
-            void testInvalidNoteDoc_ShouldGenerateViolation(int invalidNote) {
+            void testInvalidNoteDocumentation_ShouldGenerateViolation(int invalidNote) {
                 // Given - Note documentation invalide
-                validFeedback.setNoteDoc(invalidNote);
+                validFeedback.setNoteDocumentation(invalidNote);
 
                 // When - Validation
                 Set<ConstraintViolation<FeedbackCreationDTO>> violations = validator.validate(validFeedback);
@@ -470,7 +470,7 @@ class FeedbackCreationDTOTest {
                 // Then - Une violation devrait être détectée
                 assertThat(violations).hasSize(1);
                 ConstraintViolation<FeedbackCreationDTO> violation = violations.iterator().next();
-                assertThat(violation.getPropertyPath()).hasToString("noteDoc");
+                assertThat(violation.getPropertyPath()).hasToString("noteDocumentation");
                 assertThat(violation.getMessage()).contains("La note documentation doit être entre 0 et 5");
             }
 
@@ -492,10 +492,10 @@ class FeedbackCreationDTOTest {
                     "0, 5",
                     "5, 0"
             })
-            void testValidNotes_ShouldHaveNoViolations(int noteLib, int noteDoc) {
+            void testValidNotes_ShouldHaveNoViolations(int noteComposants, int noteDocumentation) {
                 // Given - Notes valides
-                validFeedback.setNoteLib(noteLib);
-                validFeedback.setNoteDoc(noteDoc);
+                validFeedback.setNoteComposants(noteComposants);
+                validFeedback.setNoteDocumentation(noteDocumentation);
 
                 // When - Validation
                 Set<ConstraintViolation<FeedbackCreationDTO>> violations = validator.validate(validFeedback);
@@ -519,8 +519,8 @@ class FeedbackCreationDTOTest {
             FeedbackCreationDTO invalidFeedback = new FeedbackCreationDTO();
             invalidFeedback.setCommentaire(null); // Violation NotNull
             invalidFeedback.setLibrairie(null); // Violation NotNull
-            invalidFeedback.setNoteLib(-1); // Violation Min
-            invalidFeedback.setNoteDoc(6); // Violation Max
+            invalidFeedback.setNoteComposants(-1); // Violation Min
+            invalidFeedback.setNoteDocumentation(6); // Violation Max
 
             // When - Validation
             Set<ConstraintViolation<FeedbackCreationDTO>> violations = validator.validate(invalidFeedback);
@@ -534,7 +534,7 @@ class FeedbackCreationDTOTest {
                     .collect(java.util.stream.Collectors.toSet());
 
             assertThat(violatedProperties).containsExactlyInAnyOrder(
-                    "commentaire", "librairie", "noteLib", "noteDoc"
+                    "commentaire", "librairie", "noteComposants", "noteDocumentation"
             );
         }
     }
@@ -566,8 +566,8 @@ class FeedbackCreationDTOTest {
                 assertThat(json).contains("commentaire");
                 assertThat(json).contains("idTicketJira");
                 assertThat(json).contains("librairie");
-                assertThat(json).contains("noteLib");
-                assertThat(json).contains("noteDoc");
+                assertThat(json).contains("noteComposants");
+                assertThat(json).contains("noteDocumentation");
                 assertThat(json).contains("Application Test");
                 assertThat(json).contains("Spring Boot");
             });
@@ -590,8 +590,8 @@ class FeedbackCreationDTOTest {
                     "commentaire": "Super librairie !",
                     "idTicketJira": "TEST-123",
                     "librairie": "Spring Boot",
-                    "noteLib": 5,
-                    "noteDoc": 4
+                    "noteComposants": 5,
+                    "noteDocumentation": 4
                 }
                 """;
 
@@ -603,8 +603,8 @@ class FeedbackCreationDTOTest {
             assertThat(feedback.getCommentaire()).isEqualTo("Super librairie !");
             assertThat(feedback.getIdTicketJira()).isEqualTo("TEST-123");
             assertThat(feedback.getLibrairie()).isEqualTo("Spring Boot");
-            assertThat(feedback.getNoteLib()).isEqualTo(5);
-            assertThat(feedback.getNoteDoc()).isEqualTo(4);
+            assertThat(feedback.getNoteComposants()).isEqualTo(5);
+            assertThat(feedback.getNoteDocumentation()).isEqualTo(4);
         }
 
         /**
@@ -623,8 +623,8 @@ class FeedbackCreationDTOTest {
                     "applicationUtilisatrice": "Test App",
                     "commentaire": "Bon feedback",
                     "librairie": "React",
-                    "noteLib": 3,
-                    "noteDoc": 2,
+                    "noteComposants": 3,
+                    "noteDocumentation": 2,
                     "proprietéInconnue1": "valeur1",
                     "proprietéInconnue2": 123,
                     "objetInconnu": {
@@ -641,8 +641,8 @@ class FeedbackCreationDTOTest {
                 assertThat(feedback.getApplicationUtilisatrice()).isEqualTo("Test App");
                 assertThat(feedback.getCommentaire()).isEqualTo("Bon feedback");
                 assertThat(feedback.getLibrairie()).isEqualTo("React");
-                assertThat(feedback.getNoteLib()).isEqualTo(3);
-                assertThat(feedback.getNoteDoc()).isEqualTo(2);
+                assertThat(feedback.getNoteComposants()).isEqualTo(3);
+                assertThat(feedback.getNoteDocumentation()).isEqualTo(2);
                 assertThat(feedback.getIdTicketJira()).isNull(); // Non défini dans le JSON
             });
         }
@@ -664,8 +664,8 @@ class FeedbackCreationDTOTest {
                     "commentaire": "Commentaire valide",
                     "idTicketJira": null,
                     "librairie": "Vue.js",
-                    "noteLib": 2,
-                    "noteDoc": 3
+                    "noteComposants": 2,
+                    "noteDocumentation": 3
                 }
                 """;
 
@@ -677,8 +677,8 @@ class FeedbackCreationDTOTest {
             assertThat(feedback.getCommentaire()).isEqualTo("Commentaire valide");
             assertThat(feedback.getIdTicketJira()).isNull();
             assertThat(feedback.getLibrairie()).isEqualTo("Vue.js");
-            assertThat(feedback.getNoteLib()).isEqualTo(2);
-            assertThat(feedback.getNoteDoc()).isEqualTo(3);
+            assertThat(feedback.getNoteComposants()).isEqualTo(2);
+            assertThat(feedback.getNoteDocumentation()).isEqualTo(3);
         }
     }
 
@@ -770,8 +770,8 @@ class FeedbackCreationDTOTest {
                     .contains("commentaire=Commentaire de test valide")
                     .contains("idTicketJira=JIRA-123")
                     .contains("librairie=Spring Boot")
-                    .contains("noteLib=4")
-                    .contains("noteDoc=3");
+                    .contains("noteComposants=4")
+                    .contains("noteDocumentation=3");
         }
 
         /**
@@ -824,7 +824,7 @@ class FeedbackCreationDTOTest {
 
             // When - Modification rendant l'objet invalide
             validFeedback.setCommentaire(null);
-            validFeedback.setNoteLib(-1);
+            validFeedback.setNoteComposants(-1);
 
             // Then - L'objet devrait maintenant être invalide
             Set<ConstraintViolation<FeedbackCreationDTO>> violations = validator.validate(validFeedback);
@@ -832,7 +832,7 @@ class FeedbackCreationDTOTest {
 
             // When - Correction des erreurs
             validFeedback.setCommentaire("Commentaire corrigé");
-            validFeedback.setNoteLib(3);
+            validFeedback.setNoteComposants(3);
 
             // Then - L'objet devrait redevenir valide
             violations = validator.validate(validFeedback);
@@ -908,22 +908,22 @@ class FeedbackCreationDTOTest {
         @DisplayName("29 - Les valeurs extrêmes des notes devraient être gérées correctement")
         void testExtremeNoteValues_ShouldBeHandledCorrectly() {
             // Test avec notes minimales (0)
-            validFeedback.setNoteLib(0);
-            validFeedback.setNoteDoc(0);
+            validFeedback.setNoteComposants(0);
+            validFeedback.setNoteDocumentation(0);
             assertThat(validator.validate(validFeedback)).isEmpty();
 
             // Test avec notes maximales (5)
-            validFeedback.setNoteLib(5);
-            validFeedback.setNoteDoc(5);
+            validFeedback.setNoteComposants(5);
+            validFeedback.setNoteDocumentation(5);
             assertThat(validator.validate(validFeedback)).isEmpty();
 
             // Test avec combinaisons extrêmes
-            validFeedback.setNoteLib(0);
-            validFeedback.setNoteDoc(5);
+            validFeedback.setNoteComposants(0);
+            validFeedback.setNoteDocumentation(5);
             assertThat(validator.validate(validFeedback)).isEmpty();
 
-            validFeedback.setNoteLib(5);
-            validFeedback.setNoteDoc(0);
+            validFeedback.setNoteComposants(5);
+            validFeedback.setNoteDocumentation(0);
             assertThat(validator.validate(validFeedback)).isEmpty();
         }
     }

@@ -53,7 +53,7 @@ import org.mockito.Mock;
  *   éléments {@code null} dans la liste retournée par le DAO
  * - {@code saveFeedback} : sauvegarde avec mapping complet du DTO vers l'entité,
  *   valeurs {@code null} et propagation des exceptions DAO
- * - {@code getNoteDocAverageSortByDate} et {@code getNoteLibAverageSortByDate} :
+ * - {@code getNoteMoyenneDocumentationSortByDate} et {@code getNoteMoyenneComposantsSortByDate} :
  *   récupération des moyennes triées par date, liste vide
  * - {@code getNbFeedbackByMonth} : récupération du nombre de feedbacks par mois
  * - {@code convertToAverageDTO} et {@code convertToNbFeedbackDTO} : conversion des
@@ -250,8 +250,8 @@ class FeedbackServiceTest {
      * du {@link FeedbackCreationDTO} vers l'entité {@link Feedback} passée au DAO.
      * <p>
      * Vérifie via {@link #feedbackCaptor} que les champs {@code applicationUtilisatrice},
-     * {@code commentaire}, {@code idTicketJira}, {@code librairie}, {@code noteDoc},
-     * {@code noteLib} et {@code dateAjout} sont correctement renseignés.
+     * {@code commentaire}, {@code idTicketJira}, {@code librairie}, {@code noteDocumentation},
+     * {@code noteComposants} et {@code dateAjout} sont correctement renseignés.
      * </p>
      */
     @Test
@@ -262,8 +262,8 @@ class FeedbackServiceTest {
         feedbackCreationDTO.setCommentaire("Great!");
         feedbackCreationDTO.setIdTicketJira("JIRA-123");
         feedbackCreationDTO.setLibrairie("TestLib");
-        feedbackCreationDTO.setNoteDoc(5);
-        feedbackCreationDTO.setNoteLib(4);
+        feedbackCreationDTO.setNoteDocumentation(5);
+        feedbackCreationDTO.setNoteComposants(4);
 
         // Act
         feedbackService.saveFeedback(feedbackCreationDTO);
@@ -276,8 +276,8 @@ class FeedbackServiceTest {
         assertEquals("Great!", capturedFeedback.getCommentaire());
         assertEquals("JIRA-123", capturedFeedback.getIdTicketJira());
         assertEquals("TestLib", capturedFeedback.getLibrairie());
-        assertEquals(5, capturedFeedback.getNoteDoc());
-        assertEquals(4, capturedFeedback.getNoteLib());
+        assertEquals(5, capturedFeedback.getNoteDocumentation());
+        assertEquals(4, capturedFeedback.getNoteComposants());
         assertNotNull(capturedFeedback.getDateAjout());
     }
 
@@ -329,17 +329,17 @@ class FeedbackServiceTest {
     }
 
     /**
-     * Teste que {@code getNoteDocAverageSortByDate()} retourne une liste de
+     * Teste que {@code getNoteMoyenneDocumentationSortByDate()} retourne une liste de
      * {@link AverageDTO} correctement construite à partir des résultats bruts du DAO.
      */
     @Test
-    void getNoteDocAverageSortByDate_ReturnsListOfAverageDTOs() {
+    void getNoteMoyenneDocumentationSortByDate_ReturnsListOfAverageDTOs() {
         // Arrange
         List<Object[]> rawResults = Arrays.asList(
                 new Object[]{1, 2023, 2.5, "Lib1"},
                 new Object[]{2, 2024, 3.0, "Lib2"}
         );
-        when(feedbackDao.noteDocAverageSortByDate()).thenReturn(rawResults);
+        when(feedbackDao.noteMoyenneDocumentationSortByDate()).thenReturn(rawResults);
 
         List<AverageDTO> averageDTOs = Arrays.asList(
                 new AverageDTO(1, 2023, 2.5, "Lib1"),
@@ -347,42 +347,42 @@ class FeedbackServiceTest {
         );
 
         // Act
-        List<AverageDTO> result = feedbackService.getNoteDocAverageSortByDate();
+        List<AverageDTO> result = feedbackService.getNoteMoyenneDocumentationSortByDate();
 
         // Assert
         assertEquals(averageDTOs, result);
-        verify(feedbackDao, times(1)).noteDocAverageSortByDate();
+        verify(feedbackDao, times(1)).noteMoyenneDocumentationSortByDate();
     }
 
     /**
-     * Teste que {@code getNoteDocAverageSortByDate()} retourne une liste vide
+     * Teste que {@code getNoteMoyenneDocumentationSortByDate()} retourne une liste vide
      * lorsque le DAO ne retourne aucun résultat.
      */
     @Test
-    void getNoteDocAverageSortByDate_EmptyResults_ReturnsEmptyList() {
+    void getNoteMoyenneDocumentationSortByDate_EmptyResults_ReturnsEmptyList() {
         // Arrange
-        when(feedbackDao.noteDocAverageSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackDao.noteMoyenneDocumentationSortByDate()).thenReturn(Collections.emptyList());
 
         // Act
-        List<AverageDTO> result = feedbackService.getNoteDocAverageSortByDate();
+        List<AverageDTO> result = feedbackService.getNoteMoyenneDocumentationSortByDate();
 
         // Assert
         assertTrue(result.isEmpty());
-        verify(feedbackDao, times(1)).noteDocAverageSortByDate();
+        verify(feedbackDao, times(1)).noteMoyenneDocumentationSortByDate();
     }
 
     /**
-     * Teste que {@code getNoteLibAverageSortByDate()} retourne une liste de
+     * Teste que {@code getNoteMoyenneComposantsSortByDate()} retourne une liste de
      * {@link AverageDTO} correctement construite à partir des résultats bruts du DAO.
      */
     @Test
-    void getNoteLibAverageSortByDate_ReturnsListOfAverageDTOs() {
+    void getNoteMoyenneComposantsSortByDate_ReturnsListOfAverageDTOs() {
         // Arrange
         List<Object[]> rawResults = Arrays.asList(
                 new Object[]{1, 2023, 2.5, "Lib1"},
                 new Object[]{2, 2024, 3.0, "Lib2"}
         );
-        when(feedbackDao.noteLibAverageSortByDate()).thenReturn(rawResults);
+        when(feedbackDao.noteMoyenneComposantsSortByDate()).thenReturn(rawResults);
 
         List<AverageDTO> averageDTOs = Arrays.asList(
                 new AverageDTO(1, 2023, 2.5, "Lib1"),
@@ -390,28 +390,28 @@ class FeedbackServiceTest {
         );
 
         // Act
-        List<AverageDTO> result = feedbackService.getNoteLibAverageSortByDate();
+        List<AverageDTO> result = feedbackService.getNoteMoyenneComposantsSortByDate();
 
         // Assert
         assertEquals(averageDTOs, result);
-        verify(feedbackDao, times(1)).noteLibAverageSortByDate();
+        verify(feedbackDao, times(1)).noteMoyenneComposantsSortByDate();
     }
 
     /**
-     * Teste que {@code getNoteLibAverageSortByDate()} retourne une liste vide
+     * Teste que {@code getNoteMoyenneComposantsSortByDate()} retourne une liste vide
      * lorsque le DAO ne retourne aucun résultat.
      */
     @Test
-    void getNoteLibAverageSortByDate_EmptyResults_ReturnsEmptyList() {
+    void getNoteMoyenneComposantsSortByDate_EmptyResults_ReturnsEmptyList() {
         // Arrange
-        when(feedbackDao.noteLibAverageSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackDao.noteMoyenneComposantsSortByDate()).thenReturn(Collections.emptyList());
 
         // Act
-        List<AverageDTO> result = feedbackService.getNoteLibAverageSortByDate();
+        List<AverageDTO> result = feedbackService.getNoteMoyenneComposantsSortByDate();
 
         // Assert
         assertTrue(result.isEmpty());
-        verify(feedbackDao, times(1)).noteLibAverageSortByDate();
+        verify(feedbackDao, times(1)).noteMoyenneComposantsSortByDate();
     }
 
     /**

@@ -59,8 +59,8 @@ export class FeedbackDialog {
   protected readonly statut = signal<Statut>('saisie');
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    noteLib: [0, Validators.min(1)],
-    noteDoc: [0, Validators.min(1)],
+    noteComposants: [0, Validators.min(1)],
+    noteDocumentation: [0, Validators.min(1)],
     commentaire: ['', Validators.maxLength(COMMENTAIRE_MAX_LENGTH)],
   });
 
@@ -77,7 +77,7 @@ export class FeedbackDialog {
     });
   }
 
-  protected erreurNote(controle: 'noteLib' | 'noteDoc'): string | null {
+  protected erreurNote(controle: 'noteComposants' | 'noteDocumentation'): string | null {
     const c = this.form.controls[controle];
     return c.invalid && c.touched ? 'Veuillez sélectionner une note.' : null;
   }
@@ -88,11 +88,11 @@ export class FeedbackDialog {
       return;
     }
 
-    const { noteLib, noteDoc, commentaire } = this.form.getRawValue();
+    const { noteComposants, noteDocumentation, commentaire } = this.form.getRawValue();
     const feedback: FeedbackCreation = {
       librairie: this.librairie(),
-      noteLib,
-      noteDoc,
+      noteComposants,
+      noteDocumentation,
       commentaire: commentaire.trim(),
       ...optionnel('applicationUtilisatrice', this.applicationUtilisatrice()),
       ...optionnel('idTicketJira', this.idTicketJira()),

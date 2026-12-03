@@ -9,8 +9,8 @@ import java.util.List;
  * du tableau de bord :</p>
  * <ul>
  *   <li>{@link #feedbacks} — liste complète des retours utilisateurs</li>
- *   <li>{@link #noteLibAverage} — moyennes des notes composants par mois et librairie</li>
- *   <li>{@link #noteDocAverage} — moyennes des notes documentation par mois et librairie</li>
+ *   <li>{@link #noteMoyenneComposants} — moyennes des notes composants par mois et librairie</li>
+ *   <li>{@link #noteMoyenneDocumentation} — moyennes des notes documentation par mois et librairie</li>
  *   <li>{@link #nbAvis} — nombre de feedbacks collectés par mois et librairie</li>
  * </ul>
  *
@@ -24,11 +24,11 @@ public class DashboardDTO {
     /** Liste complète des retours utilisateurs avec leurs détails (application, librairie, notes). */
     private List<FeedbackDTO> feedbacks;
 
-    /** Moyennes des notes composants ({@code noteLib}), organisées par mois et par librairie. */
-    private List<AverageDTO> noteLibAverage;
+    /** Moyennes des notes composants ({@code noteComposants}), organisées par mois et par librairie. */
+    private List<AverageDTO> noteMoyenneComposants;
 
-    /** Moyennes des notes documentation ({@code noteDoc}), organisées par mois et par librairie. */
-    private List<AverageDTO> noteDocAverage;
+    /** Moyennes des notes documentation ({@code noteDocumentation}), organisées par mois et par librairie. */
+    private List<AverageDTO> noteMoyenneDocumentation;
 
     /** Nombre de feedbacks collectés par mois et par librairie. */
     private List<NbFeedbackDTO> nbAvis;
@@ -37,15 +37,15 @@ public class DashboardDTO {
      * Construit un {@link DashboardDTO} avec l'ensemble des données du tableau de bord.
      *
      * @param feedbacks      la liste des {@link FeedbackDTO}
-     * @param noteLibAverage les moyennes des notes composants ({@link AverageDTO})
-     * @param noteDocAverage les moyennes des notes documentation ({@link AverageDTO})
+     * @param noteMoyenneComposants les moyennes des notes composants ({@link AverageDTO})
+     * @param noteMoyenneDocumentation les moyennes des notes documentation ({@link AverageDTO})
      * @param nbAvis         le nombre de feedbacks par période ({@link NbFeedbackDTO})
      */
-    public DashboardDTO(List<FeedbackDTO> feedbacks, List<AverageDTO> noteLibAverage,
-                        List<AverageDTO> noteDocAverage, List<NbFeedbackDTO> nbAvis) {
+    public DashboardDTO(List<FeedbackDTO> feedbacks, List<AverageDTO> noteMoyenneComposants,
+                        List<AverageDTO> noteMoyenneDocumentation, List<NbFeedbackDTO> nbAvis) {
         this.feedbacks = feedbacks;
-        this.noteLibAverage = noteLibAverage;
-        this.noteDocAverage = noteDocAverage;
+        this.noteMoyenneComposants = noteMoyenneComposants;
+        this.noteMoyenneDocumentation = noteMoyenneDocumentation;
         this.nbAvis = nbAvis;
     }
 
@@ -70,37 +70,37 @@ public class DashboardDTO {
     /**
      * Retourne les moyennes des notes composants.
      *
-     * @return la liste des {@link AverageDTO} pour {@code noteLib}, peut être {@code null} ou vide
+     * @return la liste des {@link AverageDTO} pour {@code noteComposants}, peut être {@code null} ou vide
      */
-    public List<AverageDTO> getNoteLibAverage() {
-        return noteLibAverage;
+    public List<AverageDTO> getNoteMoyenneComposants() {
+        return noteMoyenneComposants;
     }
 
     /**
      * Définit les moyennes des notes composants.
      *
-     * @param noteLibAverage la liste des {@link AverageDTO} pour {@code noteLib} à affecter
+     * @param noteMoyenneComposants la liste des {@link AverageDTO} pour {@code noteComposants} à affecter
      */
-    public void setNoteLibAverage(List<AverageDTO> noteLibAverage) {
-        this.noteLibAverage = noteLibAverage;
+    public void setNoteMoyenneComposants(List<AverageDTO> noteMoyenneComposants) {
+        this.noteMoyenneComposants = noteMoyenneComposants;
     }
 
     /**
      * Retourne les moyennes des notes documentation.
      *
-     * @return la liste des {@link AverageDTO} pour {@code noteDoc}, peut être {@code null} ou vide
+     * @return la liste des {@link AverageDTO} pour {@code noteDocumentation}, peut être {@code null} ou vide
      */
-    public List<AverageDTO> getNoteDocAverage() {
-        return noteDocAverage;
+    public List<AverageDTO> getNoteMoyenneDocumentation() {
+        return noteMoyenneDocumentation;
     }
 
     /**
      * Définit les moyennes des notes documentation.
      *
-     * @param noteDocAverage la liste des {@link AverageDTO} pour {@code noteDoc} à affecter
+     * @param noteMoyenneDocumentation la liste des {@link AverageDTO} pour {@code noteDocumentation} à affecter
      */
-    public void setNoteDocAverage(List<AverageDTO> noteDocAverage) {
-        this.noteDocAverage = noteDocAverage;
+    public void setNoteMoyenneDocumentation(List<AverageDTO> noteMoyenneDocumentation) {
+        this.noteMoyenneDocumentation = noteMoyenneDocumentation;
     }
 
     /**

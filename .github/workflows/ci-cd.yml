@@ -113,8 +113,25 @@ jobs:
       contents: read
       pull-requests: write # commentaire de résultats sur la PR
     steps:
+      # Les secrets ne sont pas lisibles dans un `if` : on teste leur présence dans une étape
+      - name: Vérification des secrets Checkmarx
+        id: secrets
+        env:
+          CX_BASE_URI: ${{ secrets.CX_BASE_URI }}
+          CX_TENANT: ${{ secrets.CX_TENANT }}
+          CX_CLIENT_ID: ${{ secrets.CX_CLIENT_ID }}
+          CX_CLIENT_SECRET: ${{ secrets.CX_CLIENT_SECRET }}
+        run: |
+          if [ -n "$CX_BASE_URI" ] && [ -n "$CX_TENANT" ] && [ -n "$CX_CLIENT_ID" ] && [ -n "$CX_CLIENT_SECRET" ]; then
+            echo "presents=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presents=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Checkmarx ignoré::Secrets CX_BASE_URI, CX_TENANT, CX_CLIENT_ID ou CX_CLIENT_SECRET absents : analyse non exécutée."
+          fi
       - uses: actions/checkout@v7
+        if: steps.secrets.outputs.presents == 'true'
       - name: Analyse Checkmarx One
+        if: steps.secrets.outputs.presents == 'true'
         uses: checkmarx/ast-github-action@2.3.48
         with:
           base_uri: ${{ secrets.CX_BASE_URI }}
@@ -130,20 +147,36 @@ jobs:
     needs: tests-unitaires-back
     runs-on: ubuntu-latest
     steps:
+      - name: Vérification des secrets SonarQube
+        id: secrets
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          if [ -n "$SONAR_HOST_URL" ] && [ -n "$SONAR_TOKEN" ]; then
+            echo "presents=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presents=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=SonarQube ignoré::Secrets SONAR_HOST_URL ou SONAR_TOKEN absents : analyse non exécutée."
+          fi
       - uses: actions/checkout@v7
+        if: steps.secrets.outputs.presents == 'true'
         with:
           fetch-depth: 0 # historique complet pour le blame et la détection du nouveau code
       - uses: actions/setup-java@v6
+        if: steps.secrets.outputs.presents == 'true'
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
       - name: Récupération des classes compilées et de la couverture
+        if: steps.secrets.outputs.presents == 'true'
         uses: actions/download-artifact@v8
         with:
           name: build-sonar
           path: rest/target/
       - name: Analyse SonarQube et quality gate
+        if: steps.secrets.outputs.presents == 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

@@ -387,6 +387,8 @@ Le job de déploiement utilise l'environnement GitHub `production` : on peut y e
 
 La publication sur GHCR utilise le `GITHUB_TOKEN` du workflow.
 
+Tant que les secrets Checkmarx ou SonarQube ne sont pas tous renseignés, le job correspondant n'exécute pas l'analyse : il réussit avec un avertissement visible dans le résumé de l'exécution, et ne bloque donc pas le déploiement.
+
 ### Préparation du namespace OpenShift (une seule fois)
 
 ```bash

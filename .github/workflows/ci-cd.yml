@@ -128,9 +128,24 @@ jobs:
           cache: npm
           cache-dependency-path: front/package-lock.json
       - run: npm ci --ignore-scripts
-      - name: Installation de Chromium
-        # Binaire installé par npm ci (version fixée par package-lock.json), pas npx
+      # Le navigateur dépend de la version de Playwright : elle sert de clé de cache
+      - name: Version de Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur Playwright
+        id: cache-playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      # Binaire installé par npm ci (version fixée par package-lock.json), pas npx
+      - name: Installation de Chromium et de ses dépendances système
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: ./node_modules/.bin/playwright install --with-deps chromium
+      # Navigateur restauré du cache : seules les bibliothèques système (apt) restent à installer
+      - name: Installation des dépendances système de Chromium
+        if: steps.cache-playwright.outputs.cache-hit == 'true'
+        run: ./node_modules/.bin/playwright install-deps chromium
       # Playwright démarre l'API en profil test (H2, port 8080) puis ng serve (port 4201)
       - name: Tests Playwright
         run: npm run e2e

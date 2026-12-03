@@ -1,0 +1,60 @@
+# IMAGE_PLACEHOLDER est remplacé par la CI par l'image construite (tag = SHA du commit).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notavis
+  labels:
+    app: notavis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notavis
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: notavis
+    spec:
+      containers:
+        - name: notavis
+          image: IMAGE_PLACEHOLDER
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: notavis-db
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: logs
+              mountPath: /tmp/logs
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 768Mi
+          # Sondes TCP : les endpoints /actuator sont soumis à l'authentification Spring Security
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: notavis-config
+        - name: logs
+          emptyDir: {}

@@ -1,0 +1,27 @@
+# Configuration Spring de l'application déployée, montée dans /app/config/application.properties.
+# Les identifiants de la base viennent du secret notavis-db (voir README, section CI/CD).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notavis-config
+  labels:
+    app: notavis
+data:
+  application.properties: |
+    server.port=8080
+    # Derrière la route OpenShift (TLS terminé au routeur)
+    server.forward-headers-strategy=framework
+
+    spring.datasource.url=${DB_URL}
+    spring.datasource.username=${DB_USERNAME}
+    spring.datasource.password=${DB_PASSWORD}
+
+    spring.jpa.hibernate.ddl-auto=update
+    spring.sql.init.mode=never
+    spring.jpa.open-in-view=false
+    spring.jpa.hibernate.naming.implicit-strategy=org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
+    spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
+    spring.h2.console.enabled=false
+
+    app.utilisateur.change-code-first-login-path=/notavis/utilisateurs/change-code-first-login

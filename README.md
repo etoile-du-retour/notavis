@@ -22,6 +22,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 - [Sécurité](#sécurité)
 - [Tests](#tests)
 - [Logs](#logs)
+- [CI/CD](#cicd)
 
 ---
 
@@ -58,6 +59,9 @@ notavis/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
 ├── mvnw, mvnw.cmd                  # Maven Wrapper (Linux/macOS, Windows)
 ├── .mvn/wrapper/                   # version de Maven utilisée par le wrapper
+├── .github/workflows/ci-cd.yml     # pipeline GitHub Actions (voir CI/CD)
+├── Dockerfile                      # image d'exécution de l'API (déploiement OpenShift)
+├── openshift/                      # manifestes OpenShift (ConfigMap, Deployment, Service, Route)
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
 └── rest/                           # Module applicatif (artifactId notavis-rest)
     ├── pom.xml
@@ -357,3 +361,66 @@ Les tests du formulaire d'avis (Vitest) se lancent à part, depuis `front/`, ave
 | `logback-dev.xml` | Profil dev : sortie console |
 | `logback-container.xml` | Exécution conteneurisée : console, fichier JSON (encodeur Logstash) et fichier dédié au logger de sécurité `loggerSecu`, avec rotation, dans `${LOGGING_PATH:-/tmp/logs}` |
 | `logback-test.xml` | Tests : sortie console |
+
+## CI/CD
+
+Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) s'exécute sur chaque pull request vers `main`, sur chaque push sur `main` et à la demande (`workflow_dispatch`).
+
+| Job | Dépend de | Contenu |
+|---|---|---|
+| Tests unitaires (back) | — | `./mvnw verify -DskipITs=true` : Surefire, rapport JaCoCo et JAR exécutable (publiés comme artefacts) |
+| Tests unitaires (front) | — | `npm ci`, `ng test --watch=false` (Vitest) et `ng build` dans `front/` |
+| Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
+| Checkmarx | — | Analyse SAST et SCA Checkmarx One (projet `notavis`) ; échoue dès une vulnérabilité de sévérité haute |
+| SonarQube | Tests unitaires (back) | Analyse Maven (`sonar:sonar`) à partir des classes et de la couverture JaCoCo du job de tests, en attendant la quality gate |
+| Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis application des manifestes de [`openshift/`](openshift) et attente du rollout |
+
+Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
+
+### Secrets GitHub à créer
+
+| Secret | Usage |
+|---|---|
+| `CX_BASE_URI`, `CX_TENANT`, `CX_CLIENT_ID`, `CX_CLIENT_SECRET` | Connexion à Checkmarx One (client OAuth) |
+| `SONAR_HOST_URL`, `SONAR_TOKEN` | Serveur SonarQube et jeton d'analyse |
+| `OPENSHIFT_SERVER`, `OPENSHIFT_TOKEN`, `OPENSHIFT_NAMESPACE` | URL de l'API du cluster, jeton d'un compte de service ayant le rôle `edit` sur le namespace, namespace cible |
+
+La publication sur GHCR utilise le `GITHUB_TOKEN` du workflow.
+
+### Préparation du namespace OpenShift (une seule fois)
+
+```bash
+# Identifiants MySQL, injectés en variables d'environnement dans le conteneur
+oc create secret generic notavis-db \
+  --from-literal=DB_URL='jdbc:mysql://<hôte>:3306/notavis' \
+  --from-literal=DB_USERNAME='<utilisateur>' \
+  --from-literal=DB_PASSWORD='<mot de passe>'
+
+# Si le package GHCR est privé : secret de pull lié au compte de service default
+oc create secret docker-registry ghcr-pull --docker-server=ghcr.io \
+  --docker-username='<utilisateur GitHub>' --docker-password='<PAT read:packages>'
+oc secrets link default ghcr-pull --for=pull
+
+# Compte de service utilisé par la CI (son jeton va dans OPENSHIFT_TOKEN)
+oc create serviceaccount github-actions
+oc policy add-role-to-user edit -z github-actions
+oc create token github-actions --duration=8760h
+```
+
+### Image et manifestes
+
+- [`Dockerfile`](Dockerfile) : image `eclipse-temurin:21-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
+- [`openshift/configmap.yaml`](openshift/configmap.yaml) : `application.properties` de l'application déployée (MySQL via le secret `notavis-db`, `ddl-auto=update`, console H2 désactivée).
+- [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
+- [`openshift/service.yaml`](openshift/service.yaml) et [`openshift/route.yaml`](openshift/route.yaml) : exposition HTTPS (TLS terminé au routeur, HTTP redirigé).
+
+Construire et lancer l'image en local :
+
+```bash
+./mvnw package -DskipTests
+docker build -t notavis .
+docker run --rm -p 8080:8080 -v "$PWD/config-local:/app/config" \
+  -e DB_URL=... -e DB_USERNAME=... -e DB_PASSWORD=... notavis
+```
+
+où `config-local/application.properties` reprend le contenu de la ConfigMap.

@@ -108,7 +108,7 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 
 - **JDK 17 ou plus récent** (le build est vérifié avec le JDK 21)
 - **Maven** : inutile de l'installer, le Maven Wrapper du dépôt télécharge Maven 3.10.2 au premier lancement (voir [Build et lancement](#build-et-lancement)).
-- **MySQL** pour le profil `dev` uniquement. Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
+- **MySQL** pour le profil `dev` uniquement, installé sur le poste ou lancé avec Docker (voir [Base MySQL avec Docker](#base-mysql-avec-docker)). Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
 - **Node.js 22.22+ ou 24.15+** et npm, pour le formulaire d'avis Angular (`front/`) uniquement.
 
 Toutes les dépendances viennent de Maven Central (et du registre npm pour `front/`) : aucun dépôt privé n'est nécessaire.
@@ -168,6 +168,28 @@ DB_URL='jdbc:mysql://localhost:3306/notavis' DB_USERNAME=feedback DB_PASSWORD=se
 ```
 
 `spring-boot:test-run` lance l'application avec le classpath de test, ce qui charge `src/test/resources/data.sql`. Avec `spring-boot:run`, la base H2 du profil `test` démarre vide.
+
+### Base MySQL avec Docker
+
+Le profil `dev` a besoin d'un serveur MySQL sur `localhost:3306`. Sans lui, le démarrage échoue avec `Unable to determine Dialect without JDBC metadata` : Hibernate n'arrive pas à se connecter à la base. Si MySQL n'est pas installé sur le poste, lancez-le dans un conteneur (Docker Desktop doit être démarré) :
+
+```bash
+docker run -d --name notavis-mysql -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=root \
+  -e MYSQL_DATABASE=notavis \
+  -e MYSQL_USER=feedback \
+  -e MYSQL_PASSWORD=secret \
+  mysql:8
+```
+
+Le conteneur crée la base `notavis` et l'utilisateur `feedback` / `secret` utilisés par la commande du profil `dev` ci-dessus. MySQL met une dizaine de secondes à être prêt après le premier lancement. Ensuite :
+
+```bash
+docker start notavis-mysql   # redémarrer la base (les données sont conservées)
+docker stop notavis-mysql    # l'arrêter
+```
+
+Les données restent dans le conteneur tant qu'il n'est pas supprimé (`docker rm`).
 
 Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec`. Construisez-le avec le profil Maven `dev` pour y inclure `application-dev.properties` :
 

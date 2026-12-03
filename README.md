@@ -369,14 +369,14 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 | Job | Dépend de | Contenu |
 |---|---|---|
 | Tests unitaires (back) | — | `./mvnw verify -DskipITs=true` : Surefire, rapport JaCoCo et JAR exécutable (publiés comme artefacts) |
-| Tests unitaires (front) | — | `npm ci`, `ng test --watch=false` (Vitest) et `ng build` dans `front/` |
+| Tests unitaires (front) | — | `npm ci --ignore-scripts`, `npm test -- --watch=false` (Vitest) et `npm run build` dans `front/` |
 | Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
 | Analyse du code (Semgrep) | — | SAST avec les règles publiques `p/java`, `p/typescript`, `p/owasp-top-ten` et `p/secrets` (hors tests et bibliothèques statiques) ; échoue sur un résultat de sévérité `ERROR`. Rapport SARIF publié comme artefact |
 | Analyse des dépendances (Trivy) | — | Vulnérabilités des dépendances Maven et npm ; échoue sur une vulnérabilité haute ou critique ayant un correctif |
 | SonarQube Cloud | Tests unitaires (back) | Analyse Maven (`sonar:sonar`) à partir des classes et de la couverture JaCoCo du job de tests, en attendant la quality gate |
 | Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé et analysée par Trivy, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis déploiement de MySQL et de l'application (manifestes de [`openshift/`](openshift)) et attente du rollout |
 
-Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
+Les actions tierces sont épinglées sur un SHA de commit, comme le demande SonarQube Cloud. Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
 
 ### SonarQube Cloud (une seule fois)
 

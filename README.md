@@ -56,6 +56,8 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 ```
 notavis/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
+├── mvnw, mvnw.cmd                  # Maven Wrapper (Linux/macOS, Windows)
+├── .mvn/wrapper/                   # version de Maven utilisée par le wrapper
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
 └── rest/                           # Module applicatif (artifactId notavis-rest)
     ├── pom.xml
@@ -105,7 +107,7 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 ## Prérequis
 
 - **JDK 17 ou plus récent** (le build est vérifié avec le JDK 21)
-- **Maven 3.9+**
+- **Maven** : inutile de l'installer, le Maven Wrapper du dépôt télécharge Maven 3.10.2 au premier lancement (voir [Build et lancement](#build-et-lancement)).
 - **MySQL** pour le profil `dev` uniquement. Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
 - **Node.js 22.22+ ou 24.15+** et npm, pour le formulaire d'avis Angular (`front/`) uniquement.
 
@@ -141,11 +143,15 @@ Propriété applicative :
 
 ## Build et lancement
 
+Le build passe par le **Maven Wrapper** : `./mvnw` sous Linux et macOS, `mvnw.cmd` sous Windows. Il télécharge la version de Maven fixée dans `.mvn/wrapper/maven-wrapper.properties` (3.10.2) dans `~/.m2/wrapper`, puis l'utilise. Les exemples ci-dessous utilisent `./mvnw` ; sous Windows, remplacez-le par `mvnw.cmd` (ou `..\mvnw.cmd` depuis `rest/`). Un Maven installé sur le poste (`mvn`) fonctionne aussi.
+
+> **Erreur `PKIX path building failed`** : un antivirus ou un proxy d'entreprise qui inspecte le trafic HTTPS remplace les certificats des dépôts Maven par le sien, inconnu de Java. Sous Windows, faites utiliser à Java le magasin de certificats du système en définissant la variable d'environnement `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT`.
+
 Depuis la racine du dépôt :
 
 ```bash
 # Compilation, tests unitaires et tests d'intégration Karate
-mvn clean verify
+./mvnw clean verify
 ```
 
 Pour lancer l'application, placez-vous dans le module `rest/`. Faites un `clean` quand vous changez de profil Maven : des fichiers d'un profil précédent peuvent rester dans `target/classes`, par exemple `logback-test.xml`, que Logback charge en priorité.
@@ -154,11 +160,11 @@ Pour lancer l'application, placez-vous dans le module `rest/`. Faites un `clean`
 cd rest
 
 # Profil test : H2 en mémoire, port 8080, comptes de démonstration (voir ci-dessous)
-mvn clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
+../mvnw clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
 
 # Profil dev : MySQL, port 8081
 DB_URL='jdbc:mysql://localhost:3306/notavis' DB_USERNAME=feedback DB_PASSWORD=secret \
-  mvn clean spring-boot:run -P dev -Dspring-boot.run.profiles=dev
+  ../mvnw clean spring-boot:run -P dev -Dspring-boot.run.profiles=dev
 ```
 
 `spring-boot:test-run` lance l'application avec le classpath de test, ce qui charge `src/test/resources/data.sql`. Avec `spring-boot:run`, la base H2 du profil `test` démarre vide.
@@ -166,7 +172,7 @@ DB_URL='jdbc:mysql://localhost:3306/notavis' DB_USERNAME=feedback DB_PASSWORD=se
 Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec`. Construisez-le avec le profil Maven `dev` pour y inclure `application-dev.properties` :
 
 ```bash
-mvn clean package -P dev -DskipTests
+./mvnw clean package -P dev -DskipTests
 java -jar rest/target/notavis-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
 ```
 
@@ -184,7 +190,7 @@ Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 2
 
 ```bash
 # API en profil test (port 8080), depuis rest/
-mvn clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
+../mvnw clean spring-boot:test-run -P test -Dspring-boot.run.profiles=test
 
 # Front (port 4200), depuis front/
 npm install
@@ -287,7 +293,7 @@ Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire`
 Les tests unitaires (756 tests, dans `rest/src/test/java/.../unit`) couvrent les modèles, DTO, DAO, services, contrôleurs, configuration de sécurité, exceptions et logger. Ils sont exécutés par Surefire, qui exclut le tag JUnit `integration`.
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 ### Tests d'intégration (Karate)
@@ -305,11 +311,11 @@ mvn test
 
 ```bash
 # Tests unitaires + tests d'intégration
-mvn verify
+./mvnw verify
 
 # Ignorer l'une ou l'autre des familles de tests
-mvn verify -DskipUTs=true
-mvn verify -DskipITs=true
+./mvnw verify -DskipUTs=true
+./mvnw verify -DskipITs=true
 ```
 
 L'environnement Karate se choisit avec `-Dkarate.env` (`local` par défaut ; `dev`, `rec_moe`, `rec_moa` sont prévus dans `karate-config.js` mais leurs URL restent à renseigner). Les scénarios sont écrits pour des réponses JSON non encapsulées : ils doivent cibler une application en profil `test`, pas `dev`.

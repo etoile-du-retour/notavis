@@ -372,7 +372,7 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 | Tests unitaires (front) | — | `npm ci --ignore-scripts`, `npm test -- --watch=false` (Vitest) et `npm run build` dans `front/` |
 | Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
 | Analyse du code (Semgrep) | — | SAST avec les règles publiques `p/java`, `p/typescript`, `p/owasp-top-ten` et `p/secrets` (hors tests et bibliothèques statiques) ; échoue sur un résultat de sévérité `ERROR`. Rapport SARIF publié comme artefact |
-| Analyse des dépendances (Trivy) | — | Vulnérabilités des dépendances Maven et npm ; échoue sur une vulnérabilité haute ou critique ayant un correctif |
+| Analyse Trivy (dépendances, configuration, secrets) | — | Vulnérabilités des dépendances Maven et npm (échec si haute ou critique avec correctif), erreurs de configuration du `Dockerfile` et des manifestes `openshift/`, et secrets en clair dans le dépôt ; échoue sur un résultat de sévérité haute ou critique |
 | SonarQube Cloud | Tests unitaires (back) | Analyse Maven (`sonar:sonar`) à partir des classes et de la couverture JaCoCo du job de tests, en attendant la quality gate |
 | Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé et analysée par Trivy, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis déploiement de MySQL et de l'application (manifestes de [`openshift/`](openshift)) et attente du rollout |
 

@@ -132,17 +132,18 @@ jobs:
           retention-days: 7
 
   sca-trivy:
-    name: Analyse des dépendances (Trivy)
+    name: Analyse Trivy (dépendances, configuration, secrets)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       # Action épinglée sur le SHA de v0.36.0 (des tags de trivy-action ont été compromis en 2026)
-      - name: Vulnérabilités des dépendances Maven et npm
+      # vuln : dépendances Maven et npm ; misconfig : Dockerfile et manifestes openshift/ ; secret : secrets en clair
+      - name: Dépendances, configuration et secrets
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
-          scanners: vuln
+          scanners: vuln,misconfig,secret
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'

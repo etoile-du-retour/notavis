@@ -19,4 +19,12 @@ describe('App', () => {
     expect(el.querySelector('main button')?.textContent).toContain('Laissez votre avis');
     expect(el.querySelector('app-feedback-dialog')).not.toBeNull();
   });
+
+  it("affiche le logo et le nom de l'application dans l'en-tête", async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const entete = (fixture.nativeElement as HTMLElement).querySelector('header');
+    expect(entete?.querySelector('img')?.getAttribute('src')).toBe('favicon.svg');
+    expect(entete?.textContent).toContain('Notavis');
+  });
 });

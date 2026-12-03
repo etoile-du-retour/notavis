@@ -33,9 +33,19 @@ spec:
       labels:
         app: notavis-mysql
     spec:
+      # Pas de runAsUser : OpenShift attribue lui-même un UID non root au conteneur
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: mysql
           image: quay.io/sclorg/mysql-80-c9s:c9s
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           ports:
             - name: mysql
               containerPort: 3306
@@ -60,6 +70,12 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql/data
+            # Dossiers écrits par l'image en plus des données (système de fichiers en lecture seule) :
+            # configuration générée au démarrage (vide dans l'image) et socket local /tmp/mysql.sock
+            - name: config
+              mountPath: /etc/my.cnf.d
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -80,6 +96,10 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: notavis-mysql
+        - name: config
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

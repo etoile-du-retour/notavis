@@ -438,9 +438,9 @@ La publication sur GHCR utilise le `GITHUB_TOKEN` du workflow. Tant que `SONAR_T
 ### Image et manifestes
 
 - [`Dockerfile`](Dockerfile) : image `eclipse-temurin:21-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
-- [`openshift/mysql.yaml`](openshift/mysql.yaml) : base MySQL 8 du namespace (image `quay.io/sclorg/mysql-80-c9s`, prévue pour OpenShift), volume persistant de 1 Gi, service `notavis-mysql:3306`. Identifiants lus dans le secret `notavis-db` ; la CI l'applique et attend qu'elle soit prête avant de déployer l'application.
+- [`openshift/mysql.yaml`](openshift/mysql.yaml) : base MySQL 8 du namespace (image `quay.io/sclorg/mysql-80-c9s`, prévue pour OpenShift), volume persistant de 1 Gi, service `notavis-mysql:3306`, contexte de sécurité restreint (lecture seule sauf les données, `/etc/my.cnf.d` et `/tmp`). Identifiants lus dans le secret `notavis-db` ; la CI l'applique et attend qu'elle soit prête avant de déployer l'application.
 - [`openshift/configmap.yaml`](openshift/configmap.yaml) : `application.properties` de l'application déployée (MySQL via le secret `notavis-db`, `ddl-auto=update`, console H2 désactivée).
-- [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
+- [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, contexte de sécurité restreint (non root, sans capacités, système de fichiers en lecture seule sauf `/tmp`), sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
 - [`openshift/service.yaml`](openshift/service.yaml) et [`openshift/route.yaml`](openshift/route.yaml) : exposition HTTPS (TLS terminé au routeur, HTTP redirigé).
 
 Construire et lancer l'image en local :

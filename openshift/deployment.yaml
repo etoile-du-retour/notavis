@@ -17,9 +17,19 @@ spec:
       labels:
         app: notavis
     spec:
+      # Pas de runAsUser : OpenShift attribue lui-même un UID non root au conteneur
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: notavis
           image: IMAGE_PLACEHOLDER
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           ports:
             - name: http
               containerPort: 8080
@@ -44,8 +54,10 @@ spec:
             - name: config
               mountPath: /app/config
               readOnly: true
-            - name: logs
-              mountPath: /tmp/logs
+            # Seul dossier inscriptible (système de fichiers en lecture seule) : fichiers temporaires
+            # de Tomcat et de la JVM, et logs dans /tmp/logs (LOGGING_PATH)
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -70,5 +82,5 @@ spec:
         - name: config
           configMap:
             name: notavis-config
-        - name: logs
+        - name: tmp
           emptyDir: {}

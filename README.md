@@ -225,6 +225,7 @@ npm install
 npm start           # http://localhost:4200, API en profil test (port 8080)
 npm run start:dev   # http://localhost:4200, API en profil dev (port 8081)
 npm test            # tests unitaires (Vitest)
+npm run e2e         # tests d'intégration (Playwright), voir ci-dessous
 ```
 
 En développement, le serveur Angular relaie les appels `/feedback/**` vers l'API : `npm start` vise `http://localhost:8080` (`front/proxy.conf.json`), `npm run start:dev` vise `http://localhost:8081` (`front/proxy.conf.dev.json`). Si l'API ne tourne pas sur le port visé, l'envoi d'un avis échoue avec `502 Bad Gateway`. Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
@@ -353,7 +354,10 @@ La couverture est mesurée par JaCoCo (rapport généré en phase `verify`).
 
 ### Tests du front Angular
 
-Les tests du formulaire d'avis (Vitest) se lancent à part, depuis `front/`, avec `npm test`.
+Les tests du formulaire d'avis se lancent à part, depuis `front/` :
+
+- `npm test` : tests unitaires (Vitest) ;
+- `npm run e2e` : tests d'intégration (Playwright, Chromium). Ils pilotent le formulaire dans un vrai navigateur, contre l'API en profil `test`, et vérifient avec `GET /feedback/all` que l'avis est bien enregistré. Détails dans [`front/README.md`](front/README.md#tests-dintégration-playwright).
 
 ## Logs
 
@@ -372,6 +376,7 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 |---|---|---|
 | Tests unitaires (back) | — | `./mvnw verify -DskipITs=true` : Surefire, rapport JaCoCo et JAR exécutable (publiés comme artefacts) |
 | Tests unitaires (front) | — | `npm ci --ignore-scripts`, `npm test -- --watch=false` (Vitest) et `npm run build` dans `front/` |
+| Tests d'intégration (front, Playwright) | Tests unitaires (front) | `npx playwright install --with-deps chromium` puis `npm run e2e` dans `front/` : Playwright démarre l'API en profil `test` et le front, puis joue les scénarios du formulaire d'avis (rapport HTML et traces publiés comme artefacts) |
 | Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
 | Analyse du code (Semgrep) | — | SAST avec les règles publiques `p/java`, `p/typescript`, `p/owasp-top-ten` et `p/secrets` (hors tests et bibliothèques statiques) ; échoue sur un résultat de sévérité `ERROR`. Rapport SARIF publié comme artefact |
 | Analyse Trivy (dépendances, configuration, secrets) | — | Vulnérabilités des dépendances Maven et npm (échec si haute ou critique avec correctif), erreurs de configuration du `Dockerfile` et des manifestes `openshift/`, et secrets en clair dans le dépôt ; échoue sur un résultat de sévérité haute ou critique |

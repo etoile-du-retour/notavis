@@ -1,0 +1,86 @@
+# IMAGE_PLACEHOLDER est remplacé par la CI par l'image construite (tag = SHA du commit).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notavis
+  labels:
+    app: notavis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notavis
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: notavis
+    spec:
+      # Pas de runAsUser : OpenShift attribue lui-même un UID non root au conteneur
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: notavis
+          image: IMAGE_PLACEHOLDER
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8080
+          # Clés choisies une à une : le secret contient aussi MYSQL_ROOT_PASSWORD, réservé à MySQL
+          env:
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            # Seul dossier inscriptible (système de fichiers en lecture seule) : fichiers temporaires
+            # de Tomcat et de la JVM, et logs dans /tmp/logs (LOGGING_PATH)
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 768Mi
+          # Sondes TCP : les endpoints /actuator sont soumis à l'authentification Spring Security
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: notavis-config
+        - name: tmp
+          emptyDir: {}

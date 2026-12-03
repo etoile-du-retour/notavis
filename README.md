@@ -22,6 +22,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 - [Sécurité](#sécurité)
 - [Tests](#tests)
 - [Logs](#logs)
+- [CI/CD](#cicd)
 
 ---
 
@@ -48,7 +49,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 | Export | Apache Commons CSV, Jackson 2 |
 | Documentation API | springdoc-openapi (Swagger UI) |
 | Tests | JUnit 5, Mockito, Spring Boot Test, Spring Security Test, Karate 1.4.1 |
-| Qualité | JaCoCo, Sonar |
+| Qualité | JaCoCo, SonarQube Cloud, Semgrep, Trivy |
 | Logs | Logback, `logstash-logback-encoder` |
 
 ## Structure du projet
@@ -58,6 +59,9 @@ notavis/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
 ├── mvnw, mvnw.cmd                  # Maven Wrapper (Linux/macOS, Windows)
 ├── .mvn/wrapper/                   # version de Maven utilisée par le wrapper
+├── .github/workflows/ci-cd.yml     # pipeline GitHub Actions (voir CI/CD)
+├── Dockerfile                      # image d'exécution de l'API (déploiement OpenShift)
+├── openshift/                      # manifestes OpenShift (MySQL, ConfigMap, Deployment, Service, Route)
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
 └── rest/                           # Module applicatif (artifactId notavis-rest)
     ├── pom.xml
@@ -357,3 +361,95 @@ Les tests du formulaire d'avis (Vitest) se lancent à part, depuis `front/`, ave
 | `logback-dev.xml` | Profil dev : sortie console |
 | `logback-container.xml` | Exécution conteneurisée : console, fichier JSON (encodeur Logstash) et fichier dédié au logger de sécurité `loggerSecu`, avec rotation, dans `${LOGGING_PATH:-/tmp/logs}` |
 | `logback-test.xml` | Tests : sortie console |
+
+## CI/CD
+
+Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) s'exécute sur chaque pull request vers `main`, sur chaque push sur `main` et à la demande (`workflow_dispatch`). Il ne demande que des services gratuits : Semgrep et Trivy tournent dans le pipeline sans compte, l'analyse de qualité utilise SonarQube Cloud et le déploiement vise le Red Hat Developer Sandbox.
+
+| Job | Dépend de | Contenu |
+|---|---|---|
+| Tests unitaires (back) | — | `./mvnw verify -DskipITs=true` : Surefire, rapport JaCoCo et JAR exécutable (publiés comme artefacts) |
+| Tests unitaires (front) | — | `npm ci --ignore-scripts`, `npm test -- --watch=false` (Vitest) et `npm run build` dans `front/` |
+| Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
+| Analyse du code (Semgrep) | — | SAST avec les règles publiques `p/java`, `p/typescript`, `p/owasp-top-ten` et `p/secrets` (hors tests et bibliothèques statiques) ; échoue sur un résultat de sévérité `ERROR`. Rapport SARIF publié comme artefact |
+| Analyse Trivy (dépendances, configuration, secrets) | — | Vulnérabilités des dépendances Maven et npm (échec si haute ou critique avec correctif), erreurs de configuration du `Dockerfile` et des manifestes `openshift/`, et secrets en clair dans le dépôt ; échoue sur un résultat de sévérité haute ou critique |
+| SonarQube Cloud | Tests unitaires (back) | Analyse Maven (`sonar:sonar`) à partir des classes et de la couverture JaCoCo du job de tests, en attendant la quality gate |
+| Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé et analysée par Trivy, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis déploiement de MySQL et de l'application (manifestes de [`openshift/`](openshift)) et attente du rollout |
+
+Les actions tierces sont épinglées sur un SHA de commit, comme le demande SonarQube Cloud. Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
+
+### SonarQube Cloud (une seule fois)
+
+1. Se connecter sur [sonarcloud.io](https://sonarcloud.io) avec son compte GitHub, créer une organisation liée à son compte GitHub, puis importer le dépôt `notavis` (l'offre gratuite accepte les dépôts privés dans la limite de lignes de code de l'offre).
+2. Dans le projet, *Administration → Analysis Method* : désactiver l'analyse automatique, l'analyse étant faite par la CI.
+3. Générer un jeton (*My Account → Security*).
+
+### Red Hat Developer Sandbox (une seule fois)
+
+Le [Developer Sandbox](https://developers.redhat.com/developer-sandbox) est un OpenShift gratuit (compte Red Hat) : un namespace imposé (`<utilisateur>-dev`), des ressources limitées, un accès à renouveler tous les 30 jours, et des pods arrêtés automatiquement après 12 heures (relancer avec `oc scale deployment/notavis-mysql deployment/notavis --replicas=1`, ou par un nouveau déploiement).
+
+Depuis la console web, *menu utilisateur → Copy login command* donne la commande `oc login` ; la CLI `oc` se télécharge depuis *? → Command Line Tools*. Ensuite :
+
+```bash
+# Identifiants de la base : utilisés par MySQL (openshift/mysql.yaml) et par l'application
+oc create secret generic notavis-db \
+  --from-literal=DB_URL='jdbc:mysql://notavis-mysql:3306/notavis' \
+  --from-literal=DB_USERNAME='notavis' \
+  --from-literal=DB_PASSWORD='<mot de passe>' \
+  --from-literal=MYSQL_ROOT_PASSWORD='<mot de passe root>'
+
+# Le package GHCR d'un dépôt privé est privé : secret de pull lié au compte de service default
+oc create secret docker-registry ghcr-pull --docker-server=ghcr.io \
+  --docker-username='<utilisateur GitHub>' --docker-password='<PAT classique avec le scope read:packages>'
+oc secrets link default ghcr-pull --for=pull
+
+# Compte de service utilisé par la CI, avec un jeton sans expiration (il va dans OPENSHIFT_TOKEN)
+oc create serviceaccount github-actions
+oc policy add-role-to-user edit -z github-actions
+oc apply -f - <<'YAML'
+apiVersion: v1
+kind: Secret
+metadata:
+  name: github-actions-token
+  annotations:
+    kubernetes.io/service-account.name: github-actions
+type: kubernetes.io/service-account-token
+YAML
+oc get secret github-actions-token -o jsonpath='{.data.token}' | base64 -d
+```
+
+Après le premier déploiement, la base est vide : créez le premier compte administrateur comme en profil `dev` (voir [Comptes utilisateurs](#comptes-utilisateurs)), en vous connectant à MySQL avec `oc rsh deployment/notavis-mysql`, puis redémarrez l'application (`oc rollout restart deployment/notavis`) pour que `PasswordMigrationService` hache le mot de passe.
+
+### Secrets et variables GitHub
+
+À créer dans *Settings → Secrets and variables → Actions* (ou avec `gh secret set` / `gh variable set`) :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `SONAR_TOKEN` | secret | Jeton SonarQube Cloud |
+| `SONAR_ORGANIZATION` | variable | Clé de l'organisation SonarQube Cloud |
+| `SONAR_PROJECT_KEY` | variable (facultative) | Clé du projet, si elle diffère de `<organisation>_notavis` |
+| `OPENSHIFT_SERVER` | secret | URL de l'API du cluster (`--server` de la commande de connexion) |
+| `OPENSHIFT_TOKEN` | secret | Jeton du compte de service `github-actions` |
+| `OPENSHIFT_NAMESPACE` | secret | Namespace du Sandbox (`<utilisateur>-dev`) |
+
+La publication sur GHCR utilise le `GITHUB_TOKEN` du workflow. Tant que `SONAR_TOKEN` ou `SONAR_ORGANIZATION` manque, le job SonarQube Cloud n'exécute pas l'analyse : il réussit avec un avertissement visible dans le résumé de l'exécution.
+
+### Image et manifestes
+
+- [`Dockerfile`](Dockerfile) : image `eclipse-temurin:21-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
+- [`openshift/mysql.yaml`](openshift/mysql.yaml) : base MySQL 8 du namespace (image `quay.io/sclorg/mysql-80-c9s`, prévue pour OpenShift), volume persistant de 1 Gi, service `notavis-mysql:3306`, contexte de sécurité restreint (lecture seule sauf les données, `/var/lib/mysql`, `/etc/my.cnf.d`, `/tmp` et `/var/tmp`). Identifiants lus dans le secret `notavis-db` ; la CI l'applique et attend qu'elle soit prête avant de déployer l'application.
+- [`openshift/configmap.yaml`](openshift/configmap.yaml) : `application.properties` de l'application déployée (MySQL via le secret `notavis-db`, `ddl-auto=update`, console H2 désactivée).
+- [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, contexte de sécurité restreint (non root, sans capacités, système de fichiers en lecture seule sauf `/tmp`), sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
+- [`openshift/service.yaml`](openshift/service.yaml) et [`openshift/route.yaml`](openshift/route.yaml) : exposition HTTPS (TLS terminé au routeur, HTTP redirigé).
+
+Construire et lancer l'image en local :
+
+```bash
+./mvnw package -DskipTests
+docker build -t notavis .
+docker run --rm -p 8080:8080 -v "$PWD/config-local:/app/config" \
+  -e DB_URL=... -e DB_USERNAME=... -e DB_PASSWORD=... notavis
+```
+
+où `config-local/application.properties` reprend le contenu de la ConfigMap.

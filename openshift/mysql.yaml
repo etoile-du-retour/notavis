@@ -1,0 +1,128 @@
+# Base MySQL 8 du namespace, utilisée par l'application (service notavis-mysql:3306).
+# Image sclorg : prévue pour OpenShift (UID arbitraire), configurée par les variables MYSQL_*.
+# Identifiants lus dans le secret notavis-db (voir README, section CI/CD).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notavis-mysql
+  # Volume ReadWriteOnce : l'ancien pod doit s'arrêter avant le démarrage du nouveau
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: notavis-mysql
+    spec:
+      # Pas de runAsUser : OpenShift attribue lui-même un UID non root au conteneur
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mysql
+          image: quay.io/sclorg/mysql-80-c9s:c9s
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: notavis
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_USERNAME
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_PASSWORD
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: MYSQL_ROOT_PASSWORD
+          # Système de fichiers en lecture seule : seuls ces dossiers sont inscriptibles (testé en local)
+          volumeMounts:
+            # Sockets mysql.sock et mysqlx.sock (le dossier ne contient que data/ dans l'image)
+            - name: home
+              mountPath: /var/lib/mysql
+            # Données, sur le volume persistant
+            - name: data
+              mountPath: /var/lib/mysql/data
+            # Configuration générée au démarrage (vide dans l'image)
+            - name: config
+              mountPath: /etc/my.cnf.d
+            # Socket local /tmp/mysql.sock utilisé pendant l'initialisation
+            - name: tmp
+              mountPath: /tmp
+            # Fichiers temporaires d'InnoDB
+            - name: var-tmp
+              mountPath: /var/tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "MYSQL_PWD=\"$MYSQL_PASSWORD\" mysqladmin -u \"$MYSQL_USER\" -h 127.0.0.1 ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: mysql
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: notavis-mysql
+        - name: home
+          emptyDir: {}
+        - name: config
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: var-tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  selector:
+    app: notavis-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql

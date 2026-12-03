@@ -1,0 +1,4 @@
+# Seuls le JAR exécutable et la configuration logback sont copiés dans l'image
+*
+!rest/target/notavis-rest-*-exec.jar
+!rest/src/main/resources/logback-container.xml

@@ -12,7 +12,7 @@ Elle contient deux notes de 1 à 5 étoiles et un commentaire libre :
 
 Les champs `librairie` (obligatoire), `applicationUtilisatrice` et `idTicketJira` sont passés en entrée du composant.
 
-Angular 22, composants standalone, sans zone.js, sans librairie d'UI.
+Angular 22, composants standalone, sans zone.js, sans bibliothèque d'UI.
 
 ## Lancer la démo
 
@@ -58,7 +58,7 @@ providers: [
 | Entrée / sortie | Rôle |
 |---|---|
 | `open` (liaison `[(open)]`) | Ouvre ou ferme la fenêtre |
-| `librairie` | Librairie évaluée, obligatoire |
+| `librairie` | Bibliothèque évaluée, obligatoire |
 | `applicationUtilisatrice` | Application qui affiche le formulaire, optionnelle |
 | `idTicketJira` | Ticket Jira à rattacher, optionnel |
 | `(envoye)` | Émis avec l'avis une fois enregistré (`201`) |

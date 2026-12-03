@@ -4,6 +4,8 @@ Application Spring Boot de **collecte et de suivi des retours utilisateurs** (fe
 
 Les applications consommatrices envoient un avis via une API REST publique (note des composants, note de la documentation, commentaire, ticket Jira). Le dossier [`front/`](front/README.md) fournit un formulaire d'avis Angular prêt à intégrer pour cela. Une interface web d'administration (Thymeleaf), protégée par authentification, présente un tableau de bord statistique, la liste des avis, des exports CSV/JSON et la gestion des comptes utilisateurs.
 
+> Application déployée : https://notavis-laureline-dev.apps.rm2.thpm.p1.openshiftapps.com/notavis/login (Red Hat Developer Sandbox, mise à jour par la CI à chaque push sur `main`, voir [CI/CD](#cicd)).
+
 > Anciennement **Outil Feedback**. Le préfixe d'URL `/feedback` est devenu `/notavis`, sauf pour les deux endpoints REST des feedbacks, `POST /feedback/addFeedback` et `GET /feedback/all`, qui ne changent pas : les applications consommatrices n'ont rien à modifier.
 
 ---
@@ -377,6 +379,16 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 | Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé et analysée par Trivy, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis déploiement de MySQL et de l'application (manifestes de [`openshift/`](openshift)) et attente du rollout |
 
 Les actions tierces sont épinglées sur un SHA de commit, comme le demande SonarQube Cloud. Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
+
+### Application déployée
+
+| | |
+|---|---|
+| Interface d'administration | https://notavis-laureline-dev.apps.rm2.thpm.p1.openshiftapps.com/notavis/login |
+| API d'envoi d'un avis | `POST https://notavis-laureline-dev.apps.rm2.thpm.p1.openshiftapps.com/feedback/addFeedback` |
+| Hébergement | Red Hat Developer Sandbox, namespace `laureline-dev` |
+
+Si l'application ne répond pas, ses pods ont probablement été arrêtés par le Sandbox (voir ci-dessous pour les relancer).
 
 ### SonarQube Cloud (une seule fois)
 

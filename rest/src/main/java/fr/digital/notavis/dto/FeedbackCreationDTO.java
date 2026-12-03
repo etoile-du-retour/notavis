@@ -19,8 +19,8 @@ import jakarta.validation.constraints.Max;
  * <ul>
  *   <li>{@code commentaire} — {@link NotNull}, {@link Size}{@code (max = 1000)}</li>
  *   <li>{@code librairie} — {@link NotNull}</li>
- *   <li>{@code noteComposants} — {@link Min}{@code (0)} / {@link Max}{@code (5)}</li>
- *   <li>{@code noteDocumentation} — {@link Min}{@code (0)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteComposants} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteDocumentation} — {@link Min}{@code (1)} / {@link Max}{@code (5)}</li>
  * </ul>
  *
  * <p>Les propriétés JSON inconnues sont ignorées ({@code @JsonIgnoreProperties(ignoreUnknown = true)})
@@ -52,13 +52,13 @@ public class FeedbackCreationDTO {
     @NotNull(message = "La librairie est obligatoire")
     private String librairie;
 
-    /** Note attribuée au composant. Valeur comprise entre {@code 0} et {@code 5} inclus. */
-    @Min(value = 0, message = "La note librairie doit être entre 0 et 5")
-    @Max(value = 5, message = "La note librairie doit être entre 0 et 5")
+    /** Note attribuée au composant. Valeur comprise entre {@code 1} et {@code 5} inclus. */
+    @Min(value = 1, message = "La note librairie doit être entre 1 et 5")
+    @Max(value = 5, message = "La note librairie doit être entre 1 et 5")
     private int noteComposants;
 
-    /** Note attribuée à la documentation (clarté, complétude, exemples). Valeur comprise entre {@code 0} et {@code 5} inclus. */
-    @Min(value = 0, message = "La note documentation doit être entre 0 et 5")
-    @Max(value = 5, message = "La note documentation doit être entre 0 et 5")
+    /** Note attribuée à la documentation (clarté, complétude, exemples). Valeur comprise entre {@code 1} et {@code 5} inclus. */
+    @Min(value = 1, message = "La note documentation doit être entre 1 et 5")
+    @Max(value = 5, message = "La note documentation doit être entre 1 et 5")
     private int noteDocumentation;
 }

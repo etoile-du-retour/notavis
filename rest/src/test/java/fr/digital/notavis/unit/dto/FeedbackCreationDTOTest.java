@@ -435,7 +435,7 @@ class FeedbackCreationDTOTest {
              */
             @ParameterizedTest
             @DisplayName("14 - Notes librairie invalides devraient générer des violations")
-            @ValueSource(ints = {-1, -5, 6, 10, 100})
+            @ValueSource(ints = {0, -1, -5, 6, 10, 100})
             void testInvalidNoteComposants_ShouldGenerateViolation(int invalidNote) {
                 // Given - Note librairie invalide
                 validFeedback.setNoteComposants(invalidNote);
@@ -447,7 +447,7 @@ class FeedbackCreationDTOTest {
                 assertThat(violations).hasSize(1);
                 ConstraintViolation<FeedbackCreationDTO> violation = violations.iterator().next();
                 assertThat(violation.getPropertyPath()).hasToString("noteComposants");
-                assertThat(violation.getMessage()).contains("La note librairie doit être entre 0 et 5");
+                assertThat(violation.getMessage()).contains("La note librairie doit être entre 1 et 5");
             }
 
             /**
@@ -459,7 +459,7 @@ class FeedbackCreationDTOTest {
              */
             @ParameterizedTest
             @DisplayName("15 - Notes documentation invalides devraient générer des violations")
-            @ValueSource(ints = {-1, -10, 6, 15, 50})
+            @ValueSource(ints = {0, -1, -10, 6, 15, 50})
             void testInvalidNoteDocumentation_ShouldGenerateViolation(int invalidNote) {
                 // Given - Note documentation invalide
                 validFeedback.setNoteDocumentation(invalidNote);
@@ -471,26 +471,25 @@ class FeedbackCreationDTOTest {
                 assertThat(violations).hasSize(1);
                 ConstraintViolation<FeedbackCreationDTO> violation = violations.iterator().next();
                 assertThat(violation.getPropertyPath()).hasToString("noteDocumentation");
-                assertThat(violation.getMessage()).contains("La note documentation doit être entre 0 et 5");
+                assertThat(violation.getMessage()).contains("La note documentation doit être entre 1 et 5");
             }
 
             /**
              * Teste la validation des notes valides.
              * <p>
-             * Vérifie que toutes les notes dans la plage 0-5 sont acceptées.
+             * Vérifie que toutes les notes dans la plage 1-5 sont acceptées.
              * </p>
              */
             @ParameterizedTest
             @DisplayName("16 - Notes valides ne devraient générer aucune violation")
             @CsvSource({
-                    "0, 0",
                     "1, 1",
                     "2, 2",
                     "3, 3",
                     "4, 4",
                     "5, 5",
-                    "0, 5",
-                    "5, 0"
+                    "1, 5",
+                    "5, 1"
             })
             void testValidNotes_ShouldHaveNoViolations(int noteComposants, int noteDocumentation) {
                 // Given - Notes valides
@@ -900,16 +899,16 @@ class FeedbackCreationDTOTest {
         /**
          * Teste le comportement avec des valeurs extrêmes pour les notes.
          * <p>
-         * Vérifie que les valeurs limites (0 et 5) sont correctement acceptées
+         * Vérifie que les valeurs limites (1 et 5) sont correctement acceptées
          * pour les deux types de notes.
          * </p>
          */
         @Test
         @DisplayName("29 - Les valeurs extrêmes des notes devraient être gérées correctement")
         void testExtremeNoteValues_ShouldBeHandledCorrectly() {
-            // Test avec notes minimales (0)
-            validFeedback.setNoteComposants(0);
-            validFeedback.setNoteDocumentation(0);
+            // Test avec notes minimales (1)
+            validFeedback.setNoteComposants(1);
+            validFeedback.setNoteDocumentation(1);
             assertThat(validator.validate(validFeedback)).isEmpty();
 
             // Test avec notes maximales (5)
@@ -918,12 +917,12 @@ class FeedbackCreationDTOTest {
             assertThat(validator.validate(validFeedback)).isEmpty();
 
             // Test avec combinaisons extrêmes
-            validFeedback.setNoteComposants(0);
+            validFeedback.setNoteComposants(1);
             validFeedback.setNoteDocumentation(5);
             assertThat(validator.validate(validFeedback)).isEmpty();
 
             validFeedback.setNoteComposants(5);
-            validFeedback.setNoteDocumentation(0);
+            validFeedback.setNoteDocumentation(1);
             assertThat(validator.validate(validFeedback)).isEmpty();
         }
     }

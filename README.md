@@ -27,7 +27,7 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 
 ## Fonctionnalités
 
-- **Dépôt d'un feedback** (endpoint public, sans session) : bibliothèque, note bibliothèque (0–5), note documentation (0–5), commentaire (1000 caractères max), application utilisatrice (optionnelle), identifiant de ticket Jira.
+- **Dépôt d'un feedback** (endpoint public, sans session) : bibliothèque, note bibliothèque (1–5), note documentation (1–5), commentaire (1000 caractères max), application utilisatrice (optionnelle), identifiant de ticket Jira.
 - **Tableau de bord** : moyennes mensuelles des notes bibliothèque et documentation, nombre d'avis par mois et par bibliothèque, derniers commentaires.
 - **Liste des avis** avec **export** CSV ou JSON, et export complet du tableau de bord (CSV / JSON).
 - **Gestion des utilisateurs** : création de comptes, rôles `ADMIN` / `USER`, changement de mot de passe, changement forcé par un administrateur.
@@ -97,7 +97,7 @@ notavis/
 
 | Table | Description | Champs principaux |
 |---|---|---|
-| `Feedback` | Un avis déposé | `idFeedback`, `librairie`, `noteComposants` (0–5), `noteDocumentation` (0–5), `commentaire`, `applicationUtilisatrice`, `idTicketJira`, `dateAjout` (renseignée par le serveur) |
+| `Feedback` | Un avis déposé | `idFeedback`, `librairie`, `noteComposants` (1–5), `noteDocumentation` (1–5), `commentaire`, `applicationUtilisatrice`, `idTicketJira`, `dateAjout` (renseignée par le serveur) |
 | `Utilisateur` | Compte d'accès à l'interface | `idUtilisateur`, `username`, `code` (hash BCrypt), `must_change_password` |
 | `Role` | Rôles disponibles | `idRole`, `name` (`ADMIN` / `USER`), `description` |
 | `Utilisateur_role` | Association utilisateur ↔ rôle | `id_utilisateur`, `id_role` |
@@ -262,7 +262,7 @@ curl -X POST http://localhost:8081/feedback/addFeedback \
       }'
 ```
 
-Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire` ≤ 1000 caractères, notes entre 0 et 5, `applicationUtilisatrice` optionnelle mais non composée uniquement d'espaces. Une violation renvoie `400 Bad Request`.
+Règles de validation : `librairie` et `commentaire` obligatoires, `commentaire` ≤ 1000 caractères, notes entre 1 et 5, `applicationUtilisatrice` optionnelle mais non composée uniquement d'espaces. Une violation renvoie `400 Bad Request`.
 
 ### Utilisateurs (`/notavis/utilisateurs`)
 

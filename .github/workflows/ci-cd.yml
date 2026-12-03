@@ -1,8 +1,8 @@
 name: CI/CD
 
 # Pipeline : tests unitaires → tests d'intégration ┐
-#            Checkmarx (analyse du code source)    ├→ déploiement OpenShift (main uniquement)
-#            tests unitaires → SonarQube           ┘
+#            Semgrep (code) + Trivy (dépendances)  ├→ déploiement OpenShift (main uniquement)
+#            tests unitaires → SonarQube Cloud     ┘
 on:
   push:
     branches: [main]
@@ -106,58 +106,62 @@ jobs:
             rest/target/karate-reports/
           retention-days: 7
 
-  checkmarx:
-    name: Checkmarx
+  sast-semgrep:
+    name: Analyse du code (Semgrep)
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write # commentaire de résultats sur la PR
+    container:
+      image: semgrep/semgrep:1.188.0
     steps:
-      # Les secrets ne sont pas lisibles dans un `if` : on teste leur présence dans une étape
-      - name: Vérification des secrets Checkmarx
-        id: secrets
-        env:
-          CX_BASE_URI: ${{ secrets.CX_BASE_URI }}
-          CX_TENANT: ${{ secrets.CX_TENANT }}
-          CX_CLIENT_ID: ${{ secrets.CX_CLIENT_ID }}
-          CX_CLIENT_SECRET: ${{ secrets.CX_CLIENT_SECRET }}
-        run: |
-          if [ -n "$CX_BASE_URI" ] && [ -n "$CX_TENANT" ] && [ -n "$CX_CLIENT_ID" ] && [ -n "$CX_CLIENT_SECRET" ]; then
-            echo "presents=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "presents=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Checkmarx ignoré::Secrets CX_BASE_URI, CX_TENANT, CX_CLIENT_ID ou CX_CLIENT_SECRET absents : analyse non exécutée."
-          fi
       - uses: actions/checkout@v7
-        if: steps.secrets.outputs.presents == 'true'
-      - name: Analyse Checkmarx One
-        if: steps.secrets.outputs.presents == 'true'
-        uses: checkmarx/ast-github-action@2.3.48
+      # Règles publiques du registre Semgrep (sans compte) ; échec sur les résultats de sévérité ERROR
+      - name: Analyse Semgrep
+        run: >
+          semgrep scan
+          --config p/java --config p/typescript --config p/owasp-top-ten --config p/secrets
+          --severity ERROR --error --metrics off
+          --exclude rest/src/test --exclude rest/src/main/resources/static
+          --sarif-output semgrep.sarif
+      - name: Rapport Semgrep
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          base_uri: ${{ secrets.CX_BASE_URI }}
-          cx_tenant: ${{ secrets.CX_TENANT }}
-          cx_client_id: ${{ secrets.CX_CLIENT_ID }}
-          cx_client_secret: ${{ secrets.CX_CLIENT_SECRET }}
-          project_name: notavis
-          # Échoue si des vulnérabilités de sévérité haute sont trouvées
-          scan_params: --scan-types sast,sca --threshold "sast-high=1;sca-high=1"
+          name: semgrep-report
+          path: semgrep.sarif
+          retention-days: 7
+
+  sca-trivy:
+    name: Analyse des dépendances (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Action épinglée sur le SHA de v0.36.0 (des tags de trivy-action ont été compromis en 2026)
+      - name: Vulnérabilités des dépendances Maven et npm
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
   sonarqube:
-    name: SonarQube
+    name: SonarQube Cloud
     needs: tests-unitaires-back
     runs-on: ubuntu-latest
     steps:
-      - name: Vérification des secrets SonarQube
+      # Les secrets ne sont pas lisibles dans un `if` : on teste leur présence dans une étape
+      - name: Vérification de la configuration SonarQube Cloud
         id: secrets
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          if [ -n "$SONAR_HOST_URL" ] && [ -n "$SONAR_TOKEN" ]; then
+          if [ -n "$SONAR_TOKEN" ] && [ -n "$SONAR_ORGANIZATION" ]; then
             echo "presents=true" >> "$GITHUB_OUTPUT"
           else
             echo "presents=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=SonarQube ignoré::Secrets SONAR_HOST_URL ou SONAR_TOKEN absents : analyse non exécutée."
+            echo "::warning title=SonarQube Cloud ignoré::Secret SONAR_TOKEN ou variable SONAR_ORGANIZATION absents : analyse non exécutée."
           fi
       - uses: actions/checkout@v7
         if: steps.secrets.outputs.presents == 'true'
@@ -175,20 +179,21 @@ jobs:
         with:
           name: build-sonar
           path: rest/target/
-      - name: Analyse SonarQube et quality gate
+      - name: Analyse SonarQube Cloud et quality gate
         if: steps.secrets.outputs.presents == 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_HOST_URL: https://sonarcloud.io
         run: >
           ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dsonar.projectKey=notavis
+          -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || format('{0}_notavis', vars.SONAR_ORGANIZATION) }}
           -Dsonar.projectName=notavis
           -Dsonar.qualitygate.wait=true
 
   deploiement-openshift:
     name: Déploiement OpenShift
-    needs: [tests-unitaires-back, tests-unitaires-front, tests-integration, checkmarx, sonarqube]
+    needs: [tests-unitaires-back, tests-unitaires-front, tests-integration, sast-semgrep, sca-trivy, sonarqube]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Environnement GitHub : permet d'exiger une approbation manuelle avant la mise en production
@@ -210,7 +215,22 @@ jobs:
           registry: ${{ env.IMAGE_REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Construction et publication de l'image
+      - name: Construction de l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: notavis:scan
+      # L'image n'est publiée que si elle ne contient pas de vulnérabilité haute ou critique corrigeable
+      - name: Analyse de l'image (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: notavis:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Publication de l'image
         uses: docker/build-push-action@v7
         with:
           context: .

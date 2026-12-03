@@ -216,11 +216,12 @@ Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 2
 
 # Front (port 4200), depuis front/
 npm install
-npm start      # http://localhost:4200
-npm test       # tests unitaires (Vitest)
+npm start           # http://localhost:4200, API en profil test (port 8080)
+npm run start:dev   # http://localhost:4200, API en profil dev (port 8081)
+npm test            # tests unitaires (Vitest)
 ```
 
-En développement, le serveur Angular relaie les appels `/feedback/**` vers `http://localhost:8080` (`front/proxy.conf.json`). Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
+En développement, le serveur Angular relaie les appels `/feedback/**` vers l'API : `npm start` vise `http://localhost:8080` (`front/proxy.conf.json`), `npm run start:dev` vise `http://localhost:8081` (`front/proxy.conf.dev.json`). Si l'API ne tourne pas sur le port visé, l'envoi d'un avis échoue avec `502 Bad Gateway`. Le front peut aussi appeler l'API directement : l'origine `http://localhost:4200` est autorisée en CORS (voir [Sécurité](#sécurité)).
 
 Intégration du composant, entrées et sorties, comportement : voir [`front/README.md`](front/README.md).
 

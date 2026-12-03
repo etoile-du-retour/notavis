@@ -1,3 +1,22 @@
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+
+  .logo {
+    display: block;
+  }
+
+  .nom {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #5b1e74;
+  }
+}
+
 .demo {
   max-width: 40rem;
   margin: 4rem auto;

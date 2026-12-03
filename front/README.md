@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-Ouvrir `http://localhost:4200` puis cliquer sur « Laissez votre avis ». Le serveur de dev Angular renvoie les appels `/feedback/**` vers `http://localhost:8080` (`proxy.conf.json`). Pour viser le profil `dev` (port 8081), changer la cible dans ce fichier.
+Ouvrir `http://localhost:4200` puis cliquer sur « Laissez votre avis ». Le serveur de dev Angular renvoie les appels `/feedback/**` vers `http://localhost:8080` (`proxy.conf.json`). Pour viser le profil `dev` (port 8081, MySQL), lancer `npm run start:dev` à la place de `npm start` : il utilise `proxy.conf.dev.json`.
 
 ```bash
 npm test        # tests unitaires (Vitest)

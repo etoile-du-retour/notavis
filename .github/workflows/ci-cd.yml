@@ -129,7 +129,8 @@ jobs:
           cache-dependency-path: front/package-lock.json
       - run: npm ci --ignore-scripts
       - name: Installation de Chromium
-        run: npx playwright install --with-deps chromium
+        # Binaire installé par npm ci (version fixée par package-lock.json), pas npx
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       # Playwright démarre l'API en profil test (H2, port 8080) puis ng serve (port 4201)
       - name: Tests Playwright
         run: npm run e2e

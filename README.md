@@ -376,7 +376,7 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 |---|---|---|
 | Tests unitaires (back) | — | `./mvnw verify -DskipITs=true` : Surefire, rapport JaCoCo et JAR exécutable (publiés comme artefacts) |
 | Tests unitaires (front) | — | `npm ci --ignore-scripts`, `npm test -- --watch=false` (Vitest) et `npm run build` dans `front/` |
-| Tests d'intégration (front, Playwright) | Tests unitaires (front) | `npx playwright install --with-deps chromium` puis `npm run e2e` dans `front/` : Playwright démarre l'API en profil `test` et le front, puis joue les scénarios du formulaire d'avis (rapport HTML et traces publiés comme artefacts) |
+| Tests d'intégration (front, Playwright) | Tests unitaires (front) | `./node_modules/.bin/playwright install --with-deps chromium` (binaire installé par `npm ci`, sans `npx`) puis `npm run e2e` dans `front/` : Playwright démarre l'API en profil `test` et le front, puis joue les scénarios du formulaire d'avis (rapport HTML et traces publiés comme artefacts) |
 | Tests d'intégration | Tests unitaires (back) | `./mvnw verify -DskipUTs=true` : Failsafe et scénarios Karate (rapports publiés comme artefacts) |
 | Analyse du code (Semgrep) | — | SAST avec les règles publiques `p/java`, `p/typescript`, `p/owasp-top-ten` et `p/secrets` (hors tests et bibliothèques statiques) ; échoue sur un résultat de sévérité `ERROR`. Rapport SARIF publié comme artefact |
 | Analyse Trivy (dépendances, configuration, secrets) | — | Vulnérabilités des dépendances Maven et npm (échec si haute ou critique avec correctif), erreurs de configuration du `Dockerfile` et des manifestes `openshift/`, et secrets en clair dans le dépôt ; échoue sur un résultat de sévérité haute ou critique |

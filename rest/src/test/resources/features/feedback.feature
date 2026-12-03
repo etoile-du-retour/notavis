@@ -32,8 +32,8 @@ Scenario: [GET] Récupérer l'intégralité des feedbacks (/all)
       commentaire: '#string',
       idTicketJira: '##string',
       librairie: '#string',
-      noteLib: '#number',
-      noteDoc: '#number',
+      noteComposants: '#number',
+      noteDocumentation: '#number',
       dateAjout: '#ignore'
     }
     """
@@ -55,8 +55,8 @@ Scenario: [POST] Création d'un feedback valide avec tous les champs
         applicationUtilisatrice: 'Outil de feedback',
         commentaire: 'Excellente intégration de la bibliothèque',
         librairie: 'F3T',
-        noteLib: 5,
-        noteDoc: 4
+        noteComposants: 5,
+        noteDocumentation: 4
     }
     """
     When method POST
@@ -71,8 +71,8 @@ Scenario: [POST] Création d'un feedback valide sans applicationUtilisatrice (ch
     {
         commentaire: 'Feedback sans application source renseignée',
         librairie: 'Spring Boot',
-        noteLib: 4,
-        noteDoc: 3
+        noteComposants: 4,
+        noteDocumentation: 3
     }
     """
     When method POST
@@ -88,38 +88,38 @@ Scenario: [POST] Rejet - Absence de la librairie (Erreur 400)
     """
     {
         commentaire: 'Commentaire sans la bibliothèque ciblée',
-        noteLib: 4,
-        noteDoc: 4
+        noteComposants: 4,
+        noteDocumentation: 4
     }
     """
     When method POST
     Then status 400
 
-Scenario: [POST] Rejet - noteDoc hors limite supérieure (Erreur 400)
+Scenario: [POST] Rejet - noteDocumentation hors limite supérieure (Erreur 400)
     Given path '/addFeedback'
-    # 'noteDoc' a un @Max(value = 5) dans FeedbackCreationDTO : 6 dépasse la limite.
+    # 'noteDocumentation' a un @Max(value = 5) dans FeedbackCreationDTO : 6 dépasse la limite.
     And request
     """
     {
         commentaire: 'Documentation très claire.',
         librairie: 'Spring Security',
-        noteLib: 4,
-        noteDoc: 6
+        noteComposants: 4,
+        noteDocumentation: 6
     }
     """
     When method POST
     Then status 400
 
-Scenario: [POST] Rejet - noteLib hors limite supérieure (Erreur 400)
+Scenario: [POST] Rejet - noteComposants hors limite supérieure (Erreur 400)
     Given path '/addFeedback'
-    # 'noteLib' a un @Max(value = 5) dans FeedbackCreationDTO : 6 dépasse la limite.
+    # 'noteComposants' a un @Max(value = 5) dans FeedbackCreationDTO : 6 dépasse la limite.
     And request
     """
     {
         commentaire: 'Composant très performant.',
         librairie: 'Spring Security',
-        noteLib: 6,
-        noteDoc: 4
+        noteComposants: 6,
+        noteDocumentation: 4
     }
     """
     When method POST
@@ -137,8 +137,8 @@ Scenario: [POST] Rejet - Application utilisatrice composée uniquement d'espaces
         applicationUtilisatrice: '    ',
         commentaire: 'Test de robustesse des filtres de la couche Service',
         librairie: 'Spring Data JPA',
-        noteLib: 5,
-        noteDoc: 5
+        noteComposants: 5,
+        noteDocumentation: 5
     }
     """
     When method POST
@@ -151,8 +151,8 @@ Scenario: [POST] Rejet - Commentaire absent (Erreur 400)
     """
     {
         librairie: 'Spring Data JPA',
-        noteLib: 5,
-        noteDoc: 5
+        noteComposants: 5,
+        noteDocumentation: 5
     }
     """
     When method POST

@@ -106,16 +106,16 @@ class ExportControllerTest {
         feedback1.setApplicationUtilisatrice("App1");
         feedback1.setCommentaire("Excellent composant");
         feedback1.setLibrairie("React");
-        feedback1.setNoteLib(5);
-        feedback1.setNoteDoc(4);
+        feedback1.setNoteComposants(5);
+        feedback1.setNoteDocumentation(4);
         feedback1.setDateAjout(new Date());
 
         FeedbackDTO feedback2 = new FeedbackDTO();
         feedback2.setApplicationUtilisatrice("App2");
         feedback2.setCommentaire("Bon mais peut mieux faire");
         feedback2.setLibrairie("Angular");
-        feedback2.setNoteLib(3);
-        feedback2.setNoteDoc(3);
+        feedback2.setNoteComposants(3);
+        feedback2.setNoteDocumentation(3);
         feedback2.setDateAjout(new Date());
 
         mockFeedbacks = Arrays.asList(feedback1, feedback2);
@@ -175,7 +175,7 @@ class ExportControllerTest {
         assertEquals("DENY", response.getHeader("X-Frame-Options"));
 
         String csvContent = response.getContentAsString();
-        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note Lib,Note Doc,Date"));
+        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note composants,Note documentation,Date"));
         assertTrue(csvContent.contains("App1"));
         assertTrue(csvContent.contains("React"));
         assertTrue(csvContent.contains("Excellent composant"));
@@ -196,7 +196,7 @@ class ExportControllerTest {
 
         assertEquals("text/csv; charset=UTF-8", response.getContentType());
         String csvContent = response.getContentAsString();
-        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note Lib,Note Doc,Date"));
+        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note composants,Note documentation,Date"));
 
         verify(feedbackService).findAll();
     }
@@ -214,7 +214,7 @@ class ExportControllerTest {
 
         assertEquals("text/csv; charset=UTF-8", response.getContentType());
         String csvContent = response.getContentAsString();
-        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note Lib,Note Doc,Date"));
+        assertTrue(csvContent.contains("Application,Commentaire,Librairie,Note composants,Note documentation,Date"));
 
         verify(feedbackService).findAll();
     }
@@ -231,8 +231,8 @@ class ExportControllerTest {
         feedbackWithNulls.setApplicationUtilisatrice(null);
         feedbackWithNulls.setCommentaire("");
         feedbackWithNulls.setLibrairie("Vue");
-        feedbackWithNulls.setNoteLib(0);
-        feedbackWithNulls.setNoteDoc(0);
+        feedbackWithNulls.setNoteComposants(0);
+        feedbackWithNulls.setNoteDocumentation(0);
         feedbackWithNulls.setDateAjout(null);
 
         when(feedbackService.findAll()).thenReturn(Arrays.asList(feedbackWithNulls));
@@ -259,8 +259,8 @@ class ExportControllerTest {
         validFeedback.setApplicationUtilisatrice("App1");
         validFeedback.setCommentaire("Commentaire valide");
         validFeedback.setLibrairie("React");
-        validFeedback.setNoteLib(4);
-        validFeedback.setNoteDoc(3);
+        validFeedback.setNoteComposants(4);
+        validFeedback.setNoteDocumentation(3);
         validFeedback.setDateAjout(new Date());
 
         when(feedbackService.findAll()).thenReturn(Arrays.asList(null, validFeedback, null));
@@ -288,8 +288,8 @@ class ExportControllerTest {
         dangerousFeedback.setApplicationUtilisatrice("=cmd|'/c calc'!A0");
         dangerousFeedback.setCommentaire("+SUM(1+1)*cmd|'/c calc'!A0");
         dangerousFeedback.setLibrairie("-2+3+cmd|'/c calc'!A0");
-        dangerousFeedback.setNoteLib(5);
-        dangerousFeedback.setNoteDoc(4);
+        dangerousFeedback.setNoteComposants(5);
+        dangerousFeedback.setNoteDocumentation(4);
         dangerousFeedback.setDateAjout(new Date());
         when(feedbackService.findAll()).thenReturn(Arrays.asList(dangerousFeedback));
         exportController.exportFeedbackToCsv(response);
@@ -312,8 +312,8 @@ class ExportControllerTest {
         feedback.setApplicationUtilisatrice("@SUM(A1:A10)");
         feedback.setCommentaire("Commentaire normal");
         feedback.setLibrairie("React");
-        feedback.setNoteLib(3);
-        feedback.setNoteDoc(3);
+        feedback.setNoteComposants(3);
+        feedback.setNoteDocumentation(3);
         feedback.setDateAjout(new Date());
 
         when(feedbackService.findAll()).thenReturn(Arrays.asList(feedback));
@@ -338,8 +338,8 @@ class ExportControllerTest {
         feedback.setApplicationUtilisatrice("App Test");
         feedback.setCommentaire("Commentaire avec des \"guillemets\" et des ,virgules, et des \n retours à la ligne");
         feedback.setLibrairie("React");
-        feedback.setNoteLib(4);
-        feedback.setNoteDoc(3);
+        feedback.setNoteComposants(4);
+        feedback.setNoteDocumentation(3);
         feedback.setDateAjout(new Date());
         when(feedbackService.findAll()).thenReturn(Arrays.asList(feedback));
 
@@ -463,8 +463,8 @@ class ExportControllerTest {
     @Test
     void exportDashboardToCsv_Success() throws ExportException, UnsupportedEncodingException {
         when(feedbackService.findAll()).thenReturn(mockFeedbacks);
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(mockAverages);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(mockAverages);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(mockNbFeedbacks);
 
         exportController.exportDashboardToCsv(response);
@@ -482,8 +482,8 @@ class ExportControllerTest {
         assertTrue(csvContent.contains("Angular"));
 
         verify(feedbackService).findAll();
-        verify(feedbackService).getNoteLibAverageSortByDate();
-        verify(feedbackService).getNoteDocAverageSortByDate();
+        verify(feedbackService).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService).getNbFeedbackByMonth();
     }
 
@@ -497,8 +497,8 @@ class ExportControllerTest {
     @Test
     void exportDashboardToCsv_EmptyData() throws ExportException, UnsupportedEncodingException {
         when(feedbackService.findAll()).thenReturn(Collections.emptyList());
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(Collections.emptyList());
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(Collections.emptyList());
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(Collections.emptyList());
 
         exportController.exportDashboardToCsv(response);
@@ -511,8 +511,8 @@ class ExportControllerTest {
         assertTrue(csvContent.contains("=== NOMBRE D'AVIS ==="));
 
         verify(feedbackService).findAll();
-        verify(feedbackService).getNoteLibAverageSortByDate();
-        verify(feedbackService).getNoteDocAverageSortByDate();
+        verify(feedbackService).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService).getNbFeedbackByMonth();
     }
 
@@ -567,8 +567,8 @@ class ExportControllerTest {
     void exportDashboardToCsv_IOException() throws Exception {
         // Given
         when(feedbackService.findAll()).thenReturn(mockFeedbacks);
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(mockAverages);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(mockAverages);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(mockNbFeedbacks);
 
         HttpServletResponse errorResponse = mock(HttpServletResponse.class);
@@ -610,8 +610,8 @@ class ExportControllerTest {
     @Test
     void exportDashboardToJson_Success() {
         when(feedbackService.findAll()).thenReturn(mockFeedbacks);
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(mockAverages);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(mockAverages);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(mockNbFeedbacks);
 
         ResponseEntity<DashboardDTO> result = exportController.exportDashboardToJson(response);
@@ -624,13 +624,13 @@ class ExportControllerTest {
 
         DashboardDTO dashboard = result.getBody();
         assertEquals(mockFeedbacks, dashboard.getFeedbacks());
-        assertEquals(mockAverages, dashboard.getNoteLibAverage());
-        assertEquals(mockAverages, dashboard.getNoteDocAverage());
+        assertEquals(mockAverages, dashboard.getNoteMoyenneComposants());
+        assertEquals(mockAverages, dashboard.getNoteMoyenneDocumentation());
         assertEquals(mockNbFeedbacks, dashboard.getNbAvis());
 
         verify(feedbackService).findAll();
-        verify(feedbackService).getNoteLibAverageSortByDate();
-        verify(feedbackService).getNoteDocAverageSortByDate();
+        verify(feedbackService).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService).getNbFeedbackByMonth();
     }
 
@@ -641,8 +641,8 @@ class ExportControllerTest {
     @Test
     void exportDashboardToJson_EmptyData() {
         when(feedbackService.findAll()).thenReturn(Collections.emptyList());
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(Collections.emptyList());
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(Collections.emptyList());
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(Collections.emptyList());
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(Collections.emptyList());
 
         ResponseEntity<DashboardDTO> result = exportController.exportDashboardToJson(response);
@@ -650,13 +650,13 @@ class ExportControllerTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertTrue(result.getBody().getFeedbacks().isEmpty());
-        assertTrue(result.getBody().getNoteLibAverage().isEmpty());
-        assertTrue(result.getBody().getNoteDocAverage().isEmpty());
+        assertTrue(result.getBody().getNoteMoyenneComposants().isEmpty());
+        assertTrue(result.getBody().getNoteMoyenneDocumentation().isEmpty());
         assertTrue(result.getBody().getNbAvis().isEmpty());
 
         verify(feedbackService).findAll();
-        verify(feedbackService).getNoteLibAverageSortByDate();
-        verify(feedbackService).getNoteDocAverageSortByDate();
+        verify(feedbackService).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService).getNbFeedbackByMonth();
     }
 
@@ -820,8 +820,8 @@ class ExportControllerTest {
         feedback.setApplicationUtilisatrice(null);
         feedback.setCommentaire("");
         feedback.setLibrairie("   ");
-        feedback.setNoteLib(0);
-        feedback.setNoteDoc(0);
+        feedback.setNoteComposants(0);
+        feedback.setNoteDocumentation(0);
         feedback.setDateAjout(null);
 
         when(feedbackService.findAll()).thenReturn(Arrays.asList(feedback));
@@ -838,8 +838,8 @@ class ExportControllerTest {
     @Test
     void testFormatCsvLine_MultipleValues() throws Exception {
         when(feedbackService.findAll()).thenReturn(mockFeedbacks);
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(mockAverages);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(mockAverages);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(mockAverages);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(mockNbFeedbacks);
 
         assertDoesNotThrow(() -> exportController.exportDashboardToCsv(response));

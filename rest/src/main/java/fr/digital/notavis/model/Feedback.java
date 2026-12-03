@@ -26,7 +26,7 @@ import org.hibernate.annotations.CreationTimestamp;
  * <p>Encapsule le retour d'expérience d'un utilisateur sur une librairie et sa documentation.
  * Contraintes métier appliquées :</p>
  * <ul>
- *   <li>{@code noteDoc} et {@code noteLib} — {@link Min}{@code (0)} / {@link Max}{@code (5)}</li>
+ *   <li>{@code noteDocumentation} et {@code noteComposants} — {@link Min}{@code (0)} / {@link Max}{@code (5)}</li>
  *   <li>{@code dateAjout} — définie automatiquement à la persistance via {@link CreationTimestamp},
  *       sérialisée au format {@code dd/MM/yyyy HH:mm} (locale {@code fr_FR})</li>
  *   <li>{@code idFeedback} — clé primaire auto-générée ({@link GenerationType#IDENTITY})</li>
@@ -75,14 +75,14 @@ public class Feedback {
     @Setter
     @Min(0)
     @Max(5)
-    private int noteDoc;
+    private int noteDocumentation;
 
     /** Note du composant (utilisabilité, performance, fonctionnalités). Valeur entre {@code 0} et {@code 5} inclus. */
     @Getter
     @Setter
     @Min(0)
     @Max(5)
-    private int noteLib;
+    private int noteComposants;
 
     /**
      * Date de création du feedback, définie automatiquement à la persistance
@@ -111,8 +111,8 @@ public class Feedback {
      * @param commentaire             le texte du commentaire utilisateur
      * @param idTicketJira            l'identifiant Jira associé ; optionnel
      * @param librairie               la librairie évaluée
-     * @param noteDoc                 la note de la documentation (0–5)
-     * @param noteLib                 la note du composant (0–5)
+     * @param noteDocumentation                 la note de la documentation (0–5)
+     * @param noteComposants                 la note du composant (0–5)
      * @param dateAjout               la date d'ajout ; écrasée par {@link CreationTimestamp} à la persistance
      */
     @JsonCreator
@@ -121,15 +121,15 @@ public class Feedback {
             @JsonProperty("commentaire") String commentaire,
             @JsonProperty("idTicketJira") String idTicketJira,
             @JsonProperty("librairie") String librairie,
-            @JsonProperty("noteDoc") int noteDoc,
-            @JsonProperty("noteLib") int noteLib,
+            @JsonProperty("noteDocumentation") int noteDocumentation,
+            @JsonProperty("noteComposants") int noteComposants,
             @JsonProperty("dateAjout") Date dateAjout) {
         this.applicationUtilisatrice = applicationUtilisatrice;
         this.commentaire = commentaire;
         this.idTicketJira = idTicketJira;
         this.librairie = librairie;
-        this.noteDoc = noteDoc;
-        this.noteLib = noteLib;
+        this.noteDocumentation = noteDocumentation;
+        this.noteComposants = noteComposants;
         this.dateAjout = dateAjout;
     }
 }

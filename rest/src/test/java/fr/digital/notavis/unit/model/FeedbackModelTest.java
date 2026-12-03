@@ -80,15 +80,15 @@ class FeedbackModelTest {
         }
 
         @Test
-        @DisplayName("doit conserver noteDoc")
-        void doitConserverNoteDoc() {
-            assertThat(feedback.getNoteDoc()).isEqualTo(4);
+        @DisplayName("doit conserver noteDocumentation")
+        void doitConserverNoteDocumentation() {
+            assertThat(feedback.getNoteDocumentation()).isEqualTo(4);
         }
 
         @Test
-        @DisplayName("doit conserver noteLib")
-        void doitConserverNoteLib() {
-            assertThat(feedback.getNoteLib()).isEqualTo(5);
+        @DisplayName("doit conserver noteComposants")
+        void doitConserverNoteComposants() {
+            assertThat(feedback.getNoteComposants()).isEqualTo(5);
         }
 
         @Test
@@ -149,17 +149,17 @@ class FeedbackModelTest {
         }
 
         @Test
-        @DisplayName("setNoteDoc / getNoteDoc")
-        void setGetNoteDoc() {
-            feedback.setNoteDoc(3);
-            assertThat(feedback.getNoteDoc()).isEqualTo(3);
+        @DisplayName("setNoteDocumentation / getNoteDocumentation")
+        void setGetNoteDocumentation() {
+            feedback.setNoteDocumentation(3);
+            assertThat(feedback.getNoteDocumentation()).isEqualTo(3);
         }
 
         @Test
-        @DisplayName("setNoteLib / getNoteLib")
-        void setGetNoteLib() {
-            feedback.setNoteLib(2);
-            assertThat(feedback.getNoteLib()).isEqualTo(2);
+        @DisplayName("setNoteComposants / getNoteComposants")
+        void setGetNoteComposants() {
+            feedback.setNoteComposants(2);
+            assertThat(feedback.getNoteComposants()).isEqualTo(2);
         }
 
         @Test

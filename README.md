@@ -97,7 +97,7 @@ notavis/
 
 | Table | Description | Champs principaux |
 |---|---|---|
-| `Feedback` | Un avis déposé | `idFeedback`, `librairie`, `noteLib` (0–5), `noteDoc` (0–5), `commentaire`, `applicationUtilisatrice`, `idTicketJira`, `dateAjout` (renseignée par le serveur) |
+| `Feedback` | Un avis déposé | `idFeedback`, `librairie`, `noteComposants` (0–5), `noteDocumentation` (0–5), `commentaire`, `applicationUtilisatrice`, `idTicketJira`, `dateAjout` (renseignée par le serveur) |
 | `Utilisateur` | Compte d'accès à l'interface | `idUtilisateur`, `username`, `code` (hash BCrypt), `must_change_password` |
 | `Role` | Rôles disponibles | `idRole`, `name` (`ADMIN` / `USER`), `description` |
 | `Utilisateur_role` | Association utilisateur ↔ rôle | `id_utilisateur`, `id_role` |
@@ -208,7 +208,7 @@ Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `d
 
 ## Formulaire d'avis (front Angular)
 
-Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteLib`, site → `noteDoc`) et un commentaire, envoyés à `POST /feedback/addFeedback`. Il ne fait pas partie du build Maven.
+Le dossier `front/` contient un formulaire « Laissez votre avis » en Angular 22, à intégrer dans les applications consommatrices. C'est une fenêtre modale avec deux notes en étoiles (composants → `noteComposants`, site → `noteDocumentation`) et un commentaire, envoyés à `POST /feedback/addFeedback`. Il ne fait pas partie du build Maven.
 
 ```bash
 # API en profil test (port 8080), depuis rest/
@@ -254,8 +254,8 @@ curl -X POST http://localhost:8081/feedback/addFeedback \
   -H "Content-Type: application/json" \
   -d '{
         "librairie": "ma-librairie",
-        "noteLib": 4,
-        "noteDoc": 3,
+        "noteComposants": 4,
+        "noteDocumentation": 3,
         "commentaire": "Documentation à compléter sur la configuration",
         "applicationUtilisatrice": "mon-application",
         "idTicketJira": "PROJ-123"

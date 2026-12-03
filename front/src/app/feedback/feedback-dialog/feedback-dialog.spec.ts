@@ -104,8 +104,8 @@ describe('FeedbackDialog', () => {
     expect(req.request.method).toBe('POST');
     const attendu: FeedbackCreation = {
       librairie: 'ma-librairie',
-      noteLib: 4,
-      noteDoc: 2,
+      noteComposants: 4,
+      noteDocumentation: 2,
       commentaire: 'Très bien',
       applicationUtilisatrice: 'mon-app',
     };

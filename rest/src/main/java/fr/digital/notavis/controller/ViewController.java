@@ -70,8 +70,8 @@ public class ViewController {
      * <p>Répond aux requêtes {@code GET /notavis/dashboard}.
      * Alimente le modèle avec les attributs suivants :</p>
      * <ul>
-     *   <li>{@code noteLibAverage} — moyennes des notes composants triées par date</li>
-     *   <li>{@code noteDocAverage} — moyennes des notes documentation triées par date</li>
+     *   <li>{@code noteMoyenneComposants} — moyennes des notes composants triées par date</li>
+     *   <li>{@code noteMoyenneDocumentation} — moyennes des notes documentation triées par date</li>
      *   <li>{@code nbAvis} — nombre de feedbacks agrégés par mois</li>
      *   <li>{@code commentaire} — liste complète des feedbacks</li>
      * </ul>
@@ -92,12 +92,12 @@ public class ViewController {
     )
     @GetMapping("/dashboard")
     public String showDashboard(Model model) {
-        List<AverageDTO> noteLibAverage = service.getNoteLibAverageSortByDate();
-        List<AverageDTO> noteDocAverage = service.getNoteDocAverageSortByDate();
+        List<AverageDTO> noteMoyenneComposants = service.getNoteMoyenneComposantsSortByDate();
+        List<AverageDTO> noteMoyenneDocumentation = service.getNoteMoyenneDocumentationSortByDate();
         List<NbFeedbackDTO> nbAvis = service.getNbFeedbackByMonth();
         List<FeedbackDTO> commentaire = service.findAll();
-        model.addAttribute("noteLibAverage", noteLibAverage);
-        model.addAttribute("noteDocAverage", noteDocAverage);
+        model.addAttribute("noteMoyenneComposants", noteMoyenneComposants);
+        model.addAttribute("noteMoyenneDocumentation", noteMoyenneDocumentation);
         model.addAttribute("nbAvis", nbAvis);
         model.addAttribute("commentaire", commentaire);
         return "index";

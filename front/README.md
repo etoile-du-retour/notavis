@@ -6,8 +6,8 @@ Elle contient deux notes de 1 à 5 étoiles et un commentaire libre :
 
 | Champ du formulaire | Champ de l'API |
 |---|---|
-| Qualité de nos composants | `noteLib` |
-| Qualité de notre site | `noteDoc` |
+| Qualité de nos composants | `noteComposants` |
+| Qualité de notre site | `noteDocumentation` |
 | Commentaires ou suggestions | `commentaire` (1000 caractères max., peut rester vide) |
 
 Les champs `librairie` (obligatoire), `applicationUtilisatrice` et `idTicketJira` sont passés en entrée du composant.

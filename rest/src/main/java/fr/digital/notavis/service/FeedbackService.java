@@ -98,8 +98,8 @@ public class FeedbackService {
                     dto.setCommentaire(feedback.getCommentaire());
                     dto.setIdTicketJira(feedback.getIdTicketJira());
                     dto.setLibrairie(feedback.getLibrairie());
-                    dto.setNoteDoc(feedback.getNoteDoc());
-                    dto.setNoteLib(feedback.getNoteLib());
+                    dto.setNoteDocumentation(feedback.getNoteDocumentation());
+                    dto.setNoteComposants(feedback.getNoteComposants());
                     dto.setDateAjout(feedback.getDateAjout());
                     return dto;
                 }))
@@ -174,14 +174,14 @@ public class FeedbackService {
                 .filter(lib -> !lib.trim().isEmpty())
                 .ifPresent(lib -> feedback.setLibrairie(lib));
 
-        int noteDoc = createDTO.getNoteDoc();
-        if (noteDoc >= 0 && noteDoc <= 5) {
-            feedback.setNoteDoc(noteDoc);
+        int noteDocumentation = createDTO.getNoteDocumentation();
+        if (noteDocumentation >= 0 && noteDocumentation <= 5) {
+            feedback.setNoteDocumentation(noteDocumentation);
         }
 
-        int noteLib = createDTO.getNoteLib();
-        if (noteLib >= 0 && noteLib <= 5) {
-            feedback.setNoteLib(noteLib);
+        int noteComposants = createDTO.getNoteComposants();
+        if (noteComposants >= 0 && noteComposants <= 5) {
+            feedback.setNoteComposants(noteComposants);
         }
     }
 
@@ -206,29 +206,29 @@ public class FeedbackService {
     }
 
     /**
-     * Retourne les moyennes des notes documentation ({@code noteDoc}),
+     * Retourne les moyennes des notes documentation ({@code noteDocumentation}),
      * triées chronologiquement par mois et librairie.
      *
      * @return la liste des {@link AverageDTO} ; liste vide si aucune donnée
      * @see #convertToAverageDTO(List)
      */
-    public List<AverageDTO> getNoteDocAverageSortByDate() {
+    public List<AverageDTO> getNoteMoyenneDocumentationSortByDate() {
         // Récupère la liste d'Object[]
-        List<Object[]> rawResults = feedbackDao.noteDocAverageSortByDate();
+        List<Object[]> rawResults = feedbackDao.noteMoyenneDocumentationSortByDate();
         // Convertit la liste d'Object[] en List<AverageDTO>
         return convertToAverageDTO(rawResults);
     }
 
     /**
-     * Retourne les moyennes des notes composants ({@code noteLib}),
+     * Retourne les moyennes des notes composants ({@code noteComposants}),
      * triées chronologiquement par mois et librairie.
      *
      * @return la liste des {@link AverageDTO} ; liste vide si aucune donnée
      * @see #convertToAverageDTO(List)
      */
-    public List<AverageDTO> getNoteLibAverageSortByDate() {
+    public List<AverageDTO> getNoteMoyenneComposantsSortByDate() {
         // Récupère la liste d'Object[]
-        List<Object[]> rawResults = feedbackDao.noteLibAverageSortByDate();
+        List<Object[]> rawResults = feedbackDao.noteMoyenneComposantsSortByDate();
         // Convertit la liste d'Object[] en List<AverageDTO>
         return convertToAverageDTO(rawResults);
     }

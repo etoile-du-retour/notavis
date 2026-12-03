@@ -90,29 +90,29 @@ public class FeedbackController implements FeedbackApi {
     /**
      * Récupère les moyennes de notes des composants (librairies), triées par date.
      *
-     * <p>Délègue l'appel à {@link FeedbackService#getNoteLibAverageSortByDate()} et encapsule
+     * <p>Délègue l'appel à {@link FeedbackService#getNoteMoyenneComposantsSortByDate()} et encapsule
      * le résultat dans une {@link ResponseEntity} avec le statut {@code 200 OK}.</p>
      *
      * @return une {@link ResponseEntity} contenant la liste des {@link AverageDTO} de notes composants,
      *         triée chronologiquement ; liste vide si aucune donnée n'est disponible
      */
-    public ResponseEntity<List<AverageDTO>> getNoteLibAverage() {
-        List<AverageDTO> noteLibAverage = service.getNoteLibAverageSortByDate();
-        return ResponseEntity.ok(noteLibAverage);
+    public ResponseEntity<List<AverageDTO>> getNoteMoyenneComposants() {
+        List<AverageDTO> noteMoyenneComposants = service.getNoteMoyenneComposantsSortByDate();
+        return ResponseEntity.ok(noteMoyenneComposants);
     }
 
     /**
      * Récupère les moyennes de notes de la documentation, triées par date.
      *
-     * <p>Délègue l'appel à {@link FeedbackService#getNoteDocAverageSortByDate()} et encapsule
+     * <p>Délègue l'appel à {@link FeedbackService#getNoteMoyenneDocumentationSortByDate()} et encapsule
      * le résultat dans une {@link ResponseEntity} avec le statut {@code 200 OK}.</p>
      *
      * @return une {@link ResponseEntity} contenant la liste des {@link AverageDTO} de notes documentation,
      *         triée chronologiquement ; liste vide si aucune donnée n'est disponible
      */
-    public ResponseEntity<List<AverageDTO>> getNoteDocAverage() {
-        List<AverageDTO> noteDocAverage = service.getNoteDocAverageSortByDate();
-        return ResponseEntity.ok(noteDocAverage);
+    public ResponseEntity<List<AverageDTO>> getNoteMoyenneDocumentation() {
+        List<AverageDTO> noteMoyenneDocumentation = service.getNoteMoyenneDocumentationSortByDate();
+        return ResponseEntity.ok(noteMoyenneDocumentation);
     }
 
     /**

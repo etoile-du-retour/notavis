@@ -69,7 +69,7 @@ import static org.mockito.Mockito.mock;
  * <strong>Attributs de modèle vérifiés :</strong>
  * </p>
  * <ul>
- *   <li>{@code noteLibAverage}, {@code noteDocAverage}, {@code nbAvis}, {@code commentaire}
+ *   <li>{@code noteMoyenneComposants}, {@code noteMoyenneDocumentation}, {@code nbAvis}, {@code commentaire}
  *       pour {@code showDashboard}</li>
  *   <li>{@code utilisateurs}, {@code currentUsername} pour {@code showUsers}</li>
  *   <li>{@code commentaire} pour {@code showAllFeedback}</li>
@@ -102,7 +102,7 @@ class ViewControllerTest {
      * via le constructeur {@code @Autowired}.
      * <p>
      * Pilote les quatre méthodes appelées par {@link ViewController#showDashboard(Model)} :
-     * {@code getNoteLibAverageSortByDate()}, {@code getNoteDocAverageSortByDate()},
+     * {@code getNoteMoyenneComposantsSortByDate()}, {@code getNoteMoyenneDocumentationSortByDate()},
      * {@code getNbFeedbackByMonth()} et {@code findAll()}.
      * </p>
      */
@@ -163,8 +163,8 @@ class ViewControllerTest {
      * <strong>Données injectées dans le modèle :</strong>
      * </p>
      * <ul>
-     *   <li>{@code noteLibAverage} — 2 {@link AverageDTO} (mois 10 et 11, année 2024)</li>
-     *   <li>{@code noteDocAverage} — 2 {@link AverageDTO} (mois 10 et 11, année 2024)</li>
+     *   <li>{@code noteMoyenneComposants} — 2 {@link AverageDTO} (mois 10 et 11, année 2024)</li>
+     *   <li>{@code noteMoyenneDocumentation} — 2 {@link AverageDTO} (mois 10 et 11, année 2024)</li>
      *   <li>{@code nbAvis} — 2 {@link NbFeedbackDTO} (mois 10 et 11, année 2024)</li>
      *   <li>{@code commentaire} — 2 {@link FeedbackDTO} vides</li>
      * </ul>
@@ -177,12 +177,12 @@ class ViewControllerTest {
     @Test
     void testShowDashboard() {
         // Arrange : Préparer les données de test pour le tableau de bord
-        List<AverageDTO> noteLibAverage = Arrays.asList(
+        List<AverageDTO> noteMoyenneComposants = Arrays.asList(
                 new AverageDTO(10, 2024, 3.5, "lib123"),
                 new AverageDTO(11, 2024, 4.0, "lib124")
         );
 
-        List<AverageDTO> noteDocAverage = Arrays.asList(
+        List<AverageDTO> noteMoyenneDocumentation = Arrays.asList(
                 new AverageDTO(10, 2024, 3.0, "doc123"),
                 new AverageDTO(11, 2024, 4.2, "doc124")
         );
@@ -198,8 +198,8 @@ class ViewControllerTest {
         );
 
         // Configurer les mocks pour retourner les données de test
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(noteLibAverage);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(noteDocAverage);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(noteMoyenneComposants);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(noteMoyenneDocumentation);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(nbAvis);
         when(feedbackService.findAll()).thenReturn(commentaires);
 
@@ -210,14 +210,14 @@ class ViewControllerTest {
         assertEquals("index", viewName);
 
         // Vérifier que toutes les méthodes du service ont été appelées
-        verify(feedbackService, times(1)).getNoteLibAverageSortByDate();
-        verify(feedbackService, times(1)).getNoteDocAverageSortByDate();
+        verify(feedbackService, times(1)).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService, times(1)).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService, times(1)).getNbFeedbackByMonth();
         verify(feedbackService, times(1)).findAll();
 
         // Vérifier que tous les attributs ont été ajoutés au modèle
-        verify(model, times(1)).addAttribute("noteLibAverage", noteLibAverage);
-        verify(model, times(1)).addAttribute("noteDocAverage", noteDocAverage);
+        verify(model, times(1)).addAttribute("noteMoyenneComposants", noteMoyenneComposants);
+        verify(model, times(1)).addAttribute("noteMoyenneDocumentation", noteMoyenneDocumentation);
         verify(model, times(1)).addAttribute("nbAvis", nbAvis);
         verify(model, times(1)).addAttribute("commentaire", commentaires);
     }
@@ -227,7 +227,7 @@ class ViewControllerTest {
      * lorsque les quatre méthodes du service retournent des listes vides.
      * <p>
      * Garantit qu'aucune exception n'est levée et que les quatre attributs
-     * ({@code noteLibAverage}, {@code noteDocAverage}, {@code nbAvis}, {@code commentaire})
+     * ({@code noteMoyenneComposants}, {@code noteMoyenneDocumentation}, {@code nbAvis}, {@code commentaire})
      * sont bien injectés dans le modèle sous forme de listes vides (et non {@code null}),
      * permettant au template Thymeleaf de rendre une interface cohérente sans données.
      * </p>
@@ -235,14 +235,14 @@ class ViewControllerTest {
     @Test
     void testShowDashboard_WithEmptyData() {
         // Arrange : Préparer des listes vides pour tester le comportement avec des données vides
-        List<AverageDTO> emptyNoteLibAverage = new ArrayList<>();
-        List<AverageDTO> emptyNoteDocAverage = new ArrayList<>();
+        List<AverageDTO> emptyNoteMoyenneComposants = new ArrayList<>();
+        List<AverageDTO> emptyNoteMoyenneDocumentation = new ArrayList<>();
         List<NbFeedbackDTO> emptyNbAvis = new ArrayList<>();
         List<FeedbackDTO> emptyCommentaires = new ArrayList<>();
 
         // Configurer les mocks pour retourner des listes vides
-        when(feedbackService.getNoteLibAverageSortByDate()).thenReturn(emptyNoteLibAverage);
-        when(feedbackService.getNoteDocAverageSortByDate()).thenReturn(emptyNoteDocAverage);
+        when(feedbackService.getNoteMoyenneComposantsSortByDate()).thenReturn(emptyNoteMoyenneComposants);
+        when(feedbackService.getNoteMoyenneDocumentationSortByDate()).thenReturn(emptyNoteMoyenneDocumentation);
         when(feedbackService.getNbFeedbackByMonth()).thenReturn(emptyNbAvis);
         when(feedbackService.findAll()).thenReturn(emptyCommentaires);
 
@@ -253,14 +253,14 @@ class ViewControllerTest {
         assertEquals("index", viewName);
 
         // Vérifier que toutes les méthodes du service ont été appelées
-        verify(feedbackService, times(1)).getNoteLibAverageSortByDate();
-        verify(feedbackService, times(1)).getNoteDocAverageSortByDate();
+        verify(feedbackService, times(1)).getNoteMoyenneComposantsSortByDate();
+        verify(feedbackService, times(1)).getNoteMoyenneDocumentationSortByDate();
         verify(feedbackService, times(1)).getNbFeedbackByMonth();
         verify(feedbackService, times(1)).findAll();
 
         // Vérifier que tous les attributs ont été ajoutés au modèle avec des listes vides
-        verify(model, times(1)).addAttribute("noteLibAverage", emptyNoteLibAverage);
-        verify(model, times(1)).addAttribute("noteDocAverage", emptyNoteDocAverage);
+        verify(model, times(1)).addAttribute("noteMoyenneComposants", emptyNoteMoyenneComposants);
+        verify(model, times(1)).addAttribute("noteMoyenneDocumentation", emptyNoteMoyenneDocumentation);
         verify(model, times(1)).addAttribute("nbAvis", emptyNbAvis);
         verify(model, times(1)).addAttribute("commentaire", emptyCommentaires);
     }

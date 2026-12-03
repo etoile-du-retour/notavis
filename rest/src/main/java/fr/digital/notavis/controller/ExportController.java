@@ -68,7 +68,7 @@ public class ExportController implements ExportApi {
     private static final String CONTENT_DISPOSITION_HEADER = "Content-Disposition";
     private static final String DATE_TIME_PATTERN = "dd-MM-yyyy_HH-mm-ss";
     private static final String MONTH_YEAR_FORMAT = "%02d/%d";
-    private static final String[] CSV_HEADERS = { "Application", "Commentaire", "Librairie", "Note Lib", "Note Doc", "Date" };
+    private static final String[] CSV_HEADERS = { "Application", "Commentaire", "Librairie", "Note composants", "Note documentation", "Date" };
 
     private static final Logger logger = LoggerFactory.getLogger(ExportController.class);
 
@@ -186,7 +186,7 @@ public class ExportController implements ExportApi {
     /**
      * Écrit les données de feedbacks dans un flux de sortie au format CSV.
      *
-     * <p>Les colonnes générées sont : Application, Commentaire, Librairie, Note Lib, Note Doc, Date.
+     * <p>Les colonnes générées sont : Application, Commentaire, Librairie, Note composants, Note documentation, Date.
      * Les valeurs textuelles sont sanitisées via {@link #sanitizeValue(String)} pour prévenir
      * les injections de formules. Si la liste est nulle ou vide, un fichier CSV vide est produit.</p>
      *
@@ -214,8 +214,8 @@ public class ExportController implements ExportApi {
                             sanitizeValue(feedback.getApplicationUtilisatrice()),
                             sanitizeValue(feedback.getCommentaire()),
                             sanitizeValue(feedback.getLibrairie()),
-                            feedback.getNoteLib() != 0 ? String.valueOf(feedback.getNoteLib()) : "",
-                            feedback.getNoteDoc() != 0 ? String.valueOf(feedback.getNoteDoc()) : "",
+                            feedback.getNoteComposants() != 0 ? String.valueOf(feedback.getNoteComposants()) : "",
+                            feedback.getNoteDocumentation() != 0 ? String.valueOf(feedback.getNoteDocumentation()) : "",
                             feedback.getDateAjout() != null ? formatDate(feedback.getDateAjout()) : ""
                     );
                 }
@@ -464,22 +464,22 @@ public class ExportController implements ExportApi {
 
             // La récupération des données ne change pas
             List<FeedbackDTO> feedbacks = service.findAll();
-            List<AverageDTO> noteLibAverage = service.getNoteLibAverageSortByDate();
-            List<AverageDTO> noteDocAverage = service.getNoteDocAverageSortByDate();
+            List<AverageDTO> noteMoyenneComposants = service.getNoteMoyenneComposantsSortByDate();
+            List<AverageDTO> noteMoyenneDocumentation = service.getNoteMoyenneDocumentationSortByDate();
             List<NbFeedbackDTO> nbAvis = service.getNbFeedbackByMonth();
 
             // Utilisation de OutputStreamWriter
             try (OutputStreamWriter writer = new OutputStreamWriter(response.getOutputStream(), StandardCharsets.UTF_8)) {
                 // Section 1: Feedbacks
                 writer.write("=== FEEDBACKS ===\n");
-                writer.write("Application,Commentaire,Librairie,Note Lib,Note Doc,Date\n");
+                writer.write("Application,Commentaire,Librairie,Note composants,Note documentation,Date\n");
                 for (FeedbackDTO feedback : feedbacks) {
                     String line = formatCsvLine(
                             feedback.getApplicationUtilisatrice(),
                             feedback.getCommentaire(),
                             feedback.getLibrairie(),
-                            feedback.getNoteLib(),
-                            feedback.getNoteDoc(),
+                            feedback.getNoteComposants(),
+                            feedback.getNoteDocumentation(),
                             feedback.getDateAjout() != null ? feedback.getDateAjout().toString() : ""
                     );
                     writer.write(line + "\n");
@@ -490,7 +490,7 @@ public class ExportController implements ExportApi {
                 // Section 2 : Moyennes librairie
                 writer.write("=== MOYENNE NOTES COMPOSANTS ===\n");
                 writer.write("Mois/Année, Moyenne, Librairie\n");
-                for (AverageDTO average : noteLibAverage) {
+                for (AverageDTO average : noteMoyenneComposants) {
                     String line = formatCsvLine(
                             String.format(MONTH_YEAR_FORMAT, average.getMois(), average.getAnnee()),
                             String.format("%.2f / 5", average.getMoyenne()),
@@ -504,7 +504,7 @@ public class ExportController implements ExportApi {
                 // Section 3 : Moyennes documentation
                 writer.write("=== MOYENNE NOTES DOCUMENTATION ===\n");
                 writer.write("Mois/Année, Moyenne, Librairie\n");
-                for (AverageDTO average : noteDocAverage) {
+                for (AverageDTO average : noteMoyenneDocumentation) {
                     String line = formatCsvLine(
                             String.format(MONTH_YEAR_FORMAT, average.getMois(), average.getAnnee()),
                             String.format("%.2f / 5", average.getMoyenne()),
@@ -610,11 +610,11 @@ public class ExportController implements ExportApi {
 
         // Récupérer toutes les données
         List<FeedbackDTO> feedbacks = service.findAll();
-        List<AverageDTO> noteLibAverage = service.getNoteLibAverageSortByDate();
-        List<AverageDTO> noteDocAverage = service.getNoteDocAverageSortByDate();
+        List<AverageDTO> noteMoyenneComposants = service.getNoteMoyenneComposantsSortByDate();
+        List<AverageDTO> noteMoyenneDocumentation = service.getNoteMoyenneDocumentationSortByDate();
         List<NbFeedbackDTO> nbAvis = service.getNbFeedbackByMonth();
 
-        DashboardDTO dashboardData = new DashboardDTO(feedbacks, noteLibAverage, noteDocAverage, nbAvis);
+        DashboardDTO dashboardData = new DashboardDTO(feedbacks, noteMoyenneComposants, noteMoyenneDocumentation, nbAvis);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)

@@ -23,9 +23,23 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-          envFrom:
-            - secretRef:
-                name: notavis-db
+          # Clés choisies une à une : le secret contient aussi MYSQL_ROOT_PASSWORD, réservé à MySQL
+          env:
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_PASSWORD
           volumeMounts:
             - name: config
               mountPath: /app/config

@@ -61,7 +61,7 @@ notavis/
 ├── .mvn/wrapper/                   # version de Maven utilisée par le wrapper
 ├── .github/workflows/ci-cd.yml     # pipeline GitHub Actions (voir CI/CD)
 ├── Dockerfile                      # image d'exécution de l'API (déploiement OpenShift)
-├── openshift/                      # manifestes OpenShift (ConfigMap, Deployment, Service, Route)
+├── openshift/                      # manifestes OpenShift (MySQL, ConfigMap, Deployment, Service, Route)
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
 └── rest/                           # Module applicatif (artifactId notavis-rest)
     ├── pom.xml
@@ -392,11 +392,12 @@ Tant que les secrets Checkmarx ou SonarQube ne sont pas tous renseignés, le job
 ### Préparation du namespace OpenShift (une seule fois)
 
 ```bash
-# Identifiants MySQL, injectés en variables d'environnement dans le conteneur
+# Identifiants de la base : utilisés par MySQL (openshift/mysql.yaml) et par l'application
 oc create secret generic notavis-db \
-  --from-literal=DB_URL='jdbc:mysql://<hôte>:3306/notavis' \
-  --from-literal=DB_USERNAME='<utilisateur>' \
-  --from-literal=DB_PASSWORD='<mot de passe>'
+  --from-literal=DB_URL='jdbc:mysql://notavis-mysql:3306/notavis' \
+  --from-literal=DB_USERNAME='notavis' \
+  --from-literal=DB_PASSWORD='<mot de passe>' \
+  --from-literal=MYSQL_ROOT_PASSWORD='<mot de passe root>'
 
 # Si le package GHCR est privé : secret de pull lié au compte de service default
 oc create secret docker-registry ghcr-pull --docker-server=ghcr.io \
@@ -409,9 +410,12 @@ oc policy add-role-to-user edit -z github-actions
 oc create token github-actions --duration=8760h
 ```
 
+Après le premier déploiement, la base est vide : créez le premier compte administrateur comme en profil `dev` (voir [Comptes utilisateurs](#comptes-utilisateurs)), en vous connectant à MySQL avec `oc rsh deployment/notavis-mysql`, puis redémarrez l'application (`oc rollout restart deployment/notavis`) pour que `PasswordMigrationService` hache le mot de passe.
+
 ### Image et manifestes
 
 - [`Dockerfile`](Dockerfile) : image `eclipse-temurin:21-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
+- [`openshift/mysql.yaml`](openshift/mysql.yaml) : base MySQL 8 du namespace (image `quay.io/sclorg/mysql-80-c9s`, prévue pour OpenShift), volume persistant de 1 Gi, service `notavis-mysql:3306`. Identifiants lus dans le secret `notavis-db` ; la CI l'applique et attend qu'elle soit prête avant de déployer l'application.
 - [`openshift/configmap.yaml`](openshift/configmap.yaml) : `application.properties` de l'application déployée (MySQL via le secret `notavis-db`, `ddl-auto=update`, console H2 désactivée).
 - [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
 - [`openshift/service.yaml`](openshift/service.yaml) et [`openshift/route.yaml`](openshift/route.yaml) : exposition HTTPS (TLS terminé au routeur, HTTP redirigé).

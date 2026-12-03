@@ -233,6 +233,8 @@ jobs:
         env:
           IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
         run: |
+          oc apply -f openshift/mysql.yaml
+          oc rollout status deployment/notavis-mysql --timeout=5m
           oc apply -f openshift/configmap.yaml -f openshift/service.yaml -f openshift/route.yaml
           sed "s|IMAGE_PLACEHOLDER|${IMAGE}|" openshift/deployment.yaml | oc apply -f -
       - name: Attente du déploiement

@@ -1,0 +1,96 @@
+# Base MySQL 8 du namespace, utilisée par l'application (service notavis-mysql:3306).
+# Image sclorg : prévue pour OpenShift (UID arbitraire), configurée par les variables MYSQL_*.
+# Identifiants lus dans le secret notavis-db (voir README, section CI/CD).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notavis-mysql
+  # Volume ReadWriteOnce : l'ancien pod doit s'arrêter avant le démarrage du nouveau
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: notavis-mysql
+    spec:
+      containers:
+        - name: mysql
+          image: quay.io/sclorg/mysql-80-c9s:c9s
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: notavis
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_USERNAME
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: DB_PASSWORD
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notavis-db
+                  key: MYSQL_ROOT_PASSWORD
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "MYSQL_PWD=\"$MYSQL_PASSWORD\" mysqladmin -u \"$MYSQL_USER\" -h 127.0.0.1 ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: mysql
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: notavis-mysql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notavis-mysql
+  labels:
+    app: notavis-mysql
+spec:
+  selector:
+    app: notavis-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql

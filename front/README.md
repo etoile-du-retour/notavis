@@ -29,6 +29,7 @@ Ouvrir `http://localhost:4200` puis cliquer sur « Laissez votre avis ». Le ser
 
 ```bash
 npm test        # tests unitaires (Vitest)
+npm run e2e     # tests d'intégration (Playwright), voir plus bas
 npm run build   # build de production dans dist/front
 ```
 
@@ -64,6 +65,34 @@ providers: [
 | `(envoye)` | Émis avec l'avis une fois enregistré (`201`) |
 
 Si l'application et l'API n'ont pas la même origine, l'origine de l'application doit figurer dans `ALLOWED_ORIGINS` (`AppConfig`, côté back), sinon le navigateur bloque l'appel. Seule `http://localhost:4200` y est aujourd'hui : ajoutez l'origine exacte de chaque application qui intègre le formulaire. Attention, `http://127.0.0.1:4200` est une autre origine que `http://localhost:4200`.
+
+## Tests d'intégration (Playwright)
+
+Les scénarios de `e2e/` pilotent le formulaire dans Chromium, contre la vraie API en profil `test` (H2 en mémoire) :
+
+| Scénario | Vérifie |
+|---|---|
+| Envoi d'un avis | Réponse `201`, message de remerciement, et avis présent dans `GET /feedback/all` avec les notes, la librairie, l'application et le commentaire nettoyé |
+| Notes manquantes | « Veuillez sélectionner une note. » sous chaque note manquante, aucun appel à l'API |
+| Libellé des étoiles | Libellé de la note survolée, puis de la note choisie |
+| Erreur de l'API | Réponse `500` simulée : message d'erreur, saisie conservée, formulaire réactivé |
+| Fermeture | Échap, bouton × et clic sur le fond ; formulaire vide à la réouverture |
+
+```bash
+npx playwright install chromium   # une seule fois : télécharge le navigateur
+npm run e2e                       # lance les tests
+npm run e2e:ui                    # mode interactif (pas à pas, traces, sélecteurs)
+npx playwright show-report        # dernier rapport HTML
+```
+
+`playwright.config.ts` démarre les deux serveurs et les arrête à la fin :
+
+- l'API, avec `mvnw spring-boot:test-run -P test` sur le port `8080` (le premier lancement compile le module `rest`, compter une à deux minutes) ;
+- le front, avec `ng serve --port 4201`, pour ne pas réutiliser un `npm start` ou un `npm run start:dev` déjà lancé sur 4200.
+
+En local, un serveur qui tourne déjà sur l'un de ces ports est réutilisé : une API en profil `test` lancée à la main sur 8080 évite d'attendre son démarrage à chaque fois. L'API sur 8080 doit être en profil `test` (comptes de `data.sql`, HTTP Basic). En CI (`CI` défini), les serveurs sont toujours démarrés par Playwright, et un test en échec est rejoué une fois.
+
+Les tests s'exécutent l'un après l'autre (`workers: 1`) : la suite est courte, et plusieurs Chromium lancés en parallèle se bloquent sur certains postes Windows. En cas d'échec, le rapport HTML contient une capture d'écran et une trace de chaque test.
 
 ## Comportement
 

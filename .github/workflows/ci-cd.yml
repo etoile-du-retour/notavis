@@ -248,7 +248,8 @@ jobs:
   deploiement-openshift:
     name: Déploiement OpenShift
     needs: [tests-unitaires-back, tests-unitaires-front, tests-integration, tests-integration-front, sast-semgrep, sca-trivy, sonarqube]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Push sur main, ou lancement manuel sur main (dont la relance par le bot de migration Spring Boot après une fusion)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Environnement GitHub : permet d'exiger une approbation manuelle avant la mise en production
     environment: production

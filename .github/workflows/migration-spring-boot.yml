@@ -29,10 +29,7 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+permissions: {}
 
 concurrency:
   group: migration-spring-boot
@@ -57,8 +54,11 @@ jobs:
   migrer:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write # branche de migration et fusion
+      pull-requests: write # ouverture et fusion de la pull request
+      actions: write # relance des workflows après la fusion
     env:
-      GH_TOKEN: ${{ github.token }}
       PRINCIPALE: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v6
@@ -302,6 +302,7 @@ jobs:
         id: pr
         if: steps.version.outputs.cible
         env:
+          GH_TOKEN: ${{ github.token }}
           ACTUELLE: ${{ steps.version.outputs.actuelle }}
           CIBLE: ${{ steps.version.outputs.cible }}
           BRANCHE: ${{ steps.version.outputs.branche }}
@@ -370,6 +371,7 @@ jobs:
       - name: Fusion et migration suivante
         if: steps.version.outputs.cible && steps.verif.outcome == 'success'
         env:
+          GH_TOKEN: ${{ github.token }}
           ACTUELLE: ${{ steps.version.outputs.actuelle }}
           CIBLE: ${{ steps.version.outputs.cible }}
           BRANCHE: ${{ steps.version.outputs.branche }}

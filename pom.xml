@@ -235,9 +235,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.intuit.karate</groupId>
+            <groupId>io.karatelabs</groupId>
             <artifactId>karate-junit5</artifactId>
-            <version>1.4.1</version>
+            <version>1.5.2</version>
             <scope>test</scope>
             <exclusions>
                 <exclusion>
@@ -249,12 +249,6 @@
                     <artifactId>logback-core</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js</artifactId>
-            <version>22.3.5</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

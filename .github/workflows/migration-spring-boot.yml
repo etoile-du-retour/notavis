@@ -97,7 +97,7 @@ jobs:
           fi
 
           # Versions stables publiées sur Maven Central (sans M1, RC1…).
-          versions=$(curl -fsSL --retry 5 --retry-all-errors https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot/maven-metadata.xml \
+          versions=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot/maven-metadata.xml \
             | grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -uV)
           mineure=$(echo "$actuelle" | cut -d. -f1,2)
           suivante=$( (echo "$versions" | cut -d. -f1,2; echo "$mineure") | sort -uV \
@@ -128,9 +128,9 @@ jobs:
           CIBLE: ${{ steps.version.outputs.cible }}
         run: |
           # Dernière version des recettes Spring d'OpenRewrite, et liste des recettes qu'elle contient.
-          rewrite=$(curl -fsSL --retry 5 --retry-all-errors https://repo.maven.apache.org/maven2/org/openrewrite/recipe/rewrite-spring/maven-metadata.xml \
+          rewrite=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://repo.maven.apache.org/maven2/org/openrewrite/recipe/rewrite-spring/maven-metadata.xml \
             | grep -oE '<release>[^<]+' | cut -d'>' -f2)
-          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/rewrite-spring.jar" \
+          curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$RUNNER_TEMP/rewrite-spring.jar" \
             "https://repo.maven.apache.org/maven2/org/openrewrite/recipe/rewrite-spring/$rewrite/rewrite-spring-$rewrite.jar"
           disponibles=$(unzip -p "$RUNNER_TEMP/rewrite-spring.jar" 'META-INF/rewrite/*.yml' | grep -oE '^name: [A-Za-z0-9_.]+' | cut -d' ' -f2)
 
@@ -138,12 +138,12 @@ jobs:
           # Maven Central (le portail des plugins Gradle est parfois en avance sur Central).
           plugin_gradle=""
           if [ ! -f "$PROJET/pom.xml" ]; then
-            for v in $(curl -fsSL --retry 5 --retry-all-errors https://plugins.gradle.org/m2/org/openrewrite/plugin/maven-metadata.xml \
+            for v in $(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://plugins.gradle.org/m2/org/openrewrite/plugin/maven-metadata.xml \
                 | grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -urV | head -n 15); do
-              bom=$(curl -fsSL --retry 5 "https://plugins.gradle.org/m2/org/openrewrite/plugin/$v/plugin-$v.pom" \
+              bom=$(curl -fsSL --proto '=https' --retry 5 "https://plugins.gradle.org/m2/org/openrewrite/plugin/$v/plugin-$v.pom" \
                 | tr -d '\n\r' | grep -oE '<artifactId>rewrite-bom</artifactId>[[:space:]]*<version>[^<]+' | sed 's/.*<version>//')
               # Sans --retry-all-errors : un 404 (BOM pas encore publié) passe tout de suite à la version précédente.
-              if [ -n "$bom" ] && curl -fsSIL --retry 5 -o /dev/null \
+              if [ -n "$bom" ] && curl -fsSIL --proto '=https' --retry 5 -o /dev/null \
                   "https://repo.maven.apache.org/maven2/org/openrewrite/rewrite-bom/$bom/rewrite-bom-$bom.pom"; then
                 plugin_gradle=$v
                 break
@@ -234,7 +234,7 @@ jobs:
           # on note leur empreinte pour ne les committer que si la migration les change vraiment.
           racine=$(git rev-parse --show-toplevel)
           git -C "$racine" status --porcelain | cut -c4- | while read -r f; do
-            (cd "$racine" && sha1sum -- "$f")
+            (cd "$racine" && sha256sum -- "$f")
           done > "$RUNNER_TEMP/empreintes"
 
           if [ "$OUTIL" = maven ]; then
@@ -277,7 +277,7 @@ jobs:
 
           git -C "$racine" add -A
           while read -r empreinte f; do
-            [ "$(cd "$racine" && sha1sum < "$f" | cut -d' ' -f1)" = "$empreinte" ] && git -C "$racine" reset -q -- "$f"
+            [ "$(cd "$racine" && sha256sum < "$f" | cut -d' ' -f1)" = "$empreinte" ] && git -C "$racine" reset -q -- "$f"
           done < "$RUNNER_TEMP/empreintes"
           git commit -q -m "Met à jour Spring Boot de $ACTUELLE à $CIBLE avec OpenRewrite"
           git show --stat --format='%s' HEAD

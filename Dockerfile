@@ -12,6 +12,9 @@ COPY rest/src/main/resources/logback-container.xml logback-container.xml
 # logback-container.xml est un fragment <included> : on l'enveloppe dans une configuration complète
 RUN printf '<configuration>\n    <include file="/app/logback-container.xml"/>\n</configuration>\n' > logback.xml
 
+# Applique les correctifs de sécurité d'Ubuntu sans attendre la reconstruction de l'image de base
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 # OpenShift lance le conteneur avec un UID arbitraire appartenant au groupe root
 RUN mkdir -p /app/config /tmp/logs && chgrp -R 0 /app /tmp/logs && chmod -R g=u /app /tmp/logs
 USER 1001

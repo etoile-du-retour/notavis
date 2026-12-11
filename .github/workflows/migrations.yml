@@ -516,7 +516,7 @@ jobs:
           fi
 
           # Un commit par étape : mise à jour des paquets, puis chaque migration.
-          npx ng update "@angular/core@$CIBLE" "@angular/cli@$CIBLE" --create-commits
+          ./node_modules/.bin/ng update "@angular/core@$CIBLE" "@angular/cli@$CIBLE" --create-commits
 
           # Garde-fou : la majeure doit être exactement celle visée.
           obtenue=$(node -p "require('@angular/core/package.json').version")

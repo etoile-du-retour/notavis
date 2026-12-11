@@ -248,8 +248,8 @@ class UtilisateurAuthDTOTest {
         assertFalse(violations.isEmpty(), "Des violations devraient être trouvées car le code est un tableau vide.");
 
         // Debug - afficher tous les messages
-        System.out.println("Violations trouvées:");
-        violations.forEach(v -> System.out.println("- " + v.getPropertyPath() + ": " + v.getMessage()));
+        IO.println("Violations trouvées:");
+        violations.forEach(v -> IO.println("- " + v.getPropertyPath() + ": " + v.getMessage()));
 
         // Vérifier spécifiquement les violations attendues pour un tableau vide
         boolean hasRelevantViolation = violations.stream()
@@ -482,9 +482,9 @@ class UtilisateurAuthDTOTest {
                                  violations1.size(), violations2.size(), violations3.size()));
 
         // Debug
-        System.out.println("Violations trop court: " + violations1.size());
-        System.out.println("Violations null: " + violations2.size());
-        System.out.println("Violations tableau vide: " + violations3.size());
+        IO.println("Violations trop court: " + violations1.size());
+        IO.println("Violations null: " + violations2.size());
+        IO.println("Violations tableau vide: " + violations3.size());
     }
 
     // ========================================

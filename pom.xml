@@ -18,7 +18,8 @@
     <description>Outil de collecte et de suivi des retours utilisateurs sur des librairies et leur documentation</description>
 
     <properties>
-        <java.version>21</java.version>
+        <argLine></argLine>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <!-- -DskipUTs=true / -DskipITs=true pour ignorer les tests unitaires / d'intégration -->
@@ -73,6 +74,12 @@
                             <goal>properties</goal>
                         </goals>
                     </execution>
+                    <execution>
+                        <id>get-mockito-agent-path</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -83,6 +90,8 @@
                     <reuseForks>true</reuseForks>
                     <excludedGroups>integration</excludedGroups>
                     <skip>${skipUTs}</skip>
+                    <!--suppress MavenModelInspection -->
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -226,9 +235,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.intuit.karate</groupId>
+            <groupId>io.karatelabs</groupId>
             <artifactId>karate-junit5</artifactId>
-            <version>1.4.1</version>
+            <version>1.5.2</version>
             <scope>test</scope>
             <exclusions>
                 <exclusion>
@@ -240,12 +249,6 @@
                     <artifactId>logback-core</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js</artifactId>
-            <version>22.3.5</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

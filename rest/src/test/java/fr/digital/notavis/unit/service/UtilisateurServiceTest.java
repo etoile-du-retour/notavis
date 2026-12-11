@@ -127,8 +127,8 @@ class UtilisateurServiceTest {
         // Alors
         assertNotNull(resultat);
         assertEquals(1, resultat.size());
-        assertEquals("utilisateurtest", resultat.get(0).getUsername());
-        assertNull(resultat.get(0).getCode()); // Vérifier que le mot de passe n'est pas exposé
+        assertEquals("utilisateurtest", resultat.getFirst().getUsername());
+        assertNull(resultat.getFirst().getCode()); // Vérifier que le mot de passe n'est pas exposé
         verify(utilisateurDao, times(1)).findAll();
     }
 
@@ -587,9 +587,9 @@ class UtilisateurServiceTest {
         // Alors
         assertNotNull(resultat);
         assertEquals(1, resultat.size());
-        assertEquals("userPending", resultat.get(0).getUsername());
-        assertTrue(resultat.get(0).isMustChangeCode());
-        assertNull(resultat.get(0).getCode()); // Vérifier la sécurité
+        assertEquals("userPending", resultat.getFirst().getUsername());
+        assertTrue(resultat.getFirst().isMustChangeCode());
+        assertNull(resultat.getFirst().getCode()); // Vérifier la sécurité
         verify(utilisateurDao).findAllPendingCodeUpdates();
     }
 

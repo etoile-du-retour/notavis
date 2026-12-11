@@ -191,8 +191,8 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(2, result.size());
-        assertEquals("App1", result.get(0).getApplicationUtilisatrice());
-        assertEquals("Comment 1", result.get(0).getCommentaire());
+        assertEquals("App1", result.getFirst().getApplicationUtilisatrice());
+        assertEquals("Comment 1", result.getFirst().getCommentaire());
         assertEquals("App2", result.get(1).getApplicationUtilisatrice());
         assertEquals("Comment 2", result.get(1).getCommentaire());
         verify(feedbackDao, times(1)).findAll();
@@ -240,7 +240,7 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(1, result.size());
-        assertEquals("App1", result.get(0).getApplicationUtilisatrice());
+        assertEquals("App1", result.getFirst().getApplicationUtilisatrice());
         verify(feedbackDao, times(1)).findAll();
         verify(loggerWrapper, times(1)).logException(eq(Level.SEVERE), eq("Exception: "), any(NullPointerException.class));
     }
@@ -478,10 +478,10 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(2, result.size());
-        assertEquals(1, result.get(0).getMois());
-        assertEquals(2023, result.get(0).getAnnee());
-        assertEquals(2.5, result.get(0).getMoyenne());
-        assertEquals("Lib1", result.get(0).getLibrairie());
+        assertEquals(1, result.getFirst().getMois());
+        assertEquals(2023, result.getFirst().getAnnee());
+        assertEquals(2.5, result.getFirst().getMoyenne());
+        assertEquals("Lib1", result.getFirst().getLibrairie());
         assertEquals(2, result.get(1).getMois());
         assertEquals(2024, result.get(1).getAnnee());
         assertEquals(3.0, result.get(1).getMoyenne());
@@ -565,10 +565,10 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(1, result.size());
-        assertEquals(1, result.get(0).getMois());
-        assertEquals(2024, result.get(0).getAnnee());
-        assertEquals(3.0, result.get(0).getMoyenne());
-        assertEquals("Lib2", result.get(0).getLibrairie());
+        assertEquals(1, result.getFirst().getMois());
+        assertEquals(2024, result.getFirst().getAnnee());
+        assertEquals(3.0, result.getFirst().getMoyenne());
+        assertEquals("Lib2", result.getFirst().getLibrairie());
         verify(loggerWrapper, times(1)).logException(eq(Level.SEVERE), contains("Erreur lors de la conversion"), any(NullPointerException.class));
     }
 
@@ -593,10 +593,10 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(2, result.size());
-        assertEquals(1, result.get(0).getMois());
-        assertEquals(2023, result.get(0).getAnnee());
-        assertEquals(5, result.get(0).getCountFeedback());
-        assertEquals("Lib1", result.get(0).getLibrairie());
+        assertEquals(1, result.getFirst().getMois());
+        assertEquals(2023, result.getFirst().getAnnee());
+        assertEquals(5, result.getFirst().getCountFeedback());
+        assertEquals("Lib1", result.getFirst().getLibrairie());
         assertEquals(2, result.get(1).getMois());
         assertEquals(2024, result.get(1).getAnnee());
         assertEquals(10, result.get(1).getCountFeedback());
@@ -680,10 +680,10 @@ class FeedbackServiceTest {
 
         // Assert
         assertEquals(1, result.size());
-        assertEquals(1, result.get(0).getMois());
-        assertEquals(2024, result.get(0).getAnnee());
-        assertEquals(10, result.get(0).getCountFeedback());
-        assertEquals("Lib2", result.get(0).getLibrairie());
+        assertEquals(1, result.getFirst().getMois());
+        assertEquals(2024, result.getFirst().getAnnee());
+        assertEquals(10, result.getFirst().getCountFeedback());
+        assertEquals("Lib2", result.getFirst().getLibrairie());
         verify(loggerWrapper, times(1)).logException(eq(Level.SEVERE), contains("Erreur lors de la conversion"), any(NullPointerException.class));
     }
 }

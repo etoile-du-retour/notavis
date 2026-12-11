@@ -273,7 +273,7 @@ class UtilisateurControllerTest {
         // Assert
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals("testuser", result.get(0).getUsername());
+        assertEquals("testuser", result.getFirst().getUsername());
         verify(service, times(1)).findAll();
     }
 

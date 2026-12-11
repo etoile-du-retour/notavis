@@ -32,7 +32,7 @@ class LoggerWrapperTest {
         wrapper(Level.ALL).log(Level.INFO, "Création de {0} n°{1}", params);
 
         assertThat(records).hasSize(1);
-        LogRecord logRecord = records.get(0);
+        LogRecord logRecord = records.getFirst();
         assertThat(logRecord.getLevel()).isEqualTo(Level.INFO);
         assertThat(logRecord.getMessage()).isEqualTo("Création de {0} n°{1}");
         assertThat(logRecord.getParameters()).containsExactly("feedback", 42);
@@ -46,7 +46,7 @@ class LoggerWrapperTest {
         wrapper(Level.ALL).logException(Level.SEVERE, "Erreur de traitement", exception);
 
         assertThat(records).hasSize(1);
-        LogRecord logRecord = records.get(0);
+        LogRecord logRecord = records.getFirst();
         assertThat(logRecord.getLevel()).isEqualTo(Level.SEVERE);
         assertThat(logRecord.getMessage()).isEqualTo("Erreur de traitement");
         assertThat(logRecord.getThrown()).isSameAs(exception);
@@ -65,7 +65,7 @@ class LoggerWrapperTest {
         wrapper(Level.ALL).logException(Level.WARNING, "Avertissement", detail);
 
         assertThat(records).hasSize(1);
-        LogRecord logRecord = records.get(0);
+        LogRecord logRecord = records.getFirst();
         assertThat(logRecord.getLevel()).isEqualTo(Level.WARNING);
         assertThat(logRecord.getMessage()).isEqualTo("Avertissement: détail");
         assertThat(logRecord.getThrown()).isNull();

@@ -1,0 +1,650 @@
+name: Migrations
+
+# Bot de migration de Java, de Spring Boot et d'Angular. Chaque lundi, il cherche
+# pour chacun la version suivante. S'il en trouve une, il migre le projet, le
+# teste et ouvre une pull request :
+#
+# - Java : version LTS suivante (17 -> 21 -> 25…), avec les recettes
+#   UpgradeToJava<N> d'OpenRewrite (montée de version seule si la recette n'existe
+#   pas encore). Le JDK de build (.java-version, lu par tous les workflows) et
+#   l'image Docker suivent quand la version visée les dépasse.
+# - Spring Boot : version mineure ou majeure suivante (3.5 -> 4.0 -> 4.1…), au
+#   dernier correctif, avec les recettes UpgradeSpringBoot_<x_y> d'OpenRewrite (ou
+#   seulement la recette des propriétés et la montée de version si la recette
+#   complète n'existe pas encore). Les correctifs seuls sont ignorés.
+# - Angular : version majeure suivante (22 -> 23…), avec `ng update` et ses
+#   migrations automatiques. Les versions mineures et correctives sont ignorées.
+#
+# Une seule version à la fois, comme le recommandent Java, Spring et Angular.
+# Les trois migrations s'enchaînent dans cet ordre (jamais en parallèle), chacune
+# partant de la branche principale à jour : une migration fusionnée est donc
+# prise en compte par les suivantes.
+#
+# - Vérification réussie : la PR est fusionnée aussitôt (squash), puis le workflow
+#   se relance pour proposer les versions suivantes.
+# - Vérification en échec : la PR reste ouverte en brouillon, avec l'extrait du
+#   journal, pour finir la migration à la main.
+# - Tant que la branche migration/<java|spring-boot|angular>-<version> existe, cette
+#   migration n'est pas relancée. Pour la refaire, supprimer la branche puis
+#   relancer le workflow.
+#
+# Une fusion faite avec le jeton du workflow ne déclenche pas les autres
+# workflows : le workflow indiqué dans APRES_FUSION est donc lancé explicitement.
+# Ce jeton ne peut pas non plus modifier les workflows : c'est pourquoi le JDK est
+# lu dans le fichier FICHIER_JDK, que le bot peut mettre à jour.
+#
+# Réglage requis : Settings > Actions > General > Workflow permissions >
+# « Allow GitHub Actions to create and approve pull requests ».
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: Migration à lancer
+        type: choice
+        options: [toutes, java, spring-boot, angular]
+        default: toutes
+
+permissions: {}
+
+concurrency:
+  group: migrations
+  cancel-in-progress: false
+
+env:
+  # Dossier du projet Java / Spring Boot (pom.xml ou build.gradle), depuis la racine du dépôt.
+  BACK: .
+  # Dossier du projet Angular (angular.json), depuis la racine du dépôt.
+  FRONT: front
+  # Version du JDK de build et de test, lue aussi par ci-cd.yml (actions/setup-java).
+  FICHIER_JDK: .java-version
+  # Image Docker dont la balise eclipse-temurin:<N> suit le JDK (vide : aucune).
+  DOCKERFILE: Dockerfile
+  # Node utilisé pour la migration, la compilation et les tests du front (comme ci-cd.yml).
+  NODE: '22'
+  # Contrôles lancés après une migration Java ou Spring Boot (dans BACK) ou Angular (dans FRONT).
+  VERIFICATION_BACK: ./mvnw -B -ntp verify
+  VERIFICATION_FRONT: npm test -- --watch=false && npm run build && npm run e2e
+  # Workflow à lancer sur la branche principale après une fusion (vide : aucun).
+  APRES_FUSION: 'ci-cd.yml'
+
+defaults:
+  run:
+    # bash -eo pipefail : sans pipefail, `commande | tee journal` masquerait un échec.
+    shell: bash
+
+jobs:
+  migrer:
+    name: Migration ${{ matrix.nom }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      # Une migration à la fois, dans l'ordre de la liste : Java d'abord, car les
+      # versions de Spring Boot exigent une version minimale de Java.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - migration: java
+            nom: Java
+          - migration: spring-boot
+            nom: Spring Boot
+          - migration: angular
+            nom: Angular
+    permissions:
+      contents: write # branche de migration et fusion
+      pull-requests: write # ouverture et fusion de la pull request
+      actions: write # relance des workflows après la fusion
+    env:
+      MIGRATION: ${{ matrix.migration }}
+      NOM: ${{ matrix.nom }}
+      # Les exécutions planifiées tournent sur la branche principale.
+      PRINCIPALE: ${{ github.event.repository.default_branch || github.ref_name }}
+    steps:
+      # Branche principale à jour : la migration précédente vient peut-être d'y être fusionnée.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PRINCIPALE }}
+
+      - uses: actions/setup-node@v7
+        if: matrix.migration == 'angular'
+        with:
+          node-version: ${{ env.NODE }}
+          cache: npm
+          cache-dependency-path: ${{ env.FRONT }}/package-lock.json
+
+      - name: Recherche de la version suivante
+        id: version
+        env:
+          SEULE: ${{ inputs.migration }}
+        run: |
+          if [ -n "$SEULE" ] && [ "$SEULE" != toutes ] && [ "$SEULE" != "$MIGRATION" ]; then
+            echo "Migration $NOM non demandée."
+            exit 0
+          fi
+
+          # Versions lues dans le projet, réutilisées après la migration pour la vérifier.
+          cat > "$RUNNER_TEMP/versions.sh" <<'EOF'
+          # Parent Maven spring-boot-starter-parent, ou plugin Gradle org.springframework.boot.
+          version_spring_boot() {
+            if [ -f pom.xml ]; then
+              tr -d '\n\r' < pom.xml \
+                | grep -oE '<artifactId>spring-boot-starter-parent</artifactId>[[:space:]]*<version>[^<]+' \
+                | sed 's/.*<version>//' | head -n 1
+            else
+              cat build.gradle* 2>/dev/null \
+                | grep -oE "id[ (]*['\"]org\.springframework\.boot['\"][ )]*version[ (]*['\"][^'\"]+" \
+                | grep -oE "[0-9][^'\"]*$" | head -n 1
+            fi
+          }
+          # Niveau de langage : propriété Maven, ou toolchain / compatibilité Gradle (1.8 -> 8).
+          version_java() {
+            if [ -f pom.xml ]; then
+              tr -d '\n\r' < pom.xml \
+                | grep -oE '<(maven\.compiler\.release|java\.version|maven\.compiler\.target)>[^<]+' \
+                | head -n 1 | sed 's/.*>//'
+            else
+              cat build.gradle* 2>/dev/null \
+                | grep -oE "JavaLanguageVersion\.of\([0-9]+\)|JavaVersion\.VERSION_[0-9_]+|(source|target)Compatibility *= *['\"]?[0-9.]+" \
+                | head -n 1 | sed -E 's/JavaVersion\.VERSION_//'
+            fi | sed -E 's/[^0-9_.]//g; s/^[._]+//; s/^1[._]//'
+          }
+          EOF
+          . "$RUNNER_TEMP/versions.sh"
+
+          jdk=$(tr -d '[:space:]' < "$FICHIER_JDK")
+          if ! [[ "$jdk" =~ ^[0-9]+$ ]]; then
+            echo "::error::Version du JDK introuvable dans $FICHIER_JDK."
+            exit 1
+          fi
+          outil=gradle
+          [ -f "$BACK/pom.xml" ] && outil=maven
+
+          case "$MIGRATION" in
+            java)
+              actuelle=$(cd "$BACK" && version_java)
+              if ! [[ "$actuelle" =~ ^[0-9]+$ ]]; then
+                echo "::error::Version de Java introuvable dans $BACK."
+                exit 1
+              fi
+              # Versions LTS publiées par Adoptium (Temurin), donc disponibles pour
+              # actions/setup-java et l'image Docker eclipse-temurin.
+              lts=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://api.adoptium.net/v3/info/available_releases \
+                | jq -r '.available_lts_releases[]' | sort -n)
+              echo "Java du projet : $actuelle (JDK $jdk). Dernière LTS : $(echo "$lts" | tail -n 1)."
+              cible=$(echo "$lts" | awk -v a="$actuelle" '$1 > a' | head -n 1)
+              [ -n "$cible" ] && [ "$cible" -gt "$jdk" ] && jdk=$cible
+              ;;
+            spring-boot)
+              actuelle=$(cd "$BACK" && version_spring_boot)
+              if [ -z "$actuelle" ]; then
+                echo "::error::Version de Spring Boot introuvable dans $BACK."
+                exit 1
+              fi
+              # Versions stables publiées sur Maven Central (sans M1, RC1…).
+              versions=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot/maven-metadata.xml \
+                | grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -uV)
+              echo "Spring Boot installé : $actuelle. Dernière version stable : $(echo "$versions" | tail -n 1)."
+              mineure=$(echo "$actuelle" | cut -d. -f1,2)
+              suivante=$( (echo "$versions" | cut -d. -f1,2; echo "$mineure") | sort -uV \
+                | grep -A1 -xF "$mineure" | sed -n 2p)
+              cible=""
+              [ -n "$suivante" ] && cible=$(echo "$versions" | grep -F "$suivante." | tail -n 1)
+              ;;
+            angular)
+              actuelle=$(cd "$FRONT" && node -p "require('./package.json').dependencies['@angular/core'].replace(/^[^0-9]*/, '').split('.')[0]")
+              if ! [[ "$actuelle" =~ ^[0-9]+$ ]]; then
+                echo "::error::Version d'Angular introuvable dans $FRONT/package.json."
+                exit 1
+              fi
+              # Étiquette latest de npm : dernière version stable (sans next, rc…).
+              derniere=$(npm view @angular/core dist-tags.latest | cut -d. -f1)
+              echo "Angular installé : $actuelle. Dernière version stable : $derniere."
+              cible=""
+              [ "$derniere" -gt "$actuelle" ] && cible=$((actuelle + 1))
+              ;;
+          esac
+
+          if [ -z "$cible" ]; then
+            echo "Pas de nouvelle version de $NOM."
+            exit 0
+          fi
+          branche="migration/$MIGRATION-$cible"
+          [ "$MIGRATION" = spring-boot ] && branche="migration/spring-boot-$(echo "$cible" | cut -d. -f1,2)"
+          if git ls-remote --exit-code --heads origin "$branche" > /dev/null; then
+            echo "La branche $branche existe déjà : migration en attente de relecture."
+            exit 0
+          fi
+          echo "Migration vers $NOM $cible (JDK $jdk)."
+          verification=$VERIFICATION_BACK
+          [ "$MIGRATION" = angular ] && verification=$VERIFICATION_FRONT
+          {
+            echo "outil=$outil"
+            echo "actuelle=$actuelle"
+            echo "cible=$cible"
+            echo "branche=$branche"
+            echo "jdk=$jdk"
+            echo "verification=$verification"
+          } >> "$GITHUB_OUTPUT"
+
+      # JDK de la migration Java visée, sinon celui du projet (API démarrée par Playwright pour Angular).
+      - uses: actions/setup-java@v6
+        if: steps.version.outputs.cible
+        with:
+          distribution: temurin
+          java-version: ${{ steps.version.outputs.jdk }}
+          cache: maven
+
+      - name: Préparation de la branche
+        id: branche
+        if: steps.version.outputs.cible
+        env:
+          BRANCHE: ${{ steps.version.outputs.branche }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git switch -c "$BRANCHE"
+          # Certains dépôts ont un mvnw non exécutable : on le rend exécutable sans committer ce changement.
+          git config core.fileMode false
+          chmod +x "$BACK/mvnw" "$BACK/gradlew" 2> /dev/null || true
+
+      # --- Java et Spring Boot : OpenRewrite ------------------------------------
+
+      - name: Préparation de la recette OpenRewrite
+        id: recette
+        if: steps.version.outputs.cible && matrix.migration != 'angular'
+        env:
+          OUTIL: ${{ steps.version.outputs.outil }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+        run: |
+          # Dernière version d'un module de recettes OpenRewrite, téléchargée pour lister ses recettes.
+          module() {
+            local v
+            v=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors "https://repo.maven.apache.org/maven2/org/openrewrite/recipe/$1/maven-metadata.xml" \
+              | grep -oE '<release>[^<]+' | cut -d'>' -f2) && [ -n "$v" ] || return 1
+            curl -fsSL --proto '=https' --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$1.jar" \
+              "https://repo.maven.apache.org/maven2/org/openrewrite/recipe/$1/$v/$1-$v.jar" || return 1
+            echo "$v"
+          }
+          # Recettes déclaratives du module (les recettes écrites en Java n'y figurent pas).
+          recettes() {
+            unzip -p "$RUNNER_TEMP/$1.jar" 'META-INF/rewrite/*.yml' | grep -oE '^name: [A-Za-z0-9_.]+' | cut -d' ' -f2
+          }
+
+          fichier="$RUNNER_TEMP/rewrite.yml"
+          {
+            echo 'type: specs.openrewrite.org/v1beta/recipe'
+            echo 'name: fr.migration.Recette'
+            echo "displayName: Migration vers $NOM $CIBLE"
+            echo 'recipeList:'
+          } > "$fichier"
+
+          if [ "$MIGRATION" = java ]; then
+            artefact='rewrite-migrate-java'
+            rewrite=$(module "$artefact")
+            complete="org.openrewrite.java.migrate.UpgradeToJava$CIBLE"
+            disponibles=$(recettes "$artefact")
+            # Here-string plutôt qu'un pipe : grep -q s'arrête au premier résultat, ce qui
+            # ferait échouer la commande précédente (SIGPIPE) avec pipefail.
+            if grep -qxF "$complete" <<< "$disponibles"; then
+              echo "  - $complete" >> "$fichier"
+              etapes="Recette complète \`$complete\` (code, build et dépendances)."
+            else
+              etapes="Pas encore de recette complète pour Java $CIBLE dans rewrite-migrate-java $rewrite : montée de version seule."
+            fi
+            # Montée de version explicite, que la recette complète existe ou non.
+            cat >> "$fichier" <<EOF
+            - org.openrewrite.java.migrate.UpgradeJavaVersion:
+                version: $CIBLE
+          EOF
+          else
+            artefact='rewrite-spring'
+            rewrite=$(module "$artefact")
+            majeure=${CIBLE%%.*}
+            suffixe=$(echo "$CIBLE" | cut -d. -f1,2 | tr . _)
+            complete="org.openrewrite.java.spring.boot$majeure.UpgradeSpringBoot_$suffixe"
+            proprietes="org.openrewrite.java.spring.boot$majeure.SpringBootProperties_$suffixe"
+            mineure_x="$(echo "$CIBLE" | cut -d. -f1,2).x"
+            disponibles=$(recettes "$artefact")
+            if grep -qxF "$complete" <<< "$disponibles"; then
+              echo "  - $complete" >> "$fichier"
+              etapes="Recette complète \`$complete\` (code, configuration et dépendances)."
+            else
+              etapes="Pas encore de recette complète pour Spring Boot $mineure_x dans rewrite-spring $rewrite : montée de version seule"
+              if grep -qxF "$proprietes" <<< "$disponibles"; then
+                echo "  - $proprietes" >> "$fichier"
+                etapes="$etapes, plus la recette des propriétés \`$proprietes\`"
+              fi
+              etapes="$etapes."
+            fi
+            # Montée de version explicite, que la recette complète existe ou non.
+            cat >> "$fichier" <<EOF
+            - org.openrewrite.maven.UpgradeParentVersion:
+                groupId: org.springframework.boot
+                artifactId: spring-boot-starter-parent
+                newVersion: $mineure_x
+            - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+                groupId: org.springframework.boot
+                artifactId: "*"
+                newVersion: $mineure_x
+                overrideManagedVersion: false
+            - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+                groupId: org.springframework.boot
+                artifactId: spring-boot-dependencies
+                newVersion: $mineure_x
+                overrideManagedVersion: true
+            - org.openrewrite.maven.UpgradePluginVersion:
+                groupId: org.springframework.boot
+                artifactId: spring-boot-maven-plugin
+                newVersion: $mineure_x
+            - org.openrewrite.gradle.plugins.UpgradePluginVersion:
+                pluginIdPattern: org.springframework.boot
+                newVersion: $mineure_x
+          EOF
+          fi
+          cat "$fichier"
+
+          # Plugin Gradle d'OpenRewrite : la version la plus récente dont le BOM est déjà publié sur
+          # Maven Central (le portail des plugins Gradle est parfois en avance sur Central).
+          plugin_gradle=""
+          if [ "$OUTIL" = gradle ]; then
+            for v in $(curl -fsSL --proto '=https' --retry 5 --retry-all-errors https://plugins.gradle.org/m2/org/openrewrite/plugin/maven-metadata.xml \
+                | grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -urV | head -n 15); do
+              bom=$(curl -fsSL --proto '=https' --retry 5 "https://plugins.gradle.org/m2/org/openrewrite/plugin/$v/plugin-$v.pom" \
+                | tr -d '\n\r' | grep -oE '<artifactId>rewrite-bom</artifactId>[[:space:]]*<version>[^<]+' | sed 's/.*<version>//')
+              # Sans --retry-all-errors : un 404 (BOM pas encore publié) passe tout de suite à la version précédente.
+              if [ -n "$bom" ] && curl -fsSIL --proto '=https' --retry 5 -o /dev/null \
+                  "https://repo.maven.apache.org/maven2/org/openrewrite/rewrite-bom/$bom/rewrite-bom-$bom.pom"; then
+                plugin_gradle=$v
+                break
+              fi
+            done
+            if [ -z "$plugin_gradle" ]; then
+              echo "::error::Aucune version du plugin Gradle d'OpenRewrite utilisable (dépendances absentes de Maven Central)."
+              exit 1
+            fi
+          fi
+
+          {
+            echo "coordonnees=org.openrewrite.recipe:$artefact:$rewrite"
+            echo "outil_rewrite=$artefact $rewrite"
+            echo "plugin_gradle=$plugin_gradle"
+            echo "fichier=$fichier"
+            echo "etapes=$etapes"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Migration avec OpenRewrite
+        if: steps.version.outputs.cible && matrix.migration != 'angular'
+        working-directory: ${{ env.BACK }}
+        env:
+          OUTIL: ${{ steps.version.outputs.outil }}
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          JDK: ${{ steps.version.outputs.jdk }}
+          COORDONNEES: ${{ steps.recette.outputs.coordonnees }}
+          OUTIL_REWRITE: ${{ steps.recette.outputs.outil_rewrite }}
+          RECETTE: ${{ steps.recette.outputs.fichier }}
+          ETAPES: ${{ steps.recette.outputs.etapes }}
+          PLUGIN_GRADLE: ${{ steps.recette.outputs.plugin_gradle }}
+        run: |
+          # Fichiers vus comme modifiés dès le checkout (fins de ligne imposées par .gitattributes…) :
+          # on note leur empreinte pour ne les committer que si la migration les change vraiment.
+          racine=$(git rev-parse --show-toplevel)
+          git -C "$racine" status --porcelain | cut -c4- | while read -r f; do
+            (cd "$racine" && sha256sum -- "$f")
+          done > "$RUNNER_TEMP/empreintes"
+
+          if [ "$OUTIL" = maven ]; then
+            ./mvnw -B -ntp -U org.openrewrite.maven:rewrite-maven-plugin:run \
+              -Drewrite.recipeArtifactCoordinates="$COORDONNEES" \
+              -Drewrite.configLocation="$RECETTE" \
+              -Drewrite.activeRecipes=fr.migration.Recette \
+              -Drewrite.exportDatatables=false
+          else
+            # Plugin OpenRewrite ajouté par un script d'initialisation, sans toucher au build.gradle.
+            cat > "$RUNNER_TEMP/rewrite.gradle" <<EOF
+          initscript {
+              repositories { mavenCentral(); gradlePluginPortal() }
+              dependencies { classpath("org.openrewrite:plugin:$PLUGIN_GRADLE") }
+          }
+          rootProject {
+              plugins.apply(org.openrewrite.gradle.RewritePlugin)
+              dependencies { rewrite("$COORDONNEES") }
+              rewrite {
+                  activeRecipe("fr.migration.Recette")
+                  configFile = file("$RECETTE")
+                  exportDatatables = false
+              }
+              afterEvaluate {
+                  if (repositories.isEmpty()) { repositories { mavenCentral() } }
+              }
+          }
+          EOF
+            ./gradlew rewriteRun --init-script "$RUNNER_TEMP/rewrite.gradle" --no-daemon --console=plain
+          fi
+
+          # Garde-fou : la version doit être exactement la version visée.
+          . "$RUNNER_TEMP/versions.sh"
+          if [ "$MIGRATION" = java ]; then
+            obtenue=$(version_java)
+          else
+            obtenue=$(version_spring_boot)
+          fi
+          if [ "$obtenue" != "$CIBLE" ]; then
+            echo "::error::OpenRewrite a laissé $NOM en ${obtenue:-version inconnue} au lieu de $CIBLE : migration abandonnée."
+            git diff --stat
+            exit 1
+          fi
+
+          description="$RUNNER_TEMP/description.md"
+          a_verifier="$RUNNER_TEMP/a-verifier.md"
+          if [ "$MIGRATION" = java ]; then
+            # Le JDK de build et l'image d'exécution doivent suivre le niveau de langage.
+            jdk_fichier=$(tr -d '[:space:]' < "$racine/$FICHIER_JDK")
+            if [ "$JDK" != "$jdk_fichier" ]; then
+              echo "$JDK" > "$racine/$FICHIER_JDK"
+              jdk_maj="JDK de build porté de $jdk_fichier à $JDK (\`$FICHIER_JDK\`)"
+              if [ -n "$DOCKERFILE" ] && grep -qE 'eclipse-temurin:[0-9]+' "$racine/$DOCKERFILE"; then
+                sed -i -E "s/eclipse-temurin:[0-9]+/eclipse-temurin:$JDK/" "$racine/$DOCKERFILE"
+                jdk_maj="$jdk_maj, ainsi que l'image Docker (\`$DOCKERFILE\`)"
+              fi
+            fi
+            {
+              echo "Migration automatique de Java $ACTUELLE vers Java $CIBLE (LTS suivante) avec $OUTIL_REWRITE."
+              echo
+              echo "$ETAPES"
+              if [ -n "${jdk_maj:-}" ]; then
+                echo
+                echo "$jdk_maj."
+              fi
+            } > "$description"
+            {
+              echo "- Les [changements de Java $CIBLE](https://openjdk.org/projects/jdk/$CIBLE/) et la compatibilité de Spring Boot et des dépendances avec cette version."
+              echo "- Les versions de Java indiquées dans le README."
+            } > "$a_verifier"
+          else
+            if [ "${ACTUELLE%%.*}" != "${CIBLE%%.*}" ]; then
+              notes="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-${CIBLE%%.*}.0-Migration-Guide"
+              nature="majeure"
+            else
+              notes="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-$(echo "$CIBLE" | cut -d. -f1,2)-Release-Notes"
+              nature="mineure"
+            fi
+            {
+              echo "Migration automatique (version $nature) de Spring Boot $ACTUELLE vers Spring Boot $CIBLE avec $OUTIL_REWRITE."
+              echo
+              echo "$ETAPES"
+            } > "$description"
+            {
+              echo "- Les changements décrits dans les [notes de version]($notes)."
+              echo "- La version de Java exigée par Spring Boot $CIBLE : la migration Java du bot la suivra, sinon à reporter à la main."
+            } > "$a_verifier"
+          fi
+
+          git -C "$racine" add -A
+          while read -r empreinte f; do
+            [ "$(cd "$racine" && sha256sum < "$f" | cut -d' ' -f1)" = "$empreinte" ] && git -C "$racine" reset -q -- "$f"
+          done < "$RUNNER_TEMP/empreintes"
+          git commit -q -m "Met à jour $NOM de $ACTUELLE à $CIBLE avec OpenRewrite"
+          git show --stat --format='%s' HEAD
+
+      # --- Angular : ng update --------------------------------------------------
+
+      - name: Installation des dépendances du front
+        if: steps.version.outputs.cible && matrix.migration == 'angular'
+        working-directory: ${{ env.FRONT }}
+        # Sans les scripts d'installation des paquets (risque de chaîne d'approvisionnement)
+        run: npm ci --ignore-scripts
+
+      - name: Migration avec ng update
+        if: steps.version.outputs.cible && matrix.migration == 'angular'
+        working-directory: ${{ env.FRONT }}
+        env:
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          # npm install lancé par ng update : sans les scripts d'installation non plus.
+          npm_config_ignore_scripts: 'true'
+        run: |
+          # ng update refuse un dépôt modifié : fichiers vus comme modifiés dès le checkout
+          # (fins de ligne imposées par .gitattributes…) mis de côté, ils ne concernent pas le front.
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git stash push -q --include-untracked -m "fichiers modifiés au checkout"
+          fi
+
+          # Un commit par étape : mise à jour des paquets, puis chaque migration.
+          ./node_modules/.bin/ng update "@angular/core@$CIBLE" "@angular/cli@$CIBLE" --create-commits
+
+          # Garde-fou : la majeure doit être exactement celle visée.
+          obtenue=$(node -p "require('@angular/core/package.json').version")
+          if [ "${obtenue%%.*}" != "$CIBLE" ]; then
+            echo "::error::ng update a laissé Angular en $obtenue au lieu de $CIBLE : migration abandonnée."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git add -A -- .
+            git commit -q -m "Fichiers restants de la migration vers Angular $CIBLE"
+          fi
+
+          echo "Migration automatique d'Angular $ACTUELLE vers Angular $obtenue avec \`ng update\`." > "$RUNNER_TEMP/description.md"
+          {
+            echo "- Les étapes manuelles du [guide de mise à jour](https://angular.dev/update-guide?v=$ACTUELLE.0-$CIBLE.0&l=3)."
+            echo "- La version de Node exigée par Angular $CIBLE, à reporter dans les workflows si elle change."
+          } > "$RUNNER_TEMP/a-verifier.md"
+
+      - name: Installation de Chromium pour Playwright
+        if: steps.version.outputs.cible && matrix.migration == 'angular'
+        working-directory: ${{ env.FRONT }}
+        # Binaire installé par npm (version fixée par package-lock.json), pas npx
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      # --- Vérification, pull request et fusion (communes) ----------------------
+
+      - name: Vérification
+        id: verif
+        if: steps.version.outputs.cible
+        continue-on-error: true
+        working-directory: ${{ matrix.migration == 'angular' && env.FRONT || env.BACK }}
+        env:
+          VERIFICATION: ${{ steps.version.outputs.verification }}
+        run: |
+          if ! (eval "$VERIFICATION") 2>&1 | tee "$RUNNER_TEMP/verif.log"; then
+            # Un téléchargement raté ne doit pas laisser une PR en brouillon : une seconde tentative.
+            if grep -qE 'Could not transfer artifact|Could not GET|Could not HEAD|closed stream|Connection reset|Read timed out|Connect timed out|ECONNRESET|ETIMEDOUT' "$RUNNER_TEMP/verif.log"; then
+              echo "::warning::Échec réseau probable pendant la vérification : nouvelle tentative."
+              (eval "$VERIFICATION") 2>&1 | tee "$RUNNER_TEMP/verif.log"
+            else
+              exit 1
+            fi
+          fi
+
+      - name: Ouverture de la pull request
+        id: pr
+        if: steps.version.outputs.cible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          BRANCHE: ${{ steps.version.outputs.branche }}
+          VERIFICATION: ${{ steps.version.outputs.verification }}
+          BASE: ${{ steps.branche.outputs.base }}
+          VERIF: ${{ steps.verif.outcome }}
+          JOURNAL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git push -u origin "$BRANCHE"
+
+          corps="$RUNNER_TEMP/corps.md"
+          {
+            cat "$RUNNER_TEMP/description.md"
+            echo
+            if [ "$VERIF" = success ]; then
+              echo "✅ Vérification réussie après migration (\`$VERIFICATION\`) :"
+              echo "le bot fusionne cette PR."
+            else
+              echo "❌ Vérification en échec après migration (\`$VERIFICATION\`) :"
+              echo "la PR est en brouillon, la migration demande des retouches à la main."
+              echo
+              echo '<details><summary>Fin du journal</summary>'
+              echo
+              echo '```'
+              tail -n 80 "$RUNNER_TEMP/verif.log"
+              echo '```'
+              echo
+              echo '</details>'
+            fi
+            echo
+            echo "### Commits"
+            echo
+            git log --reverse --format='- %s' "$BASE..HEAD"
+            echo
+            echo "### Modifications"
+            echo
+            echo '```'
+            git diff --stat "$BASE" HEAD
+            echo '```'
+            echo
+            echo "### À vérifier"
+            echo
+            cat "$RUNNER_TEMP/a-verifier.md"
+            echo "- L'application en marche, les tests ne couvrant pas tout."
+            echo
+            echo "[Journal de la migration]($JOURNAL)"
+          } > "$corps"
+
+          brouillon=()
+          [ "$VERIF" = success ] || brouillon=(--draft)
+          url=$(gh pr create --base "$PRINCIPALE" --head "$BRANCHE" \
+            --title "Met à jour $NOM de $ACTUELLE à $CIBLE" \
+            --body-file "$corps" "${brouillon[@]}")
+          echo "$url"
+          echo "numero=${url##*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Fusion et migration suivante
+        if: steps.version.outputs.cible && steps.verif.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          BRANCHE: ${{ steps.version.outputs.branche }}
+          NUMERO: ${{ steps.pr.outputs.numero }}
+        run: |
+          # Squash titré comme la PR, comme les fusions faites à la main.
+          # Échoue sans rien casser si la branche principale a bougé et entre en
+          # conflit : la PR reste alors ouverte.
+          gh pr merge "$NUMERO" --squash \
+            --subject "Met à jour $NOM de $ACTUELLE à $CIBLE (#$NUMERO)" --body "" \
+            --match-head-commit "$(git rev-parse HEAD)"
+          git push origin --delete "$BRANCHE" 2> /dev/null || true
+          echo "PR fusionnée, branche $BRANCHE supprimée."
+          if [ -n "$APRES_FUSION" ]; then
+            gh workflow run "$APRES_FUSION" --ref "$PRINCIPALE"
+            echo "Workflow $APRES_FUSION lancé sur $PRINCIPALE."
+          fi
+          # Versions suivantes sans attendre lundi prochain. Toutes les migrations sont
+          # relancées : une seule exécution peut attendre son tour (concurrency), une
+          # relance limitée à cette migration pourrait évincer celle d'une autre.
+          gh workflow run migrations.yml --ref "$PRINCIPALE"
+          echo "Recherche des versions suivantes lancée."

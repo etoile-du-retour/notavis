@@ -8,6 +8,9 @@
     </parent>
 
     <artifactId>notavis-rest</artifactId>
+    <properties>
+        <argLine></argLine>
+    </properties>
 
     <dependencies>
         <!-- Lombok : annotations utilisées par les entités et les DTO (@Getter, @Setter...) -->
@@ -79,6 +82,18 @@
                         <goals>
                             <goal>integration-test</goal>
                             <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>get-mockito-agent-path</id>
+                        <goals>
+                            <goal>properties</goal>
                         </goals>
                     </execution>
                 </executions>

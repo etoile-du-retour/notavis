@@ -3,7 +3,7 @@
 #
 # Le profil Maven `container` exclut du JAR les fichiers application-*.properties et logback-*.xml :
 # la configuration est fournie au lancement (ConfigMap OpenShift montée dans /app/config).
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 

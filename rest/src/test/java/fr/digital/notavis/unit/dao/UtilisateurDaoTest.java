@@ -438,8 +438,8 @@ class UtilisateurDaoTest {
         List<Utilisateur> pendingUsers = utilisateurDao.findAllPendingCodeUpdates();
 
         assertThat(pendingUsers).hasSize(1);
-        assertThat(pendingUsers.get(0).getUsername()).isEqualTo("user2");
-        assertThat(pendingUsers.get(0).isMustChangeCode()).isTrue();
+        assertThat(pendingUsers.getFirst().getUsername()).isEqualTo("user2");
+        assertThat(pendingUsers.getFirst().isMustChangeCode()).isTrue();
     }
 
     /**
@@ -487,7 +487,7 @@ class UtilisateurDaoTest {
 
         List<Utilisateur> adminRoleUsers = utilisateurDao.findAllByRole(RoleName.ADMIN);
         assertThat(adminRoleUsers).hasSize(1);
-        assertThat(adminRoleUsers.get(0).getUsername()).isEqualTo("admin");
+        assertThat(adminRoleUsers.getFirst().getUsername()).isEqualTo("admin");
     }
 
     /**
@@ -574,7 +574,7 @@ class UtilisateurDaoTest {
 
         List<Utilisateur> exactSearch = utilisateurDao.searchUsersByUsername("admin");
         assertThat(exactSearch).hasSize(1);
-        assertThat(exactSearch.get(0).getUsername()).isEqualTo("admin");
+        assertThat(exactSearch.getFirst().getUsername()).isEqualTo("admin");
 
         List<Utilisateur> noResults = utilisateurDao.searchUsersByUsername("xyz");
         assertThat(noResults).isEmpty();
@@ -608,11 +608,11 @@ class UtilisateurDaoTest {
         List<Utilisateur> userWithRoles = utilisateurDao.findByUsernameWithRoles("user1");
 
         assertThat(userWithRoles).isNotEmpty();
-        assertThat(userWithRoles.get(0).getUsername()).isEqualTo("user1");
-        assertThat(userWithRoles.get(0).getUtilisateurRoles()).isNotEmpty();
-        assertThat(userWithRoles.get(0).getUtilisateurRoles().iterator().next().getRole())
+        assertThat(userWithRoles.getFirst().getUsername()).isEqualTo("user1");
+        assertThat(userWithRoles.getFirst().getUtilisateurRoles()).isNotEmpty();
+        assertThat(userWithRoles.getFirst().getUtilisateurRoles().iterator().next().getRole())
                 .isNotNull();
-        assertThat(userWithRoles.get(0).getUtilisateurRoles().iterator().next().getRole().getRoleName())
+        assertThat(userWithRoles.getFirst().getUtilisateurRoles().iterator().next().getRole().getRoleName())
                 .isEqualTo(RoleName.USER);
     }
 

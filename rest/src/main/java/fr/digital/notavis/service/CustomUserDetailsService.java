@@ -71,7 +71,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("Utilisateur non trouvé : " + username);
         }
 
-        Utilisateur utilisateur = utilisateurs.get(0);
+        Utilisateur utilisateur = utilisateurs.getFirst();
 
         // Construire l'objet UserDetails avec mot de passe déjà encodé en base
         User.UserBuilder userBuilder = User.withUsername(utilisateur.getUsername())
@@ -165,7 +165,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public boolean userHasRole(String username, RoleName role) {
         List<Utilisateur> utilisateurs = utilisateurDao.findByUsernameWithRoles(username);
         if (!utilisateurs.isEmpty()) {
-            return utilisateurs.get(0).hasRole(role);
+            return utilisateurs.getFirst().hasRole(role);
         }
         return false;
     }
@@ -179,7 +179,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public Set<RoleName> getUserRoles(String username) {
         List<Utilisateur> utilisateurs = utilisateurDao.findByUsernameWithRoles(username);
         if (!utilisateurs.isEmpty()) {
-            return utilisateurs.get(0).getRoles();
+            return utilisateurs.getFirst().getRoles();
         }
         return Set.of();
     }
@@ -196,7 +196,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public boolean isUserAdmin(String username) {
         List<Utilisateur> utilisateurs = utilisateurDao.findByUsernameWithRoles(username);
         if (!utilisateurs.isEmpty()) {
-            return utilisateurs.get(0).hasRole(RoleName.ADMIN);
+            return utilisateurs.getFirst().hasRole(RoleName.ADMIN);
         }
         return false;
     }
@@ -212,7 +212,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public Set<String> getUserAuthorities(String username) {
         List<Utilisateur> utilisateurs = utilisateurDao.findByUsernameWithRoles(username);
         if (!utilisateurs.isEmpty()) {
-            return buildAuthorities(utilisateurs.get(0));
+            return buildAuthorities(utilisateurs.getFirst());
         }
         return Set.of();
     }

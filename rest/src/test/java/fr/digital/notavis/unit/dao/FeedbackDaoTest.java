@@ -153,7 +153,7 @@ class FeedbackDaoTest {
         assertFalse(feedbackList.isEmpty(), "The feedback list should not be empty");
         assertEquals(4, feedbackList.size(), "The feedback list should contain one element");
 
-        Feedback retrievedFeedback = feedbackList.get(0);
+        Feedback retrievedFeedback = feedbackList.getFirst();
         assertEquals("App1", retrievedFeedback.getApplicationUtilisatrice(), "The application utilisatrice should match");
         assertEquals("Comment1", retrievedFeedback.getCommentaire(), "The commentaire should match");
         assertNotNull(retrievedFeedback.getDateAjout(), "The date should not be null");
@@ -258,7 +258,7 @@ class FeedbackDaoTest {
         int expectedYear = now.get(Calendar.YEAR);
         int expectedMonth = now.get(Calendar.MONTH) + 1; // si ta requête JPQL renvoie 1..12
 
-        Object[] premierResultat = resultats.get(0);
+        Object[] premierResultat = resultats.getFirst();
         assertThat(premierResultat[0]).isEqualTo(expectedMonth);
         assertThat(premierResultat[1]).isEqualTo(expectedYear);
         assertThat((Double) premierResultat[2]).isEqualTo(4.0); // (4 + 3 + 5) / 3
@@ -296,7 +296,7 @@ class FeedbackDaoTest {
         int expectedYear = now.get(Calendar.YEAR);
         int expectedMonth = now.get(Calendar.MONTH) + 1;
 
-        Object[] premierResultat = resultats.get(0);
+        Object[] premierResultat = resultats.getFirst();
         assertThat(premierResultat[0]).isEqualTo(expectedMonth);
         assertThat(premierResultat[1]).isEqualTo(expectedYear);
         assertThat((Double) premierResultat[2]).isEqualTo(3.6666666666666665); // (4 + 4 + 3) / 3
@@ -334,7 +334,7 @@ class FeedbackDaoTest {
         int expectedYear = now.get(Calendar.YEAR);
         int expectedMonth = now.get(Calendar.MONTH) + 1;
 
-        Object[] premierResultat = resultats.get(0);
+        Object[] premierResultat = resultats.getFirst();
         assertThat(premierResultat[0]).isEqualTo(expectedMonth);
         assertThat(premierResultat[1]).isEqualTo(expectedYear);
         assertThat(premierResultat[2]).isEqualTo(3L);

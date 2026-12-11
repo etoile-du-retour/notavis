@@ -267,7 +267,7 @@ class RoleDaoTest {
 
         // Then - Vérification que seul le rôle existant est retourné
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getRoleName()).isEqualTo(RoleName.ADMIN);
+        assertThat(result.getFirst().getRoleName()).isEqualTo(RoleName.ADMIN);
     }
 
     /**

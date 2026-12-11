@@ -20,7 +20,8 @@ permissions:
   contents: read
 
 env:
-  JAVA_VERSION: '21'
+  # Le JDK est lu dans .java-version (java-version-file) : le bot de migrations peut ainsi
+  # le mettre à jour, son jeton n'ayant pas le droit de modifier les workflows.
   NODE_VERSION: '22'
   IMAGE_REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -34,7 +35,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version-file: .java-version
           cache: maven
       # Surefire (tests unitaires) + rapport JaCoCo + JAR exécutable, sans Failsafe
       - name: Tests unitaires et packaging
@@ -93,7 +94,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version-file: .java-version
           cache: maven
       # Failsafe : ApiTestRunner démarre l'application en profil test (H2) et joue les scénarios Karate
       - name: Tests d'intégration Karate
@@ -120,7 +121,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version-file: .java-version
           cache: maven
       - uses: actions/setup-node@v7
         with:
@@ -225,7 +226,7 @@ jobs:
         if: steps.secrets.outputs.presents == 'true'
         with:
           distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version-file: .java-version
           cache: maven
       - name: Récupération des classes compilées et de la couverture
         if: steps.secrets.outputs.presents == 'true'
@@ -248,7 +249,7 @@ jobs:
   deploiement-openshift:
     name: Déploiement OpenShift
     needs: [tests-unitaires-back, tests-unitaires-front, tests-integration, tests-integration-front, sast-semgrep, sca-trivy, sonarqube]
-    # Push sur main, ou lancement manuel sur main (dont la relance par le bot de migration Spring Boot après une fusion)
+    # Push sur main, ou lancement manuel sur main (dont la relance par le bot de migrations après une fusion)
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Environnement GitHub : permet d'exiger une approbation manuelle avant la mise en production

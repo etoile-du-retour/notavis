@@ -61,7 +61,8 @@ notavis/
 ├── pom.xml                         # POM parent (packaging pom, dépendances communes, plugins)
 ├── mvnw, mvnw.cmd                  # Maven Wrapper (Linux/macOS, Windows)
 ├── .mvn/wrapper/                   # version de Maven utilisée par le wrapper
-├── .github/workflows/ci-cd.yml     # pipeline GitHub Actions (voir CI/CD)
+├── .github/workflows/              # ci-cd.yml (pipeline) et migrations.yml (bot de migrations), voir CI/CD
+├── .java-version                   # JDK de build et de test des workflows
 ├── Dockerfile                      # image d'exécution de l'API (déploiement OpenShift)
 ├── openshift/                      # manifestes OpenShift (MySQL, ConfigMap, Deployment, Service, Route)
 ├── front/                          # Formulaire d'avis Angular (voir front/README.md), hors build Maven
@@ -383,7 +384,19 @@ Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-
 | SonarQube Cloud | Tests unitaires (back) | Analyse Maven (`sonar:sonar`) à partir des classes et de la couverture JaCoCo du job de tests, en attendant la quality gate |
 | Déploiement OpenShift | tous les autres | Push sur `main` uniquement : image construite à partir du JAR testé et analysée par Trivy, publiée sur GHCR (`ghcr.io/<owner>/notavis:<sha>`), puis déploiement de MySQL et de l'application (manifestes de [`openshift/`](openshift)) et attente du rollout |
 
-Les actions tierces sont épinglées sur un SHA de commit, comme le demande SonarQube Cloud. Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*).
+Les actions tierces sont épinglées sur un SHA de commit, comme le demande SonarQube Cloud. Le job de déploiement utilise l'environnement GitHub `production` : on peut y exiger une approbation manuelle (*Settings → Environments*). Le JDK des jobs est lu dans [`.java-version`](.java-version).
+
+### Migrations automatiques
+
+Le workflow [`.github/workflows/migrations.yml`](.github/workflows/migrations.yml) cherche chaque lundi (ou à la demande, pour une migration ou toutes) la version suivante de Java, de Spring Boot et d'Angular, puis migre, vérifie et ouvre une pull request pour chacune, l'une après l'autre :
+
+| Migration | Version visée | Outil | Vérification |
+|---|---|---|---|
+| Java | LTS suivante (17 → 21 → 25…) ; `.java-version` et l'image du `Dockerfile` suivent si besoin | recettes `UpgradeToJava<N>` d'OpenRewrite | `./mvnw -B -ntp verify` |
+| Spring Boot | version mineure ou majeure suivante, au dernier correctif | recettes `UpgradeSpringBoot_<x_y>` d'OpenRewrite | `./mvnw -B -ntp verify` |
+| Angular | version majeure suivante | `ng update` | tests Vitest, build et tests Playwright dans `front/` |
+
+Si la vérification réussit, le bot fusionne la PR, relance `ci-cd.yml` sur `main` puis se relance pour la version suivante. Sinon, la PR reste en brouillon avec la fin du journal. Tant que la branche `migration/<java|spring-boot|angular>-<version>` existe, cette migration n'est pas relancée : supprimer la branche pour la refaire. Le bot demande l'option *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests*.
 
 ### Application déployée
 

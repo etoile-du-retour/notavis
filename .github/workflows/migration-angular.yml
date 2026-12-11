@@ -1,0 +1,246 @@
+name: Migration Angular
+
+# Vérifie chaque lundi si une nouvelle version majeure d'Angular est sortie. Si
+# oui : lance `ng update`, qui met à jour les paquets et applique les migrations
+# automatiques d'Angular, puis teste, compile et ouvre une pull request.
+#
+# - Tests, build et tests Playwright réussis : la PR est fusionnée aussitôt
+#   (squash), puis le workflow se relance pour proposer la majeure suivante.
+# - Un de ces contrôles en échec : la PR reste ouverte en brouillon, avec
+#   l'extrait du journal, pour finir la migration à la main.
+# - Les versions mineures et correctives sont ignorées.
+# - Une seule majeure à la fois, comme le recommande Angular : 22 -> 23 -> 24…
+# - Tant que la branche migration/angular-<version> existe, rien n'est relancé.
+#   Pour refaire une migration, supprimer la branche puis relancer le workflow.
+#
+# Une fusion faite avec le jeton du workflow ne déclenche pas les autres
+# workflows : le workflow indiqué dans APRES_FUSION est donc lancé explicitement.
+#
+# Réglage requis : Settings > Actions > General > Workflow permissions >
+# « Allow GitHub Actions to create and approve pull requests ».
+
+on:
+  schedule:
+    # Une demi-heure après le bot Spring Boot, pour ne pas fusionner en même temps.
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: migration-angular
+  cancel-in-progress: false
+
+env:
+  # Dossier du projet Angular (angular.json), depuis la racine du dépôt.
+  PROJET: front
+  # Node utilisé pour la migration, la compilation et les tests (comme ci-cd.yml).
+  NODE: '22'
+  # JDK de l'API démarrée par Playwright (comme ci-cd.yml).
+  JAVA: '21'
+  # Contrôles lancés dans PROJET après la migration (comme les jobs front de ci-cd.yml).
+  VERIFICATION: npm test -- --watch=false && npm run build && npm run e2e
+  # Workflow à lancer sur la branche principale après une fusion (vide : aucun).
+  APRES_FUSION: 'ci-cd.yml'
+
+defaults:
+  run:
+    # bash -eo pipefail : sans pipefail, `commande | tee journal` masquerait un échec.
+    shell: bash
+
+jobs:
+  migrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # branche de migration et fusion
+      pull-requests: write # ouverture et fusion de la pull request
+      actions: write # relance des workflows après la fusion
+    env:
+      PRINCIPALE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE }}
+          cache: npm
+          cache-dependency-path: ${{ env.PROJET }}/package-lock.json
+
+      - name: Recherche d'une nouvelle majeure
+        id: version
+        working-directory: ${{ env.PROJET }}
+        run: |
+          actuelle=$(node -p "require('./package.json').dependencies['@angular/core'].replace(/^[^0-9]*/, '').split('.')[0]")
+          if ! [[ "$actuelle" =~ ^[0-9]+$ ]]; then
+            echo "::error::Version d'Angular introuvable dans $PROJET/package.json."
+            exit 1
+          fi
+          # Étiquette latest de npm : dernière version stable (sans next, rc…).
+          derniere=$(npm view @angular/core dist-tags.latest | cut -d. -f1)
+          cible=$((actuelle + 1))
+          branche="migration/angular-$cible"
+          echo "Angular installé : $actuelle. Dernière version stable publiée : $derniere."
+          if [ "$derniere" -le "$actuelle" ]; then
+            echo "Pas de nouvelle version majeure."
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branche" > /dev/null; then
+            echo "La branche $branche existe déjà : migration en attente de relecture."
+            exit 0
+          fi
+          echo "Migration vers Angular $cible."
+          {
+            echo "actuelle=$actuelle"
+            echo "cible=$cible"
+            echo "branche=$branche"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Installation des dépendances
+        if: steps.version.outputs.cible
+        working-directory: ${{ env.PROJET }}
+        # Sans les scripts d'installation des paquets (risque de chaîne d'approvisionnement)
+        run: npm ci --ignore-scripts
+
+      - name: Migration avec ng update
+        id: migration
+        if: steps.version.outputs.cible
+        working-directory: ${{ env.PROJET }}
+        env:
+          CIBLE: ${{ steps.version.outputs.cible }}
+          BRANCHE: ${{ steps.version.outputs.branche }}
+          # npm install lancé par ng update : sans les scripts d'installation non plus.
+          npm_config_ignore_scripts: 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCHE"
+          # ng update refuse un dépôt modifié : fichiers vus comme modifiés dès le checkout
+          # (fins de ligne imposées par .gitattributes…) mis de côté, ils ne concernent pas le front.
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git stash push -q --include-untracked -m "fichiers modifiés au checkout"
+          fi
+
+          # Un commit par étape : mise à jour des paquets, puis chaque migration.
+          npx ng update "@angular/core@$CIBLE" "@angular/cli@$CIBLE" --create-commits
+
+          # Garde-fou : la majeure doit être exactement celle visée.
+          obtenue=$(node -p "require('@angular/core/package.json').version")
+          if [ "${obtenue%%.*}" != "$CIBLE" ]; then
+            echo "::error::ng update a laissé Angular en $obtenue au lieu de $CIBLE : migration abandonnée."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git add -A -- .
+            git commit -q -m "Fichiers restants de la migration vers Angular $CIBLE"
+          fi
+          git log --format='- %s' "$GITHUB_SHA..HEAD"
+          echo "version=$obtenue" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.version.outputs.cible
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA }}
+          cache: maven
+
+      - name: Installation de Chromium pour Playwright
+        if: steps.version.outputs.cible
+        working-directory: ${{ env.PROJET }}
+        # Binaire installé par npm (version fixée par package-lock.json), pas npx
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Tests et compilation
+        id: verif
+        if: steps.version.outputs.cible
+        continue-on-error: true
+        working-directory: ${{ env.PROJET }}
+        run: |
+          (eval "$VERIFICATION") 2>&1 | tee "$RUNNER_TEMP/verif.log"
+
+      - name: Ouverture de la pull request
+        id: pr
+        if: steps.version.outputs.cible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          VERSION: ${{ steps.migration.outputs.version }}
+          BRANCHE: ${{ steps.version.outputs.branche }}
+          VERIF: ${{ steps.verif.outcome }}
+          JOURNAL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git push -u origin "$BRANCHE"
+
+          corps="$RUNNER_TEMP/corps.md"
+          {
+            echo "Migration automatique d'Angular $ACTUELLE vers Angular $VERSION avec \`ng update\`."
+            echo
+            if [ "$VERIF" = success ]; then
+              echo "✅ Tests, build et tests Playwright réussis après migration (\`$VERIFICATION\`) :"
+              echo "le bot fusionne cette PR."
+            else
+              echo "❌ Contrôles en échec après migration (\`$VERIFICATION\`) :"
+              echo "la PR est en brouillon, la migration demande des retouches à la main."
+              echo
+              echo '<details><summary>Fin du journal</summary>'
+              echo
+              echo '```'
+              tail -n 80 "$RUNNER_TEMP/verif.log"
+              echo '```'
+              echo
+              echo '</details>'
+            fi
+            echo
+            echo "### Commits"
+            echo
+            git log --reverse --format='- %s' "$GITHUB_SHA..HEAD"
+            echo
+            echo "### Modifications"
+            echo
+            echo '```'
+            git diff --stat "$GITHUB_SHA" HEAD
+            echo '```'
+            echo
+            echo "### À vérifier"
+            echo
+            echo "- Les étapes manuelles du [guide de mise à jour](https://angular.dev/update-guide?v=$ACTUELLE.0-$CIBLE.0&l=3)."
+            echo "- La version de Node exigée par Angular $CIBLE, à reporter dans les workflows si elle change."
+            echo "- Le formulaire d'avis en marche, les tests ne couvrant pas tout."
+            echo
+            echo "[Journal de la migration]($JOURNAL)"
+          } > "$corps"
+
+          brouillon=()
+          [ "$VERIF" = success ] || brouillon=(--draft)
+          url=$(gh pr create --base "$PRINCIPALE" --head "$BRANCHE" \
+            --title "Met à jour Angular de $ACTUELLE à $CIBLE" \
+            --body-file "$corps" "${brouillon[@]}")
+          echo "$url"
+          echo "numero=${url##*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Fusion et migration suivante
+        if: steps.version.outputs.cible && steps.verif.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTUELLE: ${{ steps.version.outputs.actuelle }}
+          CIBLE: ${{ steps.version.outputs.cible }}
+          BRANCHE: ${{ steps.version.outputs.branche }}
+          NUMERO: ${{ steps.pr.outputs.numero }}
+        run: |
+          # Squash titré comme la PR, comme les fusions du bot Spring Boot.
+          # Échoue sans rien casser si la branche principale a bougé et entre en
+          # conflit : la PR reste alors ouverte.
+          gh pr merge "$NUMERO" --squash \
+            --subject "Met à jour Angular de $ACTUELLE à $CIBLE (#$NUMERO)" --body "" \
+            --match-head-commit "$(git rev-parse HEAD)"
+          git push origin --delete "$BRANCHE" 2> /dev/null || true
+          echo "PR fusionnée, branche $BRANCHE supprimée."
+          if [ -n "$APRES_FUSION" ]; then
+            gh workflow run "$APRES_FUSION" --ref "$PRINCIPALE"
+            echo "Workflow $APRES_FUSION lancé sur $PRINCIPALE."
+          fi
+          # Majeure suivante (23 -> 24…) sans attendre lundi prochain.
+          gh workflow run migration-angular.yml --ref "$PRINCIPALE"
+          echo "Recherche de la version suivante lancée."

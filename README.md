@@ -42,15 +42,15 @@ Les applications consommatrices envoient un avis via une API REST publique (note
 
 | Domaine | Technologie |
 |---|---|
-| Langage | Java 17 |
-| Framework | Spring Boot 4.1.2 (`spring-boot-starter-parent`) |
+| Langage | Java 25 |
+| Framework | Spring Boot 4.2.0 (`spring-boot-starter-parent`) |
 | Web | Spring MVC, Thymeleaf (+ `thymeleaf-extras-springsecurity6`), Bootstrap |
 | Sécurité | Spring Security (form login, BCrypt, CSRF par cookie), JWT (`java-jwt`, `jjwt`) |
 | Persistance | Spring Data JPA / Hibernate, MySQL (`mysql-connector-j`), H2 (profil test) |
 | Mapping / validation | ModelMapper, Lombok, Bean Validation |
 | Export | Apache Commons CSV, Jackson 2 |
 | Documentation API | springdoc-openapi (Swagger UI) |
-| Tests | JUnit 5, Mockito, Spring Boot Test, Spring Security Test, Karate 1.4.1 |
+| Tests | JUnit 6, Mockito, Spring Boot Test, Spring Security Test, Karate 1.5.2 |
 | Qualité | JaCoCo, SonarQube Cloud, Semgrep, Trivy |
 | Logs | Logback, `logstash-logback-encoder` |
 
@@ -113,10 +113,10 @@ Les rôles `ADMIN` et `USER` sont créés automatiquement au démarrage (`RoleSe
 
 ## Prérequis
 
-- **JDK 17 ou plus récent** (le build est vérifié avec le JDK 21)
+- **JDK 25** (la CI lit cette version dans [`.java-version`](.java-version))
 - **Maven** : inutile de l'installer, le Maven Wrapper du dépôt télécharge Maven 3.10.2 au premier lancement (voir [Build et lancement](#build-et-lancement)).
 - **MySQL** pour le profil `dev` uniquement, installé sur le poste ou lancé avec Docker (voir [Base MySQL avec Docker](#base-mysql-avec-docker)). Le profil `test` utilise une base H2 en mémoire et ne demande aucune installation.
-- **Node.js 22.22+ ou 24.15+** et npm, pour le formulaire d'avis Angular (`front/`) uniquement.
+- **Node.js** (22 à partir de 22.22.3, 24 à partir de 24.15.0, ou 26 et ultérieur) et npm, pour le formulaire d'avis Angular (`front/`) uniquement.
 
 Toutes les dépendances viennent de Maven Central (et du registre npm pour `front/`) : aucun dépôt privé n'est nécessaire.
 
@@ -205,7 +205,7 @@ Le plugin Spring Boot produit un JAR exécutable avec le classifier `exec`. Cons
 java -jar rest/target/notavis-rest-1.4.0-SNAPSHOT-exec.jar --spring.profiles.active=dev
 ```
 
-L'application étend `SpringBootServletInitializer` et peut aussi être déployée dans un conteneur de servlets externe (Tomcat).
+Pour un déploiement dans un Tomcat externe, il faut configurer le module `rest` pour produire un WAR et utiliser Tomcat 11 (Jakarta Servlet 6.1). Voir le [guide de déploiement de Spring Boot](https://docs.spring.io/spring-boot/4.2/how-to/deployment/traditional-deployment.html).
 
 Une fois l'application démarrée (port 8080 en profil `test`, 8081 en profil `dev`) :
 
@@ -467,7 +467,7 @@ La publication sur GHCR utilise le `GITHUB_TOKEN` du workflow. Tant que `SONAR_T
 
 ### Image et manifestes
 
-- [`Dockerfile`](Dockerfile) : image `eclipse-temurin:21-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
+- [`Dockerfile`](Dockerfile) : image `eclipse-temurin:25-jre` contenant le JAR `-exec` et `logback-container.xml`, compatible avec l'UID arbitraire d'OpenShift. Le profil Maven `container` excluant du JAR les fichiers `application-*.properties` et `logback-*.xml`, l'application lit sa configuration dans `/app/config/` et ses logs sont configurés par `/app/logback.xml`.
 - [`openshift/mysql.yaml`](openshift/mysql.yaml) : base MySQL 8 du namespace (image `quay.io/sclorg/mysql-80-c9s`, prévue pour OpenShift), volume persistant de 1 Gi, service `notavis-mysql:3306`, contexte de sécurité restreint (lecture seule sauf les données, `/var/lib/mysql`, `/etc/my.cnf.d`, `/tmp` et `/var/tmp`). Identifiants lus dans le secret `notavis-db` ; la CI l'applique et attend qu'elle soit prête avant de déployer l'application.
 - [`openshift/configmap.yaml`](openshift/configmap.yaml) : `application.properties` de l'application déployée (MySQL via le secret `notavis-db`, `ddl-auto=update`, console H2 désactivée).
 - [`openshift/deployment.yaml`](openshift/deployment.yaml) : un réplica, configuration montée depuis la ConfigMap, contexte de sécurité restreint (non root, sans capacités, système de fichiers en lecture seule sauf `/tmp`), sondes TCP sur le port 8080 (les endpoints `/actuator` sont soumis à l'authentification).
